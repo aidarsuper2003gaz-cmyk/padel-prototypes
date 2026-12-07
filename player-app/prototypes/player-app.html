@@ -1192,7 +1192,7 @@ V.orgAdd=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t)return V.org();
 V.orgMe=()=>{if(!isOrg())return orgLock();const m=S.me;
  return {tab:'org',html:view(`<div class="hd"><h2></h2></div>`,`<div class="prof"><div class="ava me lg">${ini('me')}</div><h1>${esc(m.f)} ${esc(m.l)}</h1><div class="row"><span class="st open">${ORG.role} · ${ORG.club}</span></div></div>
   ${modeSeg(true)}
-  <div class="menu"><a href="#" data-toast="Откроется кабинет padel.select в браузере"><span>Кабинет на сайте</span><small>создать турнир</small>${I.chev}</a><a href="#" data-toast="Права выдаёт владелец клуба на сайте"><span>Мои права</span><small>${ORG.club}</small>${I.chev}</a></div><div style="height:24px"></div>`,orgTabbar('org/me')),
+  <div class="menu"><a href="#" data-toast="Откроется кабинет padel.select в браузере"><span>Кабинет на сайте</span><small>создать турнир</small>${I.chev}</a></div><div style="height:24px"></div>`,orgTabbar('org/me')),
  note:['Организатор · профиль','Переключатель «Игрок / Организатор» — в профиле обоих режимов. Аккаунт один: имя, телефон и вход общие.',[]]}};
 /* ——— Роутер ——— */
 const NAV=[
