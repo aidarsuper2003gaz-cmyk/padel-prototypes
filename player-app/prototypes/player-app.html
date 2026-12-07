@@ -321,6 +321,100 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .ghostchat div{max-width:78%;padding:10px 12px;border-radius:14px;background:var(--card);font-size:14px}
 .ghostchat div.r{justify-self:end;background:#1d3a12}
 .ghostchat div.pin{max-width:100%;background:var(--chip);border-left:3px solid var(--lime);border-radius:8px}
+.ttabs a i.u{background:var(--live);color:#fff}
+
+/* Чат турнира */
+.body{position:relative}
+.chathd .ttl{flex:1;min-width:0;text-decoration:none}
+.chathd .ttl h2{font-size:16px;display:block}
+.chathd .ttl small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.pinbar{flex:none;display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pinbar svg{width:18px;height:18px;color:var(--lime);flex:none}
+.pinbar div{min-width:0;font-size:13px;line-height:1.3}
+.pinbar b{display:block;color:var(--lime);font-size:12px}
+.pinbar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
+.cfil{flex:none;padding:8px 16px;border-bottom:1px solid var(--line)}
+.cfil .chip{height:26px;font-size:12px}
+.msgs{display:flex;flex-direction:column;padding:6px 10px 14px}
+.day{align-self:center;font-size:12px;font-weight:700;color:var(--muted);background:var(--chip);border-radius:999px;padding:3px 10px;margin:14px 0 6px}
+.sys{align-self:center;max-width:86%;text-align:center;font-size:12.5px;color:var(--muted);margin:8px 0 4px}
+.sys a{color:var(--lime);text-decoration:none;font-weight:600}
+.newdiv{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--lime);margin:12px 0 4px}
+.newdiv::before,.newdiv::after{content:"";flex:1;height:1px;background:rgba(138,232,31,.4)}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%;margin-top:8px}
+.msg.cont{margin-top:3px}
+.msg.cont .ava{visibility:hidden}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .col{display:flex;flex-direction:column;min-width:0}
+.msg.me .col{align-items:flex-end}
+.ava.sm{width:30px;height:30px;font-size:11px;position:relative}
+.ava .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--bg)}
+.bub{background:var(--card);border-radius:16px 16px 16px 6px;padding:7px 11px 5px;font-size:15px;line-height:1.35;min-width:64px;cursor:pointer;word-wrap:break-word;max-width:100%}
+.msg.cont .bub{border-radius:6px 16px 16px 6px}
+.msg.me .bub{background:#1f3d14;border-radius:16px 16px 6px 16px}
+.msg.me.cont .bub{border-radius:16px 6px 6px 16px}
+.bub.ann{background:linear-gradient(180deg,rgba(138,232,31,.13),rgba(138,232,31,.06));box-shadow:inset 3px 0 0 var(--lime);border-radius:6px 16px 16px 6px}
+.who{font-family:var(--names);font-weight:700;font-size:13.5px;margin-bottom:2px;display:flex;align-items:center;flex-wrap:wrap}
+.badge{font-family:var(--sans);font-size:10px;font-weight:800;background:var(--lime);color:var(--lime-ink);border-radius:4px;padding:1px 5px;margin-left:6px;letter-spacing:.02em}
+.annl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin:1px 0 3px}
+.tx{white-space:pre-wrap}
+.tx.del{font-style:italic;color:var(--muted);font-size:14px}
+.tm{font-size:11px;color:var(--dim);text-align:right;margin-top:1px}
+.msg.me .tm{color:#7fa66a}
+.quote{border-left:2px solid var(--lime);padding:3px 8px;margin:2px 0 5px;font-size:13px;color:var(--soft);background:rgba(255,255,255,.05);border-radius:4px;line-height:1.3}
+.quote b{display:block;font-size:12px;color:var(--lime)}
+.img{height:150px;width:220px;max-width:100%;border-radius:10px;margin:3px 0 5px;background:linear-gradient(160deg,#2b5a8a,#1b3a5c 45%,#264d23 46%,#3f7a2a);position:relative;display:grid;place-items:center;font-size:26px;overflow:hidden}
+.img::before{content:"";position:absolute;left:10%;right:10%;top:46%;height:2px;background:rgba(255,255,255,.7)}
+.rxs{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.rx{font-size:12px;background:var(--chip);border-radius:999px;padding:2px 8px;color:var(--soft)}
+.rx.mine{box-shadow:inset 0 0 0 1.5px var(--lime);color:var(--ink)}
+.rescard{align-self:center;width:92%;background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0 4px;border:1px solid var(--line-strong)}
+.rescard .rh{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.rescard .rh svg{width:14px;height:14px;color:var(--lime)}
+.rescard .rl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding:2px 0;font-variant-numeric:tabular-nums}
+.rescard .rl.w{color:var(--ink);font-weight:700}
+.flash .bub{animation:flash 1.4s}
+@keyframes flash{0%,45%{box-shadow:0 0 0 2px var(--lime)}}
+.composer{flex:none;display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;height:40px;max-height:110px;border-radius:20px;background:var(--card);border:1px solid var(--line-strong);padding:9px 14px;font-size:16px;outline:none;line-height:1.3;color:var(--ink)}
+.composer textarea:focus{border-color:var(--lime)}
+.cbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--chip);flex:none;color:var(--soft)}
+.cbtn svg{width:20px;height:20px}
+.cbtn.send{background:var(--lime);color:var(--lime-ink)}
+.replybar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13px}
+.replybar div{flex:1;min-width:0;border-left:2px solid var(--lime);padding-left:8px}
+.replybar b{display:block;color:var(--lime);font-size:12px}
+.replybar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
+.replybar button{width:32px;height:32px;color:var(--muted);font-size:16px}
+.annsw{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.annsw b{color:var(--ink)}
+.sw{width:42px;height:26px;border-radius:13px;background:var(--chip);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#cfd9da;transition:transform .15s}
+.sw.on{background:var(--lime)}
+.sw.on::after{transform:translateX(16px);background:#fff}
+.ro{flex:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
+.shbg{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,0);display:flex;align-items:flex-end;transition:background .2s}
+.shbg.show{background:rgba(0,0,0,.55)}
+.sheet{width:100%;background:#132225;border-radius:20px 20px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .2s}
+.shbg.show .sheet{transform:none}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);margin:0 auto 10px}
+.rxrow{display:flex;justify-content:space-around;padding:4px 0 10px}
+.rxrow button{font-size:26px;width:48px;height:48px;border-radius:50%}
+.rxrow button.on{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.shq{background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--soft);margin-bottom:6px;line-height:1.35}
+.shq b{display:block;color:var(--ink);font-size:13px}
+.sheet .it{display:flex;gap:12px;align-items:center;width:100%;padding:13px 8px;font-size:16px;border-radius:10px;text-align:left}
+.sheet .it:hover{background:var(--card)}
+.sheet .it i{font-style:normal;width:22px;text-align:center;color:var(--lime)}
+.sheet .it.red{color:var(--live)}
+.sheet .it.red i{color:var(--live)}
+.memg{background:var(--card);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.mem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mem:last-child{border-bottom:0}
+.mem .x{flex:1;min-width:0}
+.mem .x b{display:block;font-size:15px}
+.mem .x small{color:var(--muted);font-size:12.5px}
+.ib.sm{width:34px;height:34px;font-weight:800;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -408,9 +502,10 @@ const BR_A4=[
 
 /* ——— Состояние ——— */
 const KEY='padel-player-app-v1';
-const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Москва',lvl:'C',g:'m',hand:'Правша',side:'Левая',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up'};
+const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Москва',lvl:'C',g:'m',hand:'Правша',side:'Левая',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up',chat:{},chatRead:{},pin:{},del:{},react:{},nm:{},cf:{},apin:{}};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
+for(const k in DEF)if(!(k in S))S[k]=JSON.parse(JSON.stringify(DEF[k]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let D={phone:'',code:'',agree:false,partner:null,q:''}; /* черновики, не сохраняются */
 const syncMe=()=>{PL.me.f=S.me.f||'Игрок';PL.me.l=S.me.l||'';PL.me.c=S.me.city};
@@ -426,7 +521,7 @@ function tabbar(on){
   const it=[['home','Турниры',I.cup],['my','Мои',I.cal],['notif','Уведомления',I.bell],['profile','Профиль',I.user]];
   return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}${r==='notif'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav>`;
 }
-function unread(){return S.read?0:2+(S.inv.a2?1:0)}
+function unread(){return S.read?0:3+(S.inv.a2?1:0)}
 const view=(head,body,foot='')=>`<div class="view">${head}<div class="body" id="body">${body}</div>${foot}</div>`;
 
 /* ——— Экраны ——— */
@@ -523,7 +618,7 @@ V.t=(id,tab='info')=>{
  const t=TT[id];if(!t)return V.home();const app=S.apps[id];const [cl,lb]=ST[t.st];
  const mine=id==='a5'||id==='a4';
  const pairs=[...t.pairs];if(app&&!mine)pairs.push(['me',app.p]);
- const tabs=[['info','Обзор'],['players','Участники',pairs.length],['bracket','Сетка'],['chat','Чат']];
+ const tabs=[['info','Обзор'],['players','Участники',pairs.length],['bracket','Сетка'],['chat','Чат',chatUnread(id)]];
  let body='';
  if(tab==='info'){
   body=`<div class="sect"><p>${t.st==='done'?'Турнир завершён. Результаты и сетка — во вкладке «Сетка».':t.st==='live'?'Турнир идёт прямо сейчас. Расписание и счёт обновляются по ходу матчей.':`Заявки принимаются до ${t.dl}. Жеребьёвка — ${t.draw}, после неё откроются сетка и расписание.`}</p>
@@ -542,15 +637,12 @@ V.t=(id,tab='info')=>{
   const br=id==='a5'?BR_A5:id==='a4'?BR_A4:null;
   body=br?`<div class="sect">${id==='a4'?podium():''}${br.map(s=>`<div class="stage-h">${s.stage}</div>${s.m.map((m,i)=>match(m,t.pairs,i)).join('')}`).join('')}</div>`
    :`<div class="empty">${I.grid}<b>Сетка появится ${t.draw}</b>После жеребьёвки здесь будут пары по позициям, расписание по кортам и счёт матчей.</div>`;
- }else if(tab==='chat'){
-  body=`<div class="soon"><div class="i">${I.chat}</div><b>Чат турнира</b><p>Общий чат участников и объявления организатора: изменения расписания, вызов на корт, итоги. Фича в работе — макет будет следующим этапом.</p>
-   <div class="ghostchat"><div class="pin">📌 Организатор: регистрация на месте с 16:30, разминка 10 минут</div><div><b class="names">${short('m3')}</b><br>Кто-нибудь едет от метро? Могу подвезти</div><div class="r">Мы будем к 17:00 👍</div></div></div>`;
  }
  const right=`<button class="ib" data-toast="Ссылка на турнир скопирована">${I.share}</button>`;
  return {html:view(hdBack('',right),`<div class="hero"><div class="row"><span class="st ${cl}">${lb}</span><span class="st">${t.cat}</span><span class="st">${t.div}</span></div>
   <h1>${esc(t.title)}</h1><div class="meta"><span>${I.cal}${t.dates}</span><span>${I.pin}${esc(t.club)}, ${esc(t.city)}</span></div></div>
   ${t.st==='open'||t.st==='full'?`<div class="facts"><div><small>Взнос</small><b>${fee(t.fee)}</b></div><div><small>Пары</small><b>${pairs.length} из ${t.max}</b></div><div><small>Запись до</small><b>${t.dl.split(',')[0]}</b></div><div><small>Система</small><b>${t.sys}</b></div></div>`:''}
-  <div class="ttabs">${tabs.map(([k,l,n])=>`<a href="#/t/${id}/${k}" class="${tab===k?'on':''}" data-keep>${l}${n?`<i>${n}</i>`:''}</a>`).join('')}</div>${body}`,cta(t,app)),
+  <div class="ttabs">${tabs.map(([k,l,n])=>`<a href="#/t/${id}/${k}" class="${tab===k?'on':''}" data-keep>${l}${n?`<i class="${k==='chat'?'u':''}">${n}</i>`:''}</a>`).join('')}</div>${body}`,cta(t,app)),
  note:noteT(t,tab),after(){document.querySelectorAll('[data-withdraw]').forEach(b=>b.onclick=()=>{delete S.apps[id];save();render(true);toast('Заявка отозвана')})}};
 };
 function cta(t,app){
@@ -571,7 +663,7 @@ function podium(){const p=A4;const row=(n,pr,me)=>`<div class="pr ${me?'me':''}"
  return `<div class="stage-h">Призёры</div><div class="podium">${row(1,p[0])}${row(2,p[1])}${row(3,p[2],1)}${row(3,p[3])}</div><div style="height:8px"></div>`}
 function noteT(t,tab){
  const base={open:'Запись открыта: факты (взнос, заполненность, срок, система) над вкладками, внизу — главная кнопка «Подать заявку».',full:'Мест нет: вместо заявки — «Встать в резерв». Резерв попадает в сетку, если пара из основы снимется.',live:'Турнир идёт: главная кнопка ведёт к своему матчу, в сетке — живой счёт и вызов на корт.',done:'Завершён: призёры и сыгранная сетка со счётом, кнопок действия нет.'}[t.st];
- const tb={info:'Вкладка «Обзор» — место с маршрутом, регламент, организатор.',players:'«Участники» — пары с суммой рейтинга, своя пара подсвечена со статусом заявки.',bracket:'«Сетка» — матчи по стадиям: корт, время, счёт по сетам, свой матч обведён.',chat:'«Чат» — заглушка, место для фичи «Чат турнира» (следующий этап).'}[tab];
+ const tb={info:'Вкладка «Обзор» — место с маршрутом, регламент, организатор.',players:'«Участники» — пары с суммой рейтинга, своя пара подсвечена со статусом заявки.',bracket:'«Сетка» — матчи по стадиям: корт, время, счёт по сетам, свой матч обведён.',chat:''}[tab];
  return ['Турнир · '+t.title,base,[tb,'Поделиться — копирует ссылку на публичную страницу турнира']];
 }
 
@@ -606,6 +698,7 @@ V.my=()=>{const tab=S.myTab;
  const list=(tab==='up'?up:past);
  const card=t=>{const app=S.apps[t.id];let st,ft;
   if(t.id==='a5'){st='<span class="st live">Идёт</span>';ft=`<span>${I.clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} 19:30 · Корт 3 · 1/4 финала</span><b style="color:var(--lime)">Мой матч →</b>`}
+  if(chatUnread(t.id))st+=` <span class="st live" style="animation:none">💬 ${chatUnread(t.id)}</span>`;
   else if(t.id==='a4'){st='<span class="st">Завершён</span>';ft='<span>Итог: 3 место 🥉</span><span>+18 к рейтингу</span>'}
   else{st=app.s==='ok'?'<span class="st open">Подтверждено</span>':app.s==='res'?'<span class="st wait">Резерв</span>':'<span class="st wait">На подтверждении</span>';ft=`<span class="names">с ${short(app.p)}</span><span>Жеребьёвка ${t.draw}</span>`}
   return `<a class="card" href="#/t/${t.id}${t.id==='a5'?'/bracket':''}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px">${st}<span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft">${ft}</div></a>`};
@@ -619,6 +712,7 @@ V.my=()=>{const tab=S.myTab;
 V.notif=()=>{const was=S.read;
  const n=[];
  if(S.inv.a2)n.push(`<div class="n new"><div class="i">${I.users}</div><div><b>Приглашение в пару</b><p><span class="names" style="color:var(--ink)">${full(S.inv.a2)}</span> зовёт вас на «Зимний микст», 21 декабря</p><small>10 минут назад</small><div class="acts"><button class="btn sm" style="width:auto;padding:0 18px" data-acc>Принять</button><button class="btn sm ghost" style="width:auto;padding:0 18px" data-dec>Отклонить</button></div></div></div>`);
+ n.push(`<a class="n ${was?'':'new'}" href="#/t/a5/chat"><div class="i">${I.chat}</div><div><b>Вызов на корт в чате турнира</b><p>SmashPoint: «Вызов на корт 3 в 19:30: ${PL.me.l} / ${PL.m0.l} — ${PL[A5[7][0]].l} / ${PL[A5[7][1]].l}…»</p><small>40 минут назад</small></div></a>`);
  n.push(`<a class="n ${was?'':'new'}" href="#/t/a5/bracket"><div class="i">${I.court}</div><div><b>Ваш матч в 19:30 на корте 3</b><p>Кубок клуба SmashPoint, 1/4 финала. Подойдите к корту за 10 минут.</p><small>1 час назад</small></div></a>`);
  n.push(`<a class="n ${was?'':'new'}" href="#/t/a1/players"><div class="i">${I.check}</div><div><b>Заявка подтверждена</b><p>Кубок Первого снега: вы с ${short('m0')} в списке участников.</p><small>Вчера, 18:20</small></div></a>`);
  n.push(`<a class="n" href="#/t/a5/bracket"><div class="i">${I.grid}</div><div><b>Опубликована сетка</b><p>Кубок клуба SmashPoint: жеребьёвка проведена, первый матч в 17:00.</p><small>6 декабря</small></div></a>`);
@@ -669,16 +763,197 @@ V.edit=()=>{const m=S.me;
    Object.assign(S.me,{f:$('f').value.trim(),l:$('l').value.trim(),bd:$('bd').value,lvl:lv,city:$('c').value,hand:$('h').value,side:$('sd').value,email:$('em').value.trim()});save();syncMe();history.back();setTimeout(()=>toast('Сохранено'),60)};}};
 };
 
+/* ——— Чат турнира ———
+   Доступ: игроки с подтверждённой заявкой и организатор (спека 11). Объявления и вызовы на корт выделены и приходят пушем.
+   Результаты матчей система пишет в чат сама. «?org» в адресе — чат глазами организатора. */
+Object.assign(I,{
+  belloff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.2A6 6 0 0 1 18 9c0 2.6.5 4.2 1 5.2M17 15.5H4S6 14 6 9c0-.6.1-1.2.3-1.8"/><path d="M10 19.5a2 2 0 0 0 4 0M3 3l18 18"/></svg>',
+  pinmsg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>'
+});
+const COL=['#5cc8ff','#f2c14e','#ff8fa3','#b69cff','#4fd1c5','#ffa94d'];
+const hsh=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+const orgIni=t=>t.org.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const ORGP={a1:'Михаил',a2:'Анна',a3:'Рустам',a4:'Михаил',a5:'Анна'};
+const UNR={a5:4,a1:2};
+const PIN={a5:'o1',a1:'o1',a4:'o1'};
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const pairStr=p=>`${PL[p[0]].l} / ${PL[p[1]].l}`;
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const CH={
+ a5:()=>[
+  {d:'Вчера'},
+  {id:'s1',who:'sys',text:'Организатор опубликовал сетку и расписание',href:'#/t/a5/bracket'},
+  {id:'o1',who:'org',ann:1,t:'20:14',text:'Всем привет! Сетка готова, первые матчи завтра в 17:00. Регистрация на ресепшене с 16:30, разминка — 10 минут на корте перед матчем. Мячи даёт клуб.',rx:{'👍':9,'❤️':2}},
+  {id:'q1',who:A5[3][0],t:'20:31',text:'Парковка у клуба для участников бесплатная?'},
+  {id:'o2',who:'org',t:'20:40',reply:'q1',text:'Да, скажите на въезде, что вы на турнир'},
+  {id:'p1',who:'m0',t:'21:05',text:`${PL.me.f}, завтра в 19:30 играем. Давай к 19:00, разомнёмся 👍`},
+  {id:'me1',who:'me',t:'21:07',reply:'p1',text:'Договорились, буду к 19:00'},
+  {d:'Сегодня'},
+  {id:'r1',who:'sys',res:[BR_A5,0,0,A5]},
+  {id:'p2',who:A5[1][0],t:'17:48',img:1,text:'Первая победа на турнире! Спасибо соперникам за игру',rx:{'🔥':5,'👏':3}},
+  {id:'r2',who:'sys',res:[BR_A5,0,1,A5]},
+  {id:'o3',who:'org',ann:1,call:1,t:'18:20',text:`Вызов на корт 3 в 19:30: ${pairStr(A5[0])} — ${pairStr(A5[7])}. Подойдите к корту за 10 минут до начала.`},
+  {id:'p3',who:A5[7][0],t:'18:24',text:'Увидимся на корте 😉'},
+  {id:'p4',who:A5[5][1],t:'18:31',text:'А финал во сколько примерно?'},
+  {id:'o4',who:'org',t:'18:33',reply:'p4',text:'Около 22:00, точное время напишу после полуфиналов'}
+ ],
+ a1:()=>{const P=TT.a1.pairs;return [
+  {d:'3 декабря'},
+  {id:'s0',who:'sys',text:'Чат турнира открыт. Здесь участники с подтверждённой заявкой и организатор'},
+  {id:'o1',who:'org',ann:1,t:'12:00',text:'Запись открыта до 11 декабря. Жеребьёвка 12 декабря в 20:00 — покажем её в прямом эфире. Взнос оплачивается на месте наличными или картой.',rx:{'👍':6}},
+  {id:'p1',who:P[0][0],t:'14:22',text:'Корты там отапливаемые? Зимой бывает холодно'},
+  {id:'o2',who:'org',t:'14:40',reply:'p1',text:'Все 4 корта крытые и отапливаемые, внутри +16'},
+  {d:'Вчера'},
+  {id:'s1',who:'sys',text:`Пара ${PL.me.l} / ${PL.m0.l} присоединилась к чату`},
+  {id:'p2',who:P[3][1],t:'19:10',text:'Кто поедет от Речного вокзала в субботу утром? Ищу, с кем доехать'},
+  {id:'p3',who:P[5][0],t:'19:26',reply:'p2',text:'Могу подвезти, 2 места. Встречаемся у выхода № 2 в 8:30'}
+ ]},
+ a4:()=>[
+  {d:'30 ноября'},
+  {id:'r1',who:'sys',res:[BR_A4,1,0,A4]},
+  {id:'o1',who:'org',ann:1,t:'18:10',text:'Спасибо всем за турнир! Фото — в профиле клуба, рейтинг обновится в течение суток. До встречи на Кубке Первого снега!',rx:{'❤️':12,'👏':8}},
+  {id:'p1',who:A4[0][0],t:'18:25',text:'Спасибо организаторам и всем соперникам, было круто!'},
+  {id:'me1',who:'me',t:'18:40',text:'Отличный турнир, спасибо! Бронза наша 🥉',rx:{'🔥':4}}
+ ]
+};
+const inT=id=>id==='a5'||id==='a4'||!!S.apps[id];
+function chatAccess(id,org){const t=TT[id];if(org)return'ok';if(!S.authed)return'guest';if(t.st==='done')return inT(id)?'ro':'none';if(id==='a5')return'ok';const a=S.apps[id];if(!a)return'none';return a.s==='ok'?'ok':a.s==='res'?'res':'wait'}
+function chatUnread(id){return S.authed&&!S.chatRead[id]&&chatAccess(id)==='ok'?(UNR[id]||0):0}
+function chatAll(id){const base=CH[id]?CH[id]():[{d:'Сегодня'},{id:'s0',who:'sys',text:'Чат турнира открыт. Здесь участники с подтверждённой заявкой и организатор'}];
+ const add=S.chat[id]||[];if(add.length){const lastD=[...base].reverse().find(x=>x.d);if(!lastD||lastD.d!=='Сегодня')base.push({d:'Сегодня'});base.push(...add)}return base}
+const findMsg=(id,mid)=>chatAll(id).find(m=>m.id===mid);
+const whoName=(id,w)=>w==='org'?TT[id].org:full(w);
+const isMine=(m,org)=>org?m.who==='org':m.who==='me';
+const pinOf=id=>S.pin[id]!==undefined?S.pin[id]:(S.apin[id]||PIN[id]); /* ручное закрепление важнее автоматического (ЧТ18) */
+
+function rxHTML(id,m){const my=S.react[id+':'+m.id];const r={...(m.rx||{})};if(my)r[my]=(r[my]||0)+1;
+ const k=Object.keys(r);return k.length?`<div class="rxs">${k.map(e=>`<button class="rx ${my===e?'mine':''}" data-rx="${e}" data-mid="${m.id}">${e} ${r[e]}</button>`).join('')}</div>`:''}
+function resCard([br,si,mi,pairs]){const s=br[si],m=s.m[mi];
+ return `<a class="rescard" href="#/t/${pairs===A5?'a5':'a4'}/bracket" style="text-decoration:none;color:inherit"><div class="rh">${I.cup}<span>Результат · ${s.stage} · ${m.court}</span></div>${[0,1].map(k=>{const p=pairs[k?m.b:m.a];return `<div class="rl ${m.w===k?'w':''}"><span class="names">${short(p[0])} / ${short(p[1])}</span><span>${m.s.map(x=>x[k]).join('  ')}</span></div>`}).join('')}</a>`}
+function msgHTML(id,m,cont,org){
+ if(m.who==='sys')return m.res?resCard(m.res):`<div class="sys">${m.href?`<a href="${m.href}">${esc(m.text)} →</a>`:esc(m.text)}</div>`;
+ const mine=isMine(m,org),isOrg=m.who==='org',t=TT[id],del=(S.del[id]||[]).includes(m.id);
+ const col=isOrg?'var(--lime)':COL[hsh(m.who)%COL.length],q=m.reply&&findMsg(id,m.reply);
+ const qn=q&&(isMine(q,org)?'Вы':whoName(id,q.who));
+ return `<div class="msg ${mine?'me':''} ${cont?'cont':''}" id="m-${m.id}">${mine?'':`<div class="ava sm ${isOrg?'me':''}">${isOrg?orgIni(t):ini(m.who)}</div>`}
+  <div class="col"><div class="bub ${m.ann&&!del?'ann':''}" data-mid="${m.id}">
+  ${!mine&&!cont?`<div class="who" style="color:${col}">${esc(isOrg?t.org+' · '+ORGP[id]:whoName(id,m.who))}${isOrg?'<span class="badge">ОРГАНИЗАТОР</span>':''}</div>`:''}
+  ${del?`<div class="tx del">${m.who==='me'||m.who==='org'?'Сообщение удалено':'Сообщение удалено организатором'}</div>`:`${m.ann?`<div class="annl">${m.call?'🎾 Вызов на корт':'📣 Объявление'}</div>`:''}${q?`<div class="quote"><b>${esc(qn)}</b>${esc(cut(q.text||'Фото',70))}</div>`:''}${m.img?'<div class="img"><span>📷</span></div>':''}${m.text?`<div class="tx">${esc(m.text)}</div>`:''}`}
+  <div class="tm">${m.t}${mine?' ✓':''}</div></div>${del?'':rxHTML(id,m)}</div></div>`;
+}
+function noteChat(acc,org,t){
+ const N={
+  guest:['Чат · гость','Без входа чат закрыт: в нём договорённости участников, время приезда, телефоны.',[]],
+  none:['Чат · нет доступа','Не участник видит, что у турнира есть чат, но читать не может. Отсюда — сразу к заявке.',['Подайте заявку — экран сменится на «Чат откроется после подтверждения»','Когда организатор подтвердит заявку, пара видит всю историю чата']],
+  wait:['Чат · заявка на подтверждении','Заявка подана, но ещё не подтверждена: чат пока закрыт, экран объясняет почему и когда откроется.',[]],
+  res:['Чат · резерв','Резерв в чат не попадает, пока пара не перейдёт в основную сетку.',[]],
+  ro:['Чат · турнир завершён','После турнира чат 7 дней открыт только для чтения: итоги, благодарности, фото. Потом пропадает из «Моих турниров».',['Нажмите на сообщение — можно скопировать текст','Поле ввода заменено строкой о режиме чтения']]};
+ if(N[acc])return N[acc];
+ if(org)return ['Чат · глазами организатора','Организатор пишет справа. Переключатель «Объявление» над полем ввода: сообщение выделяется в чате и уходит пушем всем участникам, даже тем, кто выключил обычные уведомления.',['Нажмите на сообщение игрока: закрепить, удалить, запретить писать 24 часа','Закреплённое — полоса сверху, тап прокручивает к нему','Участники — по названию турнира в шапке']];
+ return ['Чат · '+(t.st==='live'?'турнир идёт':'до турнира'),'Общий чат участников и организатора. Объявления и вызовы на корт выделены лаймовой полосой, результаты матчей приходят в чат автоматически.',['Нажмите на сообщение: реакция, ответ, копирование, жалоба','Enter — отправить, скрепка — фото','Колокольчик — режим уведомлений, «Только объявления» — фильтр','При первом открытии — разделитель «Новые сообщения»; счётчик непрочитанных — на вкладке «Чат» и в «Моих турнирах»']];
+}
+
+V.chat=(id,q,sub)=>{
+ const t=TT[id];if(!t)return V.home();const org=q==='org';
+ if(sub==='members')return V.members(id,org);
+ const acc=chatAccess(id,org);const open=acc==='ok'||acc==='ro';
+ const n=t.pairs.length*2+(S.apps[id]&&!['a5','a4'].includes(id)?2:0)+1;const nm=S.nm[id]||'all';
+ const head=`<div class="hd chathd"><button class="ib" data-back>${I.back}</button><a class="ttl" href="${open?`#/t/${id}/chat/members${org?'?org':''}`:`#/t/${id}`}"><h2>${esc(t.title)}</h2><small>${open?`Чат · ${n} ${n%10===1&&n%100!==11?'участник':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'участника':'участников'}${t.st==='live'?' · 12 в сети':''}`:'Чат турнира'}</small></a>${open?`<button class="ib" data-nm title="Уведомления">${nm==='off'?I.belloff:I.bell}</button>`:''}</div>`;
+ const lock=(ic,b,p,btn)=>({html:view(head,`<div class="soon" style="padding-top:70px"><div class="i">${ic}</div><b>${b}</b><p>${p}</p>${btn||''}</div>`),note:noteChat(acc,org,t)});
+ if(acc==='guest')return lock(I.chat,'Войдите, чтобы читать чат','Чат турнира — для участников и организатора.','<a class="btn" href="#/auth/phone?login">Войти</a>');
+ if(acc==='none')return lock(I.chat,'Чат — для участников турнира','Читать и писать могут игроки с подтверждённой заявкой и организатор. Подайте заявку: чат откроется, когда организатор её подтвердит.',t.st==='open'?`<a class="btn" href="#/t/${id}/apply">Подать заявку</a>`:t.st==='full'?`<a class="btn ghost" href="#/t/${id}/apply">Встать в резерв</a>`:'');
+ if(acc==='wait')return lock(I.clock,'Чат откроется после подтверждения','Заявка у организатора. Как только он её примет, вы и партнёр попадёте в чат и увидите всю историю.',`<a class="btn ghost" href="#/t/${id}">К турниру</a>`);
+ if(acc==='res')return lock(I.clock,'Вы в резерве','Чат откроется, если ваша пара попадёт в основную сетку.',`<a class="btn ghost" href="#/t/${id}">К турниру</a>`);
+ const f=S.cf[id]||'all';let list=chatAll(id);
+ if(f==='ann')list=list.filter(m=>m.d||m.ann);
+ list=list.filter((m,i)=>!m.d||(list[i+1]&&!list[i+1].d));
+ const unr=!org&&!S.chatRead[id]?UNR[id]||0:0;let at=-1;
+ if(unr&&f==='all'){let c=0;for(let i=list.length-1;i>=0;i--){const m=list[i];if(!m.d&&m.who!=='sys'&&m.who!=='me'&&++c===unr){at=i;break}}}
+ let prev=null;
+ const rows=list.map((m,i)=>{let h=i===at?'<div class="newdiv" id="newdiv">Новые сообщения</div>':'';
+  if(m.d){prev=null;return h+`<div class="day">${m.d}</div>`}
+  const cont=!!prev&&prev.who===m.who&&m.who!=='sys'&&!m.ann&&!prev.ann&&i!==at;prev=m.who==='sys'?null:m;return h+msgHTML(id,m,cont,org)}).join('');
+ const pid=pinOf(id),pm=pid&&findMsg(id,pid),pinned=pm&&!(S.del[id]||[]).includes(pid);
+ const top=`${pinned?`<button class="pinbar" data-goto="${pid}">${I.pinmsg}<div><b>Закреплено</b><span>${esc(cut(pm.text||'Фото',90))}</span></div></button>`:''}<div class="chips cfil"><button class="chip ${f==='all'?'on':''}" data-cf="all">Все сообщения</button><button class="chip ${f==='ann'?'on':''}" data-cf="ann">📣 Только объявления</button></div>`;
+ let foot;
+ if(acc==='ro')foot='<div class="ro">Турнир завершён. Чат открыт для чтения до 7 декабря, 23:59</div>';
+ else{const rq=D.reply&&D.reply.id===id&&findMsg(id,D.reply.mid);
+  foot=`${rq?`<div class="replybar"><div><b>Ответ: ${esc(isMine(rq,org)?'себе':whoName(id,rq.who))}</b><span>${esc(cut(rq.text||'Фото',60))}</span></div><button data-unreply>✕</button></div>`:''}
+  ${org?`<div class="annsw"><button class="sw ${D.ann?'on':''}" data-annsw aria-label="Объявление"></button><span><b>Объявление</b> — выделится в чате и придёт пушем всем участникам</span></div>`:''}
+  <div class="composer"><button class="cbtn" data-attach title="Фото">${I.clip}</button><textarea id="ta" rows="1" placeholder="${org?(D.ann?'Текст объявления':'Сообщение от организатора'):'Сообщение'}">${esc((D.draft||{})[id]||'')}</textarea><button class="cbtn send" data-send title="Отправить">${I.send}</button></div>`}
+ return {html:view(head+top,`<div class="msgs">${rows}</div>`,foot),note:noteChat(acc,org,t),
+  after(keep){const body=document.getElementById('body');window._chat={id,org};
+   if(!keep){const nd=document.getElementById('newdiv');body.scrollTop=nd?nd.offsetTop-12:body.scrollHeight}
+   if(unr){S.chatRead[id]=true;save()}
+   const ta=document.getElementById('ta');if(!ta)return;
+   const grow=()=>{ta.style.height='40px';ta.style.height=Math.min(ta.scrollHeight+2,110)+'px'};grow();
+   ta.addEventListener('input',()=>{(D.draft=D.draft||{})[id]=ta.value;grow()});
+   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg(id,org,ta.value)}});}};
+};
+function sendMsg(id,org,text,img){text=(text||'').trim();if(!text&&!img)return;
+ const nid='n'+Date.now();if(org&&D.ann)S.apin[id]=nid;
+ (S.chat[id]=S.chat[id]||[]).push({id:nid,who:org?'org':'me',t:nowT(),text,img:img?1:0,reply:D.reply&&D.reply.id===id?D.reply.mid:undefined,ann:org&&D.ann?1:0});
+ const wasAnn=org&&D.ann;D.reply=null;D.ann=false;if(D.draft)D.draft[id]='';S.cf[id]='all';save();render();
+ if(wasAnn)toast('Объявление отправлено: пуш получат все участники');else if(img)toast('Фото отправлено');}
+function sheet(html,on){const app=document.getElementById('app');const bg=document.createElement('div');bg.className='shbg';bg.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;app.appendChild(bg);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('show')));
+ const close=()=>{bg.classList.remove('show');setTimeout(()=>bg.remove(),220)};
+ bg.addEventListener('click',e=>{e.stopPropagation();if(e.target===bg){close();return}const b=e.target.closest('[data-a]');if(b){close();on(b.dataset.a)}});}
+function msgSheet(id,org,mid){const m=findMsg(id,mid);if(!m||m.who==='sys'||(S.del[id]||[]).includes(mid))return;
+ const t=TT[id],mine=isMine(m,org),ro=chatAccess(id,org)==='ro',pid=pinOf(id),it=[];
+ if(!ro)it.push(['reply','↩','Ответить']);
+ if(m.text)it.push(['copy','⧉','Скопировать текст']);
+ if(org){it.push(['pin','📌',pid===mid?'Открепить':'Закрепить сверху']);if(!mine)it.push(['mute','🔇','Запретить писать 24 часа']);it.push(['del','🗑','Удалить у всех','red'])}
+ else if(mine&&!ro)it.push(['del','🗑','Удалить у всех','red']);
+ else if(!mine&&m.who!=='org')it.push(['report','⚑','Пожаловаться организатору','red']);
+ const k=id+':'+mid;
+ sheet(`${ro?'':`<div class="rxrow">${['👍','🔥','👏','😂','❤️'].map(e=>`<button data-a="rx:${e}" class="${S.react[k]===e?'on':''}">${e}</button>`).join('')}</div>`}<div class="shq"><b>${esc(mine?'Вы':m.who==='org'?t.org:whoName(id,m.who))}</b>${esc(cut(m.text||'Фото',100))}</div>${it.map(([a,ic,l,c])=>`<button class="it ${c||''}" data-a="${a}"><i>${ic}</i>${l}</button>`).join('')}`,a=>{
+  if(a.startsWith('rx:')){const e=a.slice(3);if(S.react[k]===e)delete S.react[k];else S.react[k]=e;save();render(true)}
+  else if(a==='reply'){D.reply={id,mid};render(true);setTimeout(()=>{const ta=document.getElementById('ta');ta&&ta.focus()},30)}
+  else if(a==='copy'){try{navigator.clipboard.writeText(m.text)}catch(e){}toast('Текст скопирован')}
+  else if(a==='pin'){const un=pid===mid;S.pin[id]=un?null:mid;save();render(true);toast(un?'Сообщение откреплено':'Закреплено сверху чата')}
+  else if(a==='del'){(S.del[id]=S.del[id]||[]).push(mid);save();render(true);toast('Сообщение удалено')}
+  else if(a==='mute')toast(`${whoName(id,m.who)} не сможет писать 24 часа`);
+  else if(a==='report')toast('Жалоба отправлена организатору');});}
+function nmSheet(id){const t=TT[id],cur=S.nm[id]||'all';const O=[['all','Все сообщения'],['ann','Только объявления организатора'],['off','Только вызов на мой матч']];
+ sheet(`<div class="shq"><b>Уведомления чата</b>${esc(t.title)}</div>${O.map(([k,l])=>`<button class="it" data-a="${k}"><i>${cur===k?'✓':''}</i>${l}</button>`).join('')}<div class="hint" style="padding:6px 8px 2px">Вызов на ваш матч приходит всегда: иначе его легко пропустить.</div>`,
+  a=>{S.nm[id]=a;save();render(true);toast(O.find(x=>x[0]===a)[1])});}
+function chatClick(e){const C=window._chat;if(!C)return false;const {id,org}=C;let b;
+ if(e.target.closest('[data-send]')){sendMsg(id,org,document.getElementById('ta').value);return true}
+ if(e.target.closest('[data-attach]')){sendMsg(id,org,'',true);return true}
+ if(e.target.closest('[data-unreply]')){D.reply=null;render(true);return true}
+ if(e.target.closest('[data-annsw]')){D.ann=!D.ann;render(true);return true}
+ if(e.target.closest('[data-nm]')){nmSheet(id);return true}
+ if(b=e.target.closest('[data-cf]')){S.cf[id]=b.dataset.cf;save();render();return true}
+ if(b=e.target.closest('[data-rx]')){const k=id+':'+b.dataset.mid,x=b.dataset.rx;if(S.react[k]===x)delete S.react[k];else S.react[k]=x;save();render(true);return true}
+ if(b=e.target.closest('[data-goto]')){if((S.cf[id]||'all')!=='all'&&!findMsg(id,b.dataset.goto).ann){S.cf[id]='all';render()}
+  const el=document.getElementById('m-'+b.dataset.goto);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return true}
+ if(b=e.target.closest('.bub[data-mid]')){msgSheet(id,org,b.dataset.mid);return true}
+ return false}
+
+V.members=(id,org)=>{const t=TT[id];const ps=[...t.pairs];if(S.apps[id]&&!['a5','a4'].includes(id))ps.push(['me',S.apps[id].p]);
+ const on=k=>t.st==='live'&&(k==='me'||hsh(k)%3===0);
+ const row=k=>`<div class="mem"><div class="ava sm ${k==='me'?'me':''}">${ini(k)}${on(k)?'<i class="dot"></i>':''}</div><div class="x"><b class="names">${full(k)}${k==='me'?' · вы':''}</b><small>${on(k)?'в сети':'не в сети'}</small></div>${org&&k!=='me'?`<button class="ib sm" data-toast="${esc(full(k))}: запретить писать 24 часа или удалить из чата">⋯</button>`:''}</div>`;
+ return {html:view(hdBack('Участники чата'),`<div class="sect" style="padding-top:4px"><div class="h3" style="margin:4px 0 8px">Организатор</div>
+  <div class="memg"><div class="mem"><div class="ava sm me">${orgIni(t)}</div><div class="x"><b>${esc(t.org)} · ${ORGP[id]}</b><small>Объявления, вызов на корт, модерация</small></div></div></div>
+  <div class="h3" style="margin:18px 0 8px">Пары · ${ps.length}</div>${ps.map(p=>`<div class="memg">${row(p[0])}${row(p[1])}</div>`).join('')}
+  <div class="hint">В чате только пары с подтверждённой заявкой. Пара, которая снялась с турнира, теряет доступ к чату.</div></div>`),
+ note:['Участники чата','Организатор сверху, ниже пары. Во время турнира видно, кто в сети.',['В режиме организатора у каждого игрока кнопка ⋯: запретить писать 24 часа, удалить из чата']]};
+};
+
 /* ——— Роутер ——— */
 const NAV=[
  ['Вход',[['#/welcome','Приветствие'],['#/auth/phone','Номер телефона'],['#/auth/code','Код из SMS'],['#/auth/profile','Анкета игрока']]],
- ['Турниры',[['#/home','Лента турниров'],['#/t/a1','Турнир · запись открыта'],['#/t/a3','Турнир · мест нет'],['#/t/a2/apply','Подача заявки'],['#/t/a2/sent','Заявка отправлена'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги'],['#/t/a1/chat','Чат турнира · заглушка']]],
+ ['Турниры',[['#/home','Лента турниров'],['#/t/a1','Турнир · запись открыта'],['#/t/a3','Турнир · мест нет'],['#/t/a2/apply','Подача заявки'],['#/t/a2/sent','Заявка отправлена'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги']]],
+ ['Чат турнира',[['#/t/a5/chat','Чат · турнир идёт'],['#/t/a5/chat?org','Чат · глазами организатора'],['#/t/a1/chat','Чат · до турнира'],['#/t/a4/chat','Чат · турнир завершён'],['#/t/a3/chat','Чат · нет доступа'],['#/t/a5/chat/members','Участники чата']]],
  ['Игрок',[['#/my','Мои турниры'],['#/notif','Уведомления'],['#/profile','Профиль'],['#/profile/edit','Личные данные']]]
 ];
 function route(){
  const [path,q]=(location.hash.slice(1)||'/welcome').split('?');const p=path.split('/').filter(Boolean);
  if(p[0]==='auth')return p[1]==='code'?V.code(q):p[1]==='profile'?V.setup():V.phone(q);
- if(p[0]==='t'){if(p[2]==='apply')return V.apply(p[1]);if(p[2]==='sent')return V.sent(p[1]);return V.t(p[1],p[2]||'info')}
+ if(p[0]==='t'){if(p[2]==='apply')return V.apply(p[1]);if(p[2]==='sent')return V.sent(p[1]);if(p[2]==='chat')return V.chat(p[1],q,p[3]);return V.t(p[1],p[2]||'info')}
  if(p[0]==='profile')return p[1]==='edit'?V.edit():V.profile();
  return (V[p[0]]||V.welcome)();
 }
@@ -692,7 +967,8 @@ function render(keepScroll){
  const sameT=/^#\/t\/\w+/.test(path)&&lastPath.split('/').slice(0,3).join('/')===path.split('/').slice(0,3).join('/');
  if(body&&(keepScroll||sameT))body.scrollTop=keepScroll?st:Math.min(st,body.querySelector('.ttabs')?.offsetTop??0);
  lastPath=path;
- r.after&&r.after();
+ window._chat=null;
+ r.after&&r.after(keepScroll);
  const [h,txt,li]=r.note||['','',[]];
  document.getElementById('note').innerHTML=`<b>${esc(h)}</b>${txt}${li&&li.length?'<ul>'+li.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===location.hash||(a.getAttribute('href')==='#/welcome'&&!location.hash)));
@@ -703,6 +979,7 @@ document.getElementById('nav').innerHTML=NAV.map(([g,items])=>`<div class="grp">
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a')){document.getElementById('side').classList.remove('open');if(e.target.closest('a').getAttribute('href')===location.hash)render()}});
 document.getElementById('app').addEventListener('click',e=>{
  const b=e.target.closest('[data-back]');if(b){if(history.length>1)history.back();else location.hash='#/home';return}
+ if(chatClick(e))return;
  const t=e.target.closest('[data-toast]');if(t){e.preventDefault();toast(t.dataset.toast)}
 });
 document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));D={phone:'',code:'',agree:false,partner:null,q:''};location.hash='#/welcome';render()};
