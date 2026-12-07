@@ -164,6 +164,12 @@ a.card:active{background:var(--card-h)}
 #os_res{font-size:12px;line-height:1.4;margin-top:8px;color:var(--s-ink)}
 #os_res:empty{display:none}
 #os_res .k{font-weight:700}
+.oslog{margin-top:6px;display:grid;gap:6px;font-size:12px;line-height:1.35}
+.oslog i{font-style:normal;color:var(--s-muted)}
+.oslog .k{font-weight:700}
+.oslog small{margin:0}
+.sync{display:flex;align-items:center;gap:6px;margin:0 16px 12px;font-size:12.5px;color:var(--muted)}
+.sync svg{width:14px;height:14px;color:var(--lime);flex:none}
 
 /* Вход */
 .welcome{flex:1;display:flex;flex-direction:column;padding:0 24px 28px;background:radial-gradient(120% 60% at 50% 0%,rgba(138,232,31,.16),transparent 60%)}
@@ -477,14 +483,15 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
     <div class="osw" id="regsw" style="margin-top:10px"></div>
     <div class="orgsim" id="orgsim">
       <b>Сайт организатора · симуляция</b>
-      <small>Организатор вносит участника в турнир. Есть телефон — связь с приложением по номеру; нет — по ФИО. Рейтинг ФПР с сайта попадает в профиль игрока.</small>
+      <small>Организатор вносит участника в турнир по ФИО — телефон игрока сайту не нужен. Совпало ФИО — турнир у игрока в приложении, рейтинг ФПР с сайта — в его профиле.</small>
       <select id="os_t"></select>
       <input id="os_l" placeholder="Фамилия"><input id="os_f" placeholder="Имя"><input id="os_o" placeholder="Отчество (если есть)">
-      <input id="os_ph" placeholder="Телефон, 10 цифр (если знает)" inputmode="tel"><input id="os_r" placeholder="Рейтинг ФПР (с сайта)" inputmode="numeric">
-      <div class="row2"><button id="os_add">Добавить участника</button><button id="os_me" class="ln" title="Подставить ФИО и номер игрока, который сейчас в приложении">Мои данные</button></div>
+      <input id="os_r" placeholder="Рейтинг ФПР (с сайта)" inputmode="numeric">
+      <div class="row2"><button id="os_add">Добавить участника</button><button id="os_me" class="ln" title="Подставить ФИО игрока, который сейчас в приложении">Мои данные</button></div>
       <div id="os_res"></div>
     </div>
     <div class="orgsim" id="osorg"></div>
+    <div class="orgsim" id="oslog"></div>
     <nav id="nav"></nav>
     <button class="reset" id="reset">Сбросить прототип</button>
     <a class="back" href="../index.html">← Все прототипы</a>
@@ -566,7 +573,7 @@ const BR_A4=[
 const KEY='padel-player-app-v1';
 const DEF={authed:true,me:{f:'Алексей',l:'Морозов',o:'Сергеевич',city:'Москва',g:'m',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up',chat:{},chatRead:{},pin:{},del:{},react:{},nm:{},cf:{},apin:{},phone:'9123456789',fresh:false,users:{},
  ev:[],maybe:{},seen:{}, /* аккаунт: события синхронизации, вопросы «Это вы?», обработанные записи сайта */
- org:[],osc:{},ocall:{},siteR:{'9123456789':1240},siteOrg:{'9123456789':['a2','a5']}};  /* «сайт организатора»: участники, счёт и вызовы. org — : участники, которых организаторы внесли в турниры */
+ org:[],osc:{},ocall:{},siteR:{'9123456789':1240},siteOrg:{'9123456789':['a2','a5']},siteLog:[]};  /* «сайт организатора»: участники, счёт и вызовы. org — : участники, которых организаторы внесли в турниры */
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
 for(const k in DEF)if(!(k in S))S[k]=JSON.parse(JSON.stringify(DEF[k]));
@@ -591,19 +598,18 @@ const fio=m=>[m.l,m.f,m.o].filter(Boolean).join(' ');
 function matchKind(e,me){if(!me||norm(e.l)!==norm(me.l)||norm(e.f)!==norm(me.f))return null;
  if(norm(e.o)&&norm(me.o))return norm(e.o)===norm(me.o)?'full':null;return 'part'}
 function allAccs(){const a={...S.users};if(!a[DEMO_PHONE])a[DEMO_PHONE]=demoAcc();if(S.authed&&S.phone)a[S.phone]=accOf();return a}
-/* сайт и приложение связаны по номеру телефона (спека 12, раздел 3а):
-   номер участника совпал с номером аккаунта → турнир сразу у игрока, рейтинг ФПР с сайта — в его профиле.
-   Номера нет → сопоставление по ФИО, как раньше. */
+/* игрок связан с сайтом только по ФИО (спека 12): телефон участника на сайте не нужен.
+   Полное единственное совпадение → турнир сразу у игрока, рейтинг ФПР с сайта — в его профиле; иначе «Это вы?».
+   По номеру телефона связан только организатор: с номера аккаунта созданы турниры → режим организатора. */
 const siteR=ph=>(S.siteR||{})[ph]||null;
 function syncOrg(e,only){const accs=allAccs(),full=[],part=[];
  const res={auto:[],ask:[]};
  const give=(ph,kind)=>{if(only&&ph!==only)return;const cur=S.authed&&S.phone===ph;
   const a=cur?S:(S.users[ph]||(S.users[ph]=demoAcc()));a.ev=a.ev||[];a.maybe=a.maybe||{};a.seen=a.seen||{};a.apps=a.apps||{};a.inv=a.inv||{};
   if(a.seen[e.id]||a.apps[e.tid])return;a.seen[e.id]=1;
-  if(kind==='auto'){a.apps[e.tid]={p:e.p,s:'ok',by:'org'};delete a.inv[e.tid];a.ev.unshift({t:'org',tid:e.tid,p:e.p,id:e.id,n:1,by:e.ph?'ph':'fio'});if(e.r)S.siteR[ph]=e.r}
+  if(kind==='auto'){a.apps[e.tid]={p:e.p,s:'ok',by:'org'};delete a.inv[e.tid];a.ev.unshift({t:'org',tid:e.tid,p:e.p,id:e.id,n:1,by:'fio'});if(e.r)S.siteR[ph]=e.r}
   else{a.maybe[e.tid]=e.id;a.ev.unshift({t:'ask',tid:e.tid,p:e.p,id:e.id,n:1})}
   res[kind].push(ph)};
- if(e.ph){if(accs[e.ph])give(e.ph,'auto');save();return res}
  for(const ph in accs){const k=matchKind(e,accs[ph].me);if(k==='full')full.push(ph);else if(k==='part')part.push(ph)}
  if(full.length===1)give(full[0],'auto');else full.forEach(ph=>give(ph,'ask'));
  part.forEach(ph=>give(ph,'ask'));
@@ -844,7 +850,7 @@ V.my=(q)=>{if(q==='all')S.myTab='all';const tab=S.myTab;
 function evHTML(){return (S.authed?S.ev||[]:[]).map(e=>{const t=TT[e.tid],o=S.org.find(x=>x.id===e.id)||{};const who=`<b style="color:var(--ink)">${esc(fio(o))}</b>`;
  const btn='class="btn sm" style="width:auto;padding:0 18px"',gh='class="btn sm ghost" style="width:auto;padding:0 18px"';
   if(e.t==='acc'||e.t==='dec')return `<a class="n ${e.n?'new':''}" href="#/t/${e.tid}/players"><div class="i">${I.check}</div><div><b>${e.t==='acc'?'Заявка подтверждена':'Заявка отклонена'}</b><p>${esc(t.org)} ${e.t==='acc'?'подтвердил':'отклонил'} вашу заявку в «${esc(t.title)}».</p><small>Только что</small></div></a>`;
- if(e.t==='org')return `<div class="n ${e.n?'new':''}"><div class="i">${I.check}</div><div><b>Вас добавили в турнир</b><p>${esc(t.org)} внёс вас в «${esc(t.title)}», ${t.dates.split(',')[0]} · в паре с <span class="names" style="color:var(--ink)">${full(e.p)}</span>. ${e.by==='ph'?'Совпал номер телефона':'Совпало ФИО: '+who}.${o.r?' Рейтинг ФПР с сайта: '+o.r+'.':''}</p><small>Только что · с сайта организатора</small>
+ if(e.t==='org')return `<div class="n ${e.n?'new':''}"><div class="i">${I.check}</div><div><b>Вас добавили в турнир</b><p>${esc(t.org)} внёс вас в «${esc(t.title)}», ${t.dates.split(',')[0]} · в паре с <span class="names" style="color:var(--ink)">${full(e.p)}</span>. Совпало ФИО: ${who}.${o.r?' Рейтинг ФПР с сайта: '+o.r+'.':''}</p><small>Только что · с сайта организатора</small>
   ${e.x==='no'?'<p class="muted" style="margin-top:6px">Вы отметили «Это не я» — организатор проверит участника.</p>':`<div class="acts"><a ${btn} href="#/t/${e.tid}">Открыть турнир</a><button ${gh} data-notme="${e.id}">Это не я</button></div>`}</div></div>`;
  const why=norm(o.o)&&norm(S.me.o)?'Такое же ФИО есть ещё у одного игрока, поэтому спрашиваем.':'Фамилия и имя совпали, отчество указано не у обоих — поэтому спрашиваем.';
  return `<div class="n ${e.n?'new':''}"><div class="i">${I.users}</div><div><b>Это вы?</b><p>${esc(t.org)} внёс в «${esc(t.title)}», ${t.dates.split(',')[0]}, участника ${who}. ${why}</p><small>Только что · с сайта организатора</small>
@@ -889,12 +895,12 @@ V.profile=()=>{
   ${(()=>{const r=siteR(S.phone),demo=OLD()&&S.phone===DEMO_PHONE&&r===1240;
    return r?`<div class="rating"><div class="top"><div><small class="muted" style="display:block;font-size:12px">Рейтинг ФПР</small><b>${r}</b></div>${demo?'<span>+72 за 3 месяца</span>':''}</div>
    ${demo?`<svg viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${path} L300,56 L0,56Z" fill="rgba(138,232,31,.12)"/><path d="${path}" fill="none" stroke="#8ae81f" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`:''}
-   <div class="muted" style="font-size:12px;margin-top:8px">С сайта PADEL.SELECT по номеру +7 ${fmtPhone(S.phone)}. Обновляется, когда организатор вносит вас в турнир.</div></div>`
-   :`<div class="rating"><div class="top"><div><small class="muted" style="display:block;font-size:12px">Рейтинг ФПР</small><b>—</b></div></div><div class="muted" style="font-size:13px;margin-top:6px">Появится, когда организатор добавит вас в турнир на сайте PADEL.SELECT с номером +7 ${fmtPhone(S.phone)}.</div></div>`})()}
+   <div class="muted" style="font-size:12px;margin-top:8px">С сайта PADEL.SELECT по вашему ФИО. Обновляется, когда организатор вносит вас в турнир.</div></div>`
+   :`<div class="rating"><div class="top"><div><small class="muted" style="display:block;font-size:12px">Рейтинг ФПР</small><b>—</b></div></div><div class="muted" style="font-size:13px;margin-top:6px">Появится, когда организатор добавит вас в турнир на сайте PADEL.SELECT — по вашему ФИО.</div></div>`})()}
   <div class="h3">Настройки</div>
   <div class="menu"><a href="#/profile/edit"><span>Личные данные</span>${I.chev}</a><a href="#" data-toast="Настройки уведомлений"><span>Уведомления</span><small>Пуш и SMS</small>${I.chev}</a><a href="#" data-toast="Телефон: +7 ${fmtPhone(S.phone)}"><span>Номер телефона</span><small>+7 ··· ${S.phone.slice(6,8)}-${S.phone.slice(8)}</small>${I.chev}</a><a href="#" data-logout class="red"><span>Выйти</span></a></div>
   <div style="height:24px"></div>`,tabbar('profile')),
- note:['Профиль','Карточка игрока: ФИО, город, рейтинг ФПР. Рейтинг приходит с сайта по номеру телефона: организатор вносит игрока с рейтингом — он появляется здесь. Счётчиков турниров, матчей и побед нет. Настройки и выход — внизу.',['Карандаш и «Личные данные» — редактирование анкеты','«Выйти» возвращает на приветствие']],
+ note:['Профиль','Карточка игрока: ФИО, город, рейтинг ФПР. Рейтинг приходит с сайта по ФИО: организатор вносит игрока с рейтингом — он появляется здесь. Номер телефона игрока с сайтом не связан. Счётчиков турниров, матчей и побед нет. Настройки и выход — внизу.',['Карандаш и «Личные данные» — редактирование анкеты','«Выйти» возвращает на приветствие']],
  after(){document.querySelector('[data-logout]').onclick=e=>{e.preventDefault();S.authed=false;save();location.hash='#/welcome'}}};
 };
 
@@ -1047,6 +1053,7 @@ function sendMsg(id,org,text,img){text=(text||'').trim();if(!text&&!img)return;
  const nid='n'+Date.now();if(org&&D.ann)S.apin[id]=nid;
  (S.chat[id]=S.chat[id]||[]).push({id:nid,who:org?'org':'me',t:nowT(),text,img:img?1:0,reply:D.reply&&D.reply.id===id?D.reply.mid:undefined,ann:org&&D.ann?1:0});
  const wasAnn=org&&D.ann;D.reply=null;D.ann=false;if(D.draft)D.draft[id]='';S.cf[id]='all';save();render();
+ if(org)siteSend(id,wasAnn?'Объявление в чате':img?'Фото в чат':'Сообщение в чат',text);
  if(wasAnn)toast('Объявление отправлено: пуш получат все участники');else if(img)toast('Фото отправлено');}
 function sheet(html,on){const app=document.getElementById('app');const bg=document.createElement('div');bg.className='shbg';bg.innerHTML=`<div class="sheet"><div class="grab"></div>${html}</div>`;app.appendChild(bg);
  requestAnimationFrame(()=>requestAnimationFrame(()=>bg.classList.add('show')));
@@ -1061,12 +1068,12 @@ function msgSheet(id,org,mid){const m=findMsg(id,mid);if(!m||m.who==='sys'||(S.d
  else if(!mine&&m.who!=='org')it.push(['report','⚑','Пожаловаться организатору','red']);
  const k=id+':'+mid;
  sheet(`${ro?'':`<div class="rxrow">${['👍','🔥','👏','😂','❤️'].map(e=>`<button data-a="rx:${e}" class="${S.react[k]===e?'on':''}">${e}</button>`).join('')}</div>`}<div class="shq"><b>${esc(mine?'Вы':m.who==='org'?t.org:whoName(id,m.who))}</b>${esc(cut(m.text||'Фото',100))}</div>${it.map(([a,ic,l,c])=>`<button class="it ${c||''}" data-a="${a}"><i>${ic}</i>${l}</button>`).join('')}`,a=>{
-  if(a.startsWith('rx:')){const e=a.slice(3);if(S.react[k]===e)delete S.react[k];else S.react[k]=e;save();render(true)}
+  if(a.startsWith('rx:')){const e=a.slice(3);if(S.react[k]===e)delete S.react[k];else S.react[k]=e;if(org)siteSend(id,'Реакция '+e,m.text||'Фото');save();render(true)}
   else if(a==='reply'){D.reply={id,mid};render(true);setTimeout(()=>{const ta=document.getElementById('ta');ta&&ta.focus()},30)}
   else if(a==='copy'){try{navigator.clipboard.writeText(m.text)}catch(e){}toast('Текст скопирован')}
-  else if(a==='pin'){const un=pid===mid;S.pin[id]=un?null:mid;save();render(true);toast(un?'Сообщение откреплено':'Закреплено сверху чата')}
-  else if(a==='del'){(S.del[id]=S.del[id]||[]).push(mid);save();render(true);toast('Сообщение удалено')}
-  else if(a==='mute')toast(`${whoName(id,m.who)} не сможет писать 24 часа`);
+  else if(a==='pin'){const un=pid===mid;S.pin[id]=un?null:mid;if(org)siteSend(id,un?'Откреплено сообщение':'Закреплено сообщение',m.text||'Фото');save();render(true);toast(un?'Сообщение откреплено':'Закреплено сверху чата')}
+  else if(a==='del'){(S.del[id]=S.del[id]||[]).push(mid);if(org)siteSend(id,'Удалено сообщение',m.text||'Фото');save();render(true);toast('Сообщение удалено')}
+  else if(a==='mute'){siteSend(id,'Запрет писать 24 часа',whoName(id,m.who))}if(a==='mute')toast(`${whoName(id,m.who)} не сможет писать 24 часа`);
   else if(a==='report')toast('Жалоба отправлена организатору');});}
 function nmSheet(id){const t=TT[id],cur=S.nm[id]||'all';const O=[['all','Все сообщения'],['ann','Только объявления организатора'],['off','Только вызов на мой матч']];
  sheet(`<div class="shq"><b>Уведомления чата</b>${esc(t.title)}</div>${O.map(([k,l])=>`<button class="it" data-a="${k}"><i>${cur===k?'✓':''}</i>${l}</button>`).join('')}<div class="hint" style="padding:6px 8px 2px">Вызов на ваш матч приходит всегда: иначе его легко пропустить.</div>`,
@@ -1078,7 +1085,7 @@ function chatClick(e){const C=window._chat;if(!C)return false;const {id,org}=C;l
  if(e.target.closest('[data-annsw]')){D.ann=!D.ann;render(true);return true}
  if(e.target.closest('[data-nm]')){nmSheet(id);return true}
  if(b=e.target.closest('[data-cf]')){S.cf[id]=b.dataset.cf;save();render();return true}
- if(b=e.target.closest('[data-rx]')){const k=id+':'+b.dataset.mid,x=b.dataset.rx;if(S.react[k]===x)delete S.react[k];else S.react[k]=x;save();render(true);return true}
+ if(b=e.target.closest('[data-rx]')){const k=id+':'+b.dataset.mid,x=b.dataset.rx;if(S.react[k]===x)delete S.react[k];else S.react[k]=x;if(org)siteSend(id,'Реакция '+x,(findMsg(id,b.dataset.mid)||{}).text||'');save();render(true);return true}
  if(b=e.target.closest('[data-goto]')){if((S.cf[id]||'all')!=='all'&&!findMsg(id,b.dataset.goto).ann){S.cf[id]='all';render()}
   const el=document.getElementById('m-'+b.dataset.goto);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}return true}
  if(b=e.target.closest('.bub[data-mid]')){msgSheet(id,org,b.dataset.mid);return true}
@@ -1114,6 +1121,10 @@ V.chats=()=>{const hd=`<div class="hd"><h2 style="font-size:24px;font-family:var
    Тот же аккаунт и тот же вход по телефону. Права выдаёт владелец клуба на сайте PADEL.SELECT.
    В приложении — работа с участниками и день турнира; создание турнира и жеребьёвка остаются на сайте.
    Всё, что организатор делает здесь, идёт в ту же базу: игроки видят изменения сразу (спека 12). */
+/* Любое действие организатора в приложении сразу уходит на сайт PADEL.SELECT (спека 13, раздел 6).
+   В стенде «сайт» — журнал S.siteLog, он виден в панели стенда. */
+function siteSend(tid,what,detail){(S.siteLog=S.siteLog||[]).unshift({t:nowT(),tid,what,detail:detail?String(detail).slice(0,80):''});S.siteLog.length=Math.min(S.siteLog.length,40);save()}
+const syncLine=()=>{const l=(S.siteLog||[])[0];return `<div class="sync">${I.check}<span>${l?`Все изменения на сайте · последнее в ${l.t}`:'Все изменения из приложения сразу уходят на сайт'}</span></div>`};
 const ORG={club:'SmashPoint',role:'Организатор'};
 /* права по номеру телефона: турниры, созданные на сайте с номера этого аккаунта */
 const orgT=()=>(S.authed&&S.siteOrg[S.phone])||[];
@@ -1142,15 +1153,15 @@ V.org=()=>{if(!isOrg())return orgLock();
  const card=id=>{const t=TT[id],[cl,lb]=ST[t.st];
   return `<a class="card" href="#/org/t/${id}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span class="st ${cl}">${lb}</span><span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft"><span>${orgRows(id).length} из ${t.max} пар</span>${t.st==='live'?'<b style="color:var(--lime)">День турнира →</b>':'<span>Управлять →</span>'}</div></a>`};
  return {tab:'org',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2><span class="st open">${ORG.club}</span></div>`,
-  `<div class="hint" style="margin:0 16px 12px">Вы — ${ORG.role.toLowerCase()} клуба ${ORG.club}. Новый турнир, заявки, регламент и жеребьёвка — в кабинете на сайте: <a href="#" data-toast="Откроется кабинет padel.select в браузере">открыть кабинет</a>.</div><div class="my">${orgT().map(card).join('')}</div>`,orgTabbar('org')),
- note:['Организатор · мои турниры','Тот же аккаунт, что у игрока: вход по номеру, режим переключается в профиле. Здесь — турниры клуба, где у аккаунта есть права. Всё, что организатор меняет здесь, сразу видно на сайте и у игроков.',['Заявки игроков принимаются на сайте, в приложении их нет','Создание турнира — только на сайте']]}};
+  `${syncLine()}<div class="hint" style="margin:0 16px 12px">Вы — ${ORG.role.toLowerCase()} клуба ${ORG.club}. Новый турнир, заявки, регламент и жеребьёвка — в кабинете на сайте: <a href="#" data-toast="Откроется кабинет padel.select в браузере">открыть кабинет</a>.</div><div class="my">${orgT().map(card).join('')}</div>`,orgTabbar('org')),
+ note:['Организатор · мои турниры','Тот же аккаунт, что у игрока: вход по номеру, режим переключается в профиле. С сайтом организатор связан по номеру телефона (игрок — только по ФИО). Любое действие здесь — участник, вызов, счёт, всё в чате — сразу уходит на сайт: смотрите блок «получено из приложения» в панели стенда.',['Заявки игроков принимаются на сайте, в приложении их нет','Создание турнира — только на сайте']]}};
 
 V.orgT=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t||!orgT().includes(id))return V.org();
  const [cl,lb]=ST[t.st],rows=orgRows(id),live=t.st==='live';
  const res=D.orgRes&&D.orgRes.tid===id?`<div class="card" style="margin:0 16px 14px;border:1.5px solid var(--lime)"><b>Участник добавлен</b><div class="muted" style="font-size:13px;margin-top:4px">${D.orgRes.html}</div></div>`:'';
  const day=live?`<div class="h3">Сегодня · 1/4 финала</div><div style="padding:0 16px">${BR_A5[0].m.map((m,i)=>{const done=m.st==='Завершён';
    return match(m,t.pairs,i)+(done?'':`<div style="display:flex;gap:8px;margin:-2px 0 14px"><button class="btn sm ${S.ocall[i]?'ghost':''}" data-call="${i}">${S.ocall[i]?'Вызваны ✓':'Вызвать на корт'}</button>${m.me&&OLD()?'<button class="btn sm ghost" disabled title="Счёт своего матча вносит другой организатор или помощник">Счёт · свой матч</button>':`<button class="btn sm ghost" data-score="${i}">Счёт</button>`}</div>`)}).join('')}</div>`:'';
- return {html:view(hdBack('',`<span class="st open">Организатор</span>`),`${res}<div class="hero"><div class="row"><span class="st ${cl}">${lb}</span><span class="st">${t.cat}</span><span class="st">${t.div}</span></div><h1>${esc(t.title)}</h1><div class="meta"><span>${I.cal}${t.dates}</span><span>${I.pin}${esc(t.club)}, ${esc(t.city)}</span></div></div>
+ return {html:view(hdBack('',`<span class="st open">Организатор</span>`),`${syncLine()}${res}<div class="hero"><div class="row"><span class="st ${cl}">${lb}</span><span class="st">${t.cat}</span><span class="st">${t.div}</span></div><h1>${esc(t.title)}</h1><div class="meta"><span>${I.cal}${t.dates}</span><span>${I.pin}${esc(t.club)}, ${esc(t.city)}</span></div></div>
   <div class="facts"><div><small>Пары</small><b>${rows.length} из ${t.max}</b></div><div><small>${live?'Матчей сегодня':'Запись до'}</small><b>${live?BR_A5.reduce((s,x)=>s+x.m.length,0):t.dl.split(',')[0]}</b></div></div>
   <div class="h3">Действия</div><div class="menu">
    <a href="#/org/t/${id}/add"><span>Добавить участника</span><small>по ФИО</small>${I.chev}</a>
@@ -1160,38 +1171,38 @@ V.orgT=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t||!orgT().includes(
   <div class="h3">Участники · ${rows.length}</div><div class="pairs" style="padding:0 16px 24px">${rows.map((r,i)=>`<div class="pr"><span class="n">${i+1}</span><div class="nm names">${r.nm}${r.tag?`<span class="tag ${r.c||''}">${r.org?'Внёс организатор · ':''}${esc(r.tag)}</span>`:''}</div><span class="rt"></span></div>`).join('')}</div>`),
  note:['Организатор · турнир',live?'День турнира: вызов пары на корт и счёт матча. Вызов уходит пушем обеим парам и сообщением в чат, счёт сразу виден в сетке у игроков и на ТВ-табло.':'Работа с участниками: добавить по ФИО, написать в чат. Заявки, настройки и жеребьёвка — на сайте.',live?['Нажмите «Счёт», затем «Завершить матч» — откройте сетку игрока (#/t/a5/bracket): счёт уже там','Вызов на корт — пуш и сообщение в чате турнира']:['У внесённых организатором участников виден статус связи с приложением (ОР12)']],
  after(){D.orgRes=null;const q=s=>document.querySelectorAll(s);
-  q('[data-call]').forEach(b=>b.onclick=()=>{const i=b.dataset.call;if(S.ocall[i])return;S.ocall[i]=1;save();render(true);toast('Вызов отправлен: пуш обеим парам и сообщение в чат')});
+  q('[data-call]').forEach(b=>b.onclick=()=>{const i=b.dataset.call;if(S.ocall[i])return;S.ocall[i]=1;{const m=BR_A5[0].m[i],P=TT.a5.pairs;siteSend('a5','Вызов на корт',m.court+': '+short(P[m.a][0])+' / '+short(P[m.a][1])+' — '+short(P[m.b][0])+' / '+short(P[m.b][1]))}save();render(true);toast('Вызов отправлен: пуш обеим парам и сообщение в чат')});
   q('[data-score]').forEach(b=>b.onclick=()=>scoreSheet(+b.dataset.score))}}};
 
 function scoreSheet(i){const m=BR_A5[0].m[i],P=TT.a5.pairs;const v=[...((m.s[m.s.length-1])||[0,0])];
  const row=k=>`<div style="display:grid;grid-template-columns:1fr 40px 36px 40px;gap:8px;align-items:center;margin-bottom:10px"><span class="names" style="font-size:15px">${short(P[k?m.b:m.a][0])} / ${short(P[k?m.b:m.a][1])}</span><button class="btn sm ghost" data-pm="${k}:-1">−</button><b id="sv${k}" style="text-align:center;font-size:20px">${v[k]}</b><button class="btn sm ghost" data-pm="${k}:1">+</button></div>`;
  sheet(`<div style="padding:2px 8px 4px"><b style="display:block;margin-bottom:12px">Счёт · ${m.court} · 1 сет до 6</b>${row(0)}${row(1)}<div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm ghost" data-a="save">Сохранить</button><button class="btn sm" data-a="fin">Завершить матч</button></div></div>`,a=>{
   if(a==='fin'&&v[0]===v[1]){toast('Ничья — матч не завершить');return}
-  S.osc[i]={s:[...v],fin:a==='fin'};save();render(true);toast(a==='fin'?'Матч завершён. Итог ушёл игрокам и на ТВ-табло':'Счёт обновлён у игроков и на ТВ-табло')});
+  S.osc[i]={s:[...v],fin:a==='fin'};siteSend('a5',a==='fin'?'Матч завершён':'Счёт матча',m.court+': '+v[0]+':'+v[1]);save();render(true);toast(a==='fin'?'Матч завершён. Итог ушёл игрокам и на ТВ-табло':'Счёт обновлён у игроков и на ТВ-табло')});
  document.querySelectorAll('.sheet [data-pm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const [k,d]=b.dataset.pm.split(':').map(Number);v[k]=Math.max(0,Math.min(7,v[k]+d));document.getElementById('sv'+k).textContent=v[k]})}
 
 V.orgAdd=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t)return V.org();
  const fl=(k,l,ph,req)=>`<label class="fld"><span>${l}</span><input class="inp" id="${k}" placeholder="${ph}"${req?' data-req':''}></label>`;
  return {html:view(hdBack('Добавить участника'),`<div class="sect" style="padding-top:6px"><p>${esc(t.title)}, ${t.dates.split(',')[0]}. Укажите ФИО полностью — так турнир точно попадёт к игроку в приложение.</p>
-  <div class="h3" style="margin:6px 0 10px">Игрок</div>${fl('al','Фамилия','Морозов',1)}${fl('af','Имя','Алексей',1)}${fl('ao','Отчество','Сергеевич')}${fl('aph','Телефон','10 цифр после +7, если знаете')}${fl('ar','Рейтинг ФПР','например, 1240')}
+  <div class="h3" style="margin:6px 0 10px">Игрок</div>${fl('al','Фамилия','Морозов',1)}${fl('af','Имя','Алексей',1)}${fl('ao','Отчество','Сергеевич')}${fl('ar','Рейтинг ФПР','например, 1240')}
   <div class="h3" style="margin:6px 0 10px">Партнёр (необязательно)</div>${fl('bl','Фамилия','')}${fl('bf','Имя','')}${fl('bo','Отчество','')}
   <div class="hint">После «Добавить» приложение ищет аккаунт с таким же ФИО: полное совпадение — турнир сразу у игрока в «Моих», неполное — игроку придёт вопрос «Это вы?».</div></div>`,
   `<div class="cta"><button class="btn" id="go" disabled>Добавить</button></div>`),
  note:['Организатор · добавить участника','Те же поля, что на сайте: фамилия, имя, отчество. Сопоставление с аккаунтами — по правилам спеки 12 (СН7–СН12). Партнёр сопоставляется отдельно.',['Попробуйте «Морозов Алексей Сергеевич» — это вы сами: турнир появится в «Моих» в режиме игрока','Без отчества — игроку уйдёт вопрос «Это вы?»','Незнакомое ФИО — «Нет в приложении», турнир появится, когда игрок зарегистрируется']],
  after(){const $=k=>document.getElementById(k),val=k=>$(k).value.trim();
   const chk=()=>{$('go').disabled=!(val('al')&&val('af'))};['al','af'].forEach(k=>$(k).addEventListener('input',chk));
-  $('go').onclick=()=>{const ph=val('aph').replace(/\D/g,'').replace(/^[78](?=\d{10})/,'');if(ph&&ph.length!==10){toast('Телефон — 10 цифр после +7');return}
-   const e={id:'o'+Date.now(),tid:id,l:val('al'),f:val('af'),o:val('ao'),ph,r:parseInt(val('ar'),10)||0,pl:val('bl'),pf:val('bf'),po:val('bo')};
+  $('go').onclick=()=>{
+   const e={id:'o'+Date.now(),tid:id,l:val('al'),f:val('af'),o:val('ao'),r:parseInt(val('ar'),10)||0,pl:val('bl'),pf:val('bf'),po:val('bo')};
    e.p=e.pl?'x'+e.id:(t.div==='Микст'?'w22':'m58');
-   const accs=allAccs(),hit=ph?(accs[ph]?[ph]:[]):Object.keys(accs).filter(x=>matchKind(e,accs[x].me));S.org.push(e);applyOrg();const r=syncOrg(e);
+   const accs=allAccs(),hit=Object.keys(accs).filter(x=>matchKind(e,accs[x].me));S.org.push(e);applyOrg();siteSend(id,'Добавлен участник',fio(e)+(e.r?', рейтинг '+e.r:'')+(e.pl?'; партнёр '+[e.pl,e.pf,e.po].filter(Boolean).join(' '):''));const r=syncOrg(e);
    const who=x=>esc(fio(accs[x].me));
-   D.orgRes={tid:id,html:r.auto.length?`✓ Найден в приложении ${ph?'по номеру телефона':'по ФИО'}: <b>${who(r.auto[0])}</b>. Турнир уже у него в «Моих»${e.r?', рейтинг ФПР '+e.r+' — в профиле':''}, ушёл пуш.`:r.ask.length?`? Совпадение неполное или не единственное. Вопрос «Это вы?» ушёл: ${r.ask.map(who).join(', ')}.`:hit.length?'Этот игрок уже участвует в турнире.':ph?'Номера нет в приложении. Турнир появится у игрока, когда он зарегистрируется с этим номером.':'Нет в приложении. Турнир появится у игрока, когда он зарегистрируется с таким ФИО.'};
+   D.orgRes={tid:id,html:r.auto.length?`✓ Найден в приложении по ФИО: <b>${who(r.auto[0])}</b>. Турнир уже у него в «Моих»${e.r?', рейтинг ФПР '+e.r+' — в профиле':''}, ушёл пуш.`:r.ask.length?`? Совпадение неполное или не единственное. Вопрос «Это вы?» ушёл: ${r.ask.map(who).join(', ')}.`:hit.length?'Этот игрок уже участвует в турнире.':'Нет в приложении. Турнир появится у игрока, когда он зарегистрируется с таким ФИО.'};
    location.hash='#/org/t/'+id}}}};
 
 
 V.orgMe=()=>{if(!isOrg())return orgLock();const m=S.me;
  return {tab:'org',html:view(`<div class="hd"><h2></h2></div>`,`<div class="prof"><div class="ava me lg">${ini('me')}</div><h1>${esc(m.f)} ${esc(m.l)}</h1><div class="row"><span class="st open">${ORG.role} · ${ORG.club}</span></div></div>
-  ${modeSeg(true)}
+  ${modeSeg(true)}${syncLine()}
   <div class="menu"><a href="#" data-toast="Откроется кабинет padel.select в браузере"><span>Кабинет на сайте</span><small>создать турнир</small>${I.chev}</a></div><div style="height:24px"></div>`,orgTabbar('org/me')),
  note:['Организатор · профиль','Переключатель «Игрок / Организатор» — в профиле обоих режимов. Аккаунт один: имя, телефон и вход общие.',[]]}};
 /* ——— Роутер ——— */
@@ -1245,26 +1256,26 @@ document.getElementById('regsw').addEventListener('click',e=>{const b=e.target.c
 /* симуляция сайта организатора в панели стенда */
 (()=>{const $=id=>document.getElementById(id),osT=$('os_t'),res=$('os_res');
  osT.innerHTML=T.filter(t=>t.st==='open'||t.st==='full').map(t=>`<option value="${t.id}">${t.title} · ${t.dates.split(',')[0]}</option>`).join('');osT.value='a2';
- const fill=()=>{const m=S.authed?S.me:DEF.me;$('os_l').value=m.l||'';$('os_f').value=m.f||'';$('os_o').value=m.o||'';$('os_ph').value=S.authed?S.phone:DEMO_PHONE;$('os_r').value=''};fill();$('os_me').onclick=fill;
- $('os_add').onclick=()=>{const l=$('os_l').value.trim(),f=$('os_f').value.trim(),o=$('os_o').value.trim(),ph=$('os_ph').value.replace(/\D/g,'').replace(/^[78](?=\d{10})/,''),rv=parseInt($('os_r').value,10)||0;
+ const fill=()=>{const m=S.authed?S.me:DEF.me;$('os_l').value=m.l||'';$('os_f').value=m.f||'';$('os_o').value=m.o||'';$('os_r').value=''};fill();$('os_me').onclick=fill;
+ $('os_add').onclick=()=>{const l=$('os_l').value.trim(),f=$('os_f').value.trim(),o=$('os_o').value.trim(),rv=parseInt($('os_r').value,10)||0;
   if(!l||!f){res.textContent='Нужны хотя бы фамилия и имя';return}
-  if(ph&&ph.length!==10){res.textContent='Телефон — 10 цифр после +7';return}
-  const tid=osT.value,t=TT[tid];const e={id:'o'+Date.now(),tid,l,f,o,ph,r:rv,p:t.div==='Микст'?(S.authed&&S.me.g==='w'?'m58':'w22'):'m58'};
-  const accs=allAccs(),hit=ph?(accs[ph]?[ph]:[]):Object.keys(accs).filter(x=>matchKind(e,accs[x].me));
+  const tid=osT.value,t=TT[tid];const e={id:'o'+Date.now(),tid,l,f,o,r:rv,p:t.div==='Микст'?(S.authed&&S.me.g==='w'?'m58':'w22'):'m58'};
+  const accs=allAccs(),hit=Object.keys(accs).filter(x=>matchKind(e,accs[x].me));
   S.org.push(e);const r=syncOrg(e);
-  const who=x=>`${esc(fio(accs[x].me))} (+7 ${fmtPhone(x)})${S.authed&&S.phone===x?' — он сейчас в приложении':''}`;
+  const who=x=>`${esc(fio(accs[x].me))}${S.authed&&S.phone===x?' — он сейчас в приложении':''}`;
   const cur=x=>S.authed&&S.phone===x;const rt=rv?` Рейтинг ФПР ${rv} — в его профиле.`:'';
-  if(r.auto.length){res.innerHTML=`<span class="k">✓ ${ph?'Совпал номер телефона':'Полное совпадение ФИО'}.</span> Турнир «${esc(t.title)}» добавлен в «Мои»: ${who(r.auto[0])}.${rt} Ушёл пуш.`;
+  if(r.auto.length){res.innerHTML=`<span class="k">✓ Полное совпадение ФИО.</span> Турнир «${esc(t.title)}» добавлен в «Мои»: ${who(r.auto[0])}.${rt} Ушёл пуш.`;
    if(cur(r.auto[0]))setTimeout(()=>toast(`📲 Вас добавили в турнир «${t.title}»`),50)}
   else if(r.ask.length){res.innerHTML=`<span class="k">? Совпадение по ФИО неполное или не единственное.</span> Вопрос «Это вы?» ушёл: ${r.ask.map(who).join('; ')}.`;
    if(r.ask.some(cur))setTimeout(()=>toast('📲 Это вы? Организатор внёс участника с вашим именем'),50)}
   else if(hit.length)res.innerHTML=`<span class="k">Без изменений.</span> Этот игрок уже участвует в «${esc(t.title)}».`;
-  else res.innerHTML=ph?`<span class="k">Номера +7 ${fmtPhone(ph)} нет в приложении.</span> Когда человек зарегистрируется с этим номером, турнир${rv?' и рейтинг':''} сразу появятся у него.`
-   :`<span class="k">Совпадений нет.</span> Участник сохранён на сайте. Когда зарегистрируется игрок с таким ФИО, турнир сам появится у него в «Моих».`;
+  else res.innerHTML=`<span class="k">Совпадений нет.</span> Участник сохранён на сайте. Когда зарегистрируется игрок с таким ФИО, турнир сам появится у него в «Моих».`;
   render(true)};
 })();
 /* организатор на сайте = номер, с которого созданы турниры. От этого зависит кнопка «Организатор» в приложении */
-function osOrg(){const el=document.getElementById('osorg');if(!el)return;
+function osLog(){const el=document.getElementById('oslog');if(!el)return;const L=S.siteLog||[];
+ el.innerHTML=`<b>Сайт PADEL.SELECT · получено из приложения</b><small>Каждое действие организатора в приложении сразу приходит на сайт: в турнир, расписание, чат и журнал изменений.</small>${L.length?'<div class="oslog">'+L.slice(0,8).map(x=>`<div><i>${x.t}</i> <span class="k">${esc(x.what)}</span> · ${esc(TT[x.tid]?TT[x.tid].title:'')}${x.detail?'<br><small>'+esc(x.detail)+'</small>':''}</div>`).join('')+'</div>':'<small style="margin-top:6px">Пока пусто. Сделайте что-нибудь в режиме организатора.</small>'}`}
+function osOrg(){osLog();const el=document.getElementById('osorg');if(!el)return;
  if(!S.authed){el.innerHTML='<b>Турниры на сайте по номеру</b><small>Войдите в приложение — здесь будет видно, создавал ли этот номер турниры на сайте.</small>';return}
  const ids=S.siteOrg[S.phone]||[];
  el.innerHTML=`<b>Турниры на сайте по номеру</b><small>Номер в приложении: +7 ${fmtPhone(S.phone)}. ${ids.length?'С него созданы турниры: '+ids.map(i=>'«'+TT[i].title+'»').join(', ')+'. Кнопка «Организатор» в профиле доступна.':'С него турниры на сайте не создавались — кнопка «Организатор» в профиле недоступна.'}</small>
