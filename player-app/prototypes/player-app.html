@@ -647,9 +647,8 @@ V.welcome=()=>({html:`<div class="view"><div class="welcome">
   <p>Ваши турниры по паделу: расписание матчей, сетка, результаты и чат турнира — в одном приложении.</p>
   <a class="btn" href="#/auth/phone">Создать аккаунт</a>
   <a class="btn line" href="#/auth/phone?login" style="margin-top:10px">Войти</a>
-  <a class="skip" href="#/home">Смотреть турниры без входа</a>
 </div></div>`,
- note:['Приветствие','Первый запуск. Регистрация и вход — один и тот же путь по номеру телефона. Что дальше, решает номер, а не кнопка: зарегистрированный номер после кода сразу попадает в свой аккаунт, новый — в анкету.',['Переключатель «Зарегистрирован / Новый» в панели стенда решает, что будет после кода','«Смотреть без входа» открывает ленту турниров; свои турниры видны после входа']]});
+ note:['Приветствие','Первый запуск. Регистрация и вход — один и тот же путь по номеру телефона. Что дальше, решает номер, а не кнопка: зарегистрированный номер после кода сразу попадает в свой аккаунт, новый — в анкету.',['Переключатель «Зарегистрирован / Новый» в панели стенда решает, что будет после кода','Без входа смотреть нечего: турниры игрока появляются после входа, когда организатор внёс его на сайте']]});
 
 V.phone=(q)=>{const login=q==='login';const dg=D.phone.replace(/\D/g,'');
  return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i></i><i${login?' style="display:none"':''}></i></div>
@@ -704,46 +703,19 @@ V.setup=()=>{const m=S.me;
    Object.assign(S,{me:{f:D.f,l:D.l,o:D.noo?'':D.o,g:D.g||'m',city:c,bd:'',email:''},apps:{},inv:{},ev:[],maybe:{},seen:{},fresh:true,read:true,city:c,myTab:'up',phone:ph,authed:true});
    D.newVia='';D.o='';D.noo=false;save();
    /* сразу после регистрации сервер сверяет ФИО с участниками, которых организаторы уже внесли на сайте */
-   const r=syncMine();syncMe();location.hash=r.auto.length?'#/my':'#/home';
+   const r=syncMine();syncMe();location.hash='#/my';
    toast(r.auto.length?`Аккаунт создан. Найдено турниров по вашему ФИО: ${r.auto.length}`:r.ask.length?'Аккаунт создан. Есть турнир с вашим именем — проверьте уведомления':'Аккаунт создан')};}}};
 
-/* лента турниров: в «Моих» (сегмент «Все турниры») и у гостя */
-function feed(){const f=S.feedF==='done'?'done':'all';let list=T.filter(t=>S.city==='Все города'||t.city===S.city);
- if(f==='open')list=list.filter(t=>t.st==='open');
- if(f==='done')list=list.filter(t=>t.st==='done');
- if(f==='all')list=list.filter(t=>t.st!=='done');
- return {html:`<div class="search">${I.search}<input id="q" placeholder="Турнир, клуб или город" value="${esc(D.q)}"></div>
-  <div class="chips" style="margin:14px 0 12px"><button class="chip on" data-city>${I.pin.replace('<svg','<svg width="14" height="14"')} ${esc(S.city)}</button>${[['all','Ближайшие'],['done','Прошедшие']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
-  <div class="tlist" id="tl">${list.length?list.map(tcard).join(''):`<div class="empty">${I.cup}<b>Турниров не нашлось</b>Попробуйте другой город или фильтр</div>`}</div>`,
- after(){
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.feedF=b.dataset.f;save();render(true)});
-  document.querySelector('[data-city]').onclick=()=>{const c=['Москва','Казань','Все города'];S.city=c[(c.indexOf(S.city)+1)%3];save();render(true)};
-  const q=document.getElementById('q');q.addEventListener('input',()=>{D.q=q.value;const v=q.value.toLowerCase();document.querySelectorAll('#tl .card').forEach(c=>c.style.display=c.dataset.s.includes(v)?'':'none')});
-  if(D.q)q.dispatchEvent(new Event('input'));}}}
 const nextMatch=()=>OLD()&&(S.city!=='Казань')?`<a class="next" href="#/t/a5/bracket"><div class="lbl">Сегодня ваш матч</div><h3>Кубок клуба SmashPoint · 1/4 финала</h3>
    <div class="vs"><div class="names">${short('me')}<br>${short('m0')}</div><em>VS</em><div class="names r">${short(A5[7][0])}<br>${short(A5[7][1])}</div></div>
    <div class="meta"><span>${I.clock}19:30</span><span>${I.court}Корт 3</span><span>${I.pin}SmashPoint</span></div></a>`:'';
 const maybeBanner=()=>S.authed&&Object.keys(S.maybe||{}).length?`<a class="card" href="#/notif" style="display:block;margin:0 16px 14px;border:1.5px solid var(--lime)"><b>Это вы?</b><div class="muted" style="font-size:13px;margin-top:4px">Организатор внёс в турнир участника с вашим именем. Подтвердите или откажитесь →</div></a>`:'';
-/* вошедший игрок попадает в «Мои · Все турниры»; гость — в ленту без нижней панели */
-V.home=()=>{if(S.authed)return V.my('all');const F=feed();
- return {tab:'home',html:view(`<div class="hd"><span class="logo">PADEL<span class="b">.</span><em>SELECT</em></span><a class="btn sm" href="#/auth/phone?login" style="width:auto;padding:0 16px;height:36px">Войти</a></div>`,
-  `<div class="hello"><small>Понедельник, 7 декабря</small><h1>Турниры рядом</h1></div>${F.html}`),
- note:['Все турниры · без входа','Гость смотрит ленту без нижней панели: «Мои», «Чаты» и «Профиль» появляются после входа. У вошедшего игрока лента — сегмент «Все турниры» в «Моих».',['Город — тап по первому чипу','Заявок нет: свои турниры игрок видит после входа, когда организатор внёс его на сайте']],
- after(){F.after()}}};
-function tcard(t){
- const app=S.apps[t.id];const [cl,lb]=ST[t.st];const n=t.pairs.length+(app&&t.id!=='a5'&&t.id!=='a4'?1:0);
- let tag=`<span class="st ${cl}">${lb}</span>`;
- if(app)tag=`<span class="st open">✓ Вы участвуете</span>`;
- if(t.id==='a5'&&OLD())tag=`<span class="st live">Идёт · вы играете</span>`;
- return `<a class="card tc" href="#/t/${t.id}" data-s="${esc((t.title+' '+t.club+' '+t.city).toLowerCase())}"><div class="d"><b>${t.d}</b><small>${t.mon}</small></div><div>
-  <h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${esc(t.city)}</div>
-  <div class="row"><span class="cat">${t.cat}</span><span class="cat">${t.div}</span>${tag}</div>
-  ${t.st==='open'||t.st==='full'?`<div class="barl"><span>${n} пар</span><span>${fee(t.fee)} с игрока</span></div>`:''}
- </div></a>`;
-}
+/* лент чужих турниров нет: игрок видит только турниры, куда его внёс организатор. Вошедший — в «Мои», гость — на приветствие */
+V.home=()=>S.authed?V.my():V.welcome();
 
 V.t=(id,tab='info')=>{
  const t=TT[id];if(!t)return V.home();const app=S.apps[id];const [cl,lb]=ST[t.st];
+ if(!S.authed||!inT(id))return {html:view(hdBack(''),`<div class="empty" style="padding-top:80px">${I.cal}<b>Этого турнира нет в ваших</b>В приложении видны только турниры, куда вас внёс организатор на сайте PADEL.SELECT. Если вы играете — турнир появится в «Моих» сам.<br><br><a class="btn" href="#/${S.authed?'my':'welcome'}">${S.authed?'К моим турнирам':'Войти'}</a></div>`),note:['Турнир · не в составе','Чужой турнир игрок не видит: ни в списке, ни по ссылке. Страница открывается, только если организатор внёс его в состав.',[]]};
  const mine=inMine(id);
  const pairs=[...t.pairs];if(app&&!mine)pairs.push(['me',app.p]);
  const tabs=[['info','Обзор'],['players','Участники',pairs.length],['bracket','Сетка'],['chat','Чат',chatUnread(id)]];
@@ -794,8 +766,8 @@ function noteT(t,tab){
  return ['Турнир · '+t.title,base,[tb,'Поделиться — копирует ссылку на публичную страницу турнира']];
 }
 
-V.my=(q)=>{if(q==='all')S.myTab='all';const tab=S.myTab;
- if(!S.authed)return {tab:'my',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2></div>`,`<div class="empty" style="padding-top:80px">${I.cal}<b>Вы не вошли</b>Войдите, чтобы видеть свои турниры и матчи<br><br><a class="btn" href="#/auth/phone?login">Войти</a><a href="#/home" style="display:block;margin-top:16px;color:var(--lime);text-decoration:none;font-weight:600">Смотреть все турниры</a></div>`,tabbar('my')),note:['Мои турниры · гость','Без входа «Мои», «Чаты» и «Профиль» предлагают войти. Ленту турниров гость смотрит по ссылке «Смотреть все турниры».',[]]};
+V.my=(q)=>{if(S.myTab!=='past')S.myTab='up';const tab=S.myTab;
+ if(!S.authed)return {tab:'my',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2></div>`,`<div class="empty" style="padding-top:80px">${I.cal}<b>Вы не вошли</b>Войдите, чтобы видеть свои турниры и матчи<br><br><a class="btn" href="#/auth/phone?login">Войти</a></div>`,tabbar('my')),note:['Мои турниры · гость','Без входа «Мои», «Чаты» и «Профиль» предлагают войти. Ленты чужих турниров нет.',[]]};
  const up=T.filter(t=>t.st!=='done'&&(S.apps[t.id]||inMine(t.id)));const past=T.filter(t=>t.st==='done'&&(S.apps[t.id]||inMine(t.id)));
  const list=(tab==='up'?up:past);
  const card=t=>{const app=S.apps[t.id];let st,ft;
@@ -804,13 +776,11 @@ V.my=(q)=>{if(q==='all')S.myTab='all';const tab=S.myTab;
   else{st='<span class="st open">Вы участвуете</span>';ft=`<span class="names">с ${short(app.p)}</span><span>Жеребьёвка ${t.draw}</span>`}
   if(chatUnread(t.id))st+=` <span class="st live" style="animation:none">💬 ${chatUnread(t.id)}</span>`;
   return `<a class="card" href="#/t/${t.id}${t.id==='a5'?'/bracket':''}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px">${st}<span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft">${ft}</div></a>`};
- const F=tab==='all'?feed():null;
  return {tab:'my',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2><a class="ib" href="#/notif" title="Уведомления">${I.bell}${unread()?'<span class="dot"></span>':''}</a></div>`,
-  `${nextMatch()}${maybeBanner()}<div class="segtabs seg seg3"><button data-m="up" class="${tab==='up'?'on':''}">Предстоящие · ${up.length}</button><button data-m="past" class="${tab==='past'?'on':''}">Прошедшие · ${past.length}</button><button data-m="all" class="${tab==='all'?'on':''}">Все турниры</button></div>
-  ${F?F.html:`<div class="my">${list.length?list.map(card).join(''):`<div class="empty">${I.cal}<b>Пока пусто</b>Турнир появится здесь сам, когда организатор внесёт вас в состав на сайте PADEL.SELECT</div>`}</div>`}`,tabbar('my')),
- note:tab==='all'?['Мои · все турниры','Лента турниров теперь внутри «Моих» — третий сегмент «Все турниры». Город, фильтры и поиск — как раньше. Отдельной вкладки «Турниры» внизу больше нет.',['Город — тап по первому чипу (Москва → Казань → Все города)','Поиск фильтрует по названию, клубу и городу','Карточка открывает страницу турнира']]
-  :['Мои турниры','Главный экран игрока. Сверху — сегодняшний матч и вопрос «Это вы?», если есть. Ниже — турниры, куда вас внёс организатор. Заявок нет: состав формирует организатор на сайте. Уведомления — колокольчик справа вверху.',['«Все турниры» — посмотреть, какие турниры проходят рядом','«Прошедшие» — итоговое место']],
- after(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.myTab=b.dataset.m;save();render(true)});F&&F.after()}};
+  `${nextMatch()}${maybeBanner()}<div class="segtabs seg"><button data-m="up" class="${tab==='up'?'on':''}">Предстоящие · ${up.length}</button><button data-m="past" class="${tab==='past'?'on':''}">Прошедшие · ${past.length}</button></div>
+  <div class="my">${list.length?list.map(card).join(''):`<div class="empty">${I.cal}<b>Пока пусто</b>Турнир появится здесь сам, когда организатор внесёт вас в состав на сайте PADEL.SELECT</div>`}</div>`,tabbar('my')),
+ note:['Мои турниры','Главный экран игрока и единственный список турниров. Здесь только турниры, куда игрока внёс организатор на сайте: ленты чужих турниров, заявок и поиска нет. Сверху — сегодняшний матч и вопрос «Это вы?», если есть. Уведомления — колокольчик справа вверху.',['«Предстоящие» и «Прошедшие» — свои турниры','«Прошедшие» — итоговое место']],
+ after(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.myTab=b.dataset.m;save();render(true)})}};
 };
 
 /* события синхронизации с сайтом организатора (спека 12) */
@@ -1071,7 +1041,7 @@ V.chats=()=>{const hd=`<div class="hd"><h2 style="font-size:24px;font-family:var
  const rank=id=>{const t=TT[id],a=chatAccess(id);return (t.st==='live'?0:t.st==='done'?3:1)*10+(a==='ok'?0:a==='ro'?1:2)};
  const ids=T.filter(t=>inT(t.id)).map(t=>t.id).sort((a,b)=>rank(a)-rank(b)||chatUnread(b)-chatUnread(a));
  const row=id=>chatRow(id,false);
- return {tab:'chats',html:view(hd,ids.length?`<div class="chl">${ids.map(row).join('')}</div>`:`<div class="empty" style="padding-top:70px">${I.chat}<b>Чатов пока нет</b>Чат турнира появляется, когда вы участвуете в турнире<br><br><a class="btn sm" href="#/my?all">Найти турнир</a></div>`,tabbar('chats')),
+ return {tab:'chats',html:view(hd,ids.length?`<div class="chl">${ids.map(row).join('')}</div>`:`<div class="empty" style="padding-top:70px">${I.chat}<b>Чатов пока нет</b>Чат турнира появится, когда организатор внесёт вас в турнир на сайте</div>`,tabbar('chats')),
  note:['Чаты','Все чаты турниров игрока в одном месте: выбрал турнир — сразу попал в его чат. Сверху идущий турнир, дальше — по непрочитанным, в конце завершённые (только чтение 7 дней).',['Бейдж на вкладке «Чаты» — сумма непрочитанных по всем турнирам','«Назад» из чата возвращает в список чатов']]}};
 
 /* ——— Режим организатора (спека 13) ———
@@ -1171,8 +1141,8 @@ V.orgMe=()=>{if(!isOrg())return orgLock();const m=S.me;
 /* ——— Роутер ——— */
 const NAV=[
  ['Вход',[['#/welcome','Приветствие'],['#/auth/phone','Номер телефона'],['#/auth/code','Код из SMS'],['#/auth/profile','Анкета игрока']]],
-['Турниры',[['#/my?all','Все турниры (в «Моих»)'],['#/home','Лента без входа'],['#/t/a1','Турнир · вы участвуете'],['#/t/a3','Турнир · вы не в составе'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги']]],
- ['Чат турнира',[['#/t/a5/chat','Чат · турнир идёт'],['#/t/a5/chat?org','Чат · глазами организатора'],['#/t/a1/chat','Чат · до турнира'],['#/t/a4/chat','Чат · турнир завершён'],['#/t/a3/chat','Чат · нет доступа'],['#/t/a5/chat/members','Участники чата']]],
+['Турниры',[['#/t/a1','Турнир · вы участвуете'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги']]],
+ ['Чат турнира',[['#/t/a5/chat','Чат · турнир идёт'],['#/t/a5/chat?org','Чат · глазами организатора'],['#/t/a1/chat','Чат · до турнира'],['#/t/a4/chat','Чат · турнир завершён'],['#/t/a5/chat/members','Участники чата']]],
  ['Игрок',[['#/my','Мои турниры'],['#/chats','Чаты'],['#/notif','Уведомления (колокольчик)'],['#/profile','Профиль'],['#/profile/edit','Личные данные']]],
  ['Организатор',[['#/org','Мои турниры · организатор'],['#/org/t/a2','Турнир · скоро'],['#/org/t/a2/add','Добавить участника по ФИО'],['#/org/t/a5','День турнира · вызов и счёт'],['#/org/chats','Чаты организатора'],['#/org/me','Профиль · смена режима']]]
 ];
