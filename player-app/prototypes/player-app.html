@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Приложение игрока · стенд</title>
+<link rel="icon" href="../assets/brand/favicon.ico" sizes="32x32"><link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,800;1,800;1,900&family=Inter:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Стенд мобильного приложения игрока PADEL.SELECT.
+   Слева — список экранов стенда и описание текущего, по центру — телефон 390×844 с живым приложением.
+   На телефоне (до 760px) стенд прячется, приложение во весь экран, список экранов — по кнопке «Экраны».
+   Палитра приложения — тёмная схема публичной страницы (public-tournament-mobile.html), стенд — токены кабинета (assets/tokens.css).
+   Данные выдуманные, «сегодня» — 7 декабря. Состояние (вход, заявки, приглашения) сохраняется в браузере; «Сбросить прототип» — в списке экранов. */
+:root{
+  --s-bg:#f5f6f8;--s-surface:#fff;--s-surface-2:#f3f4f6;--s-border:#e5e7eb;--s-ink:#111827;--s-muted:#6b7280;--s-accent:#84cc16;--s-accent-soft:#ecfccb;
+  --bg:#0c1719;--panel:#0a0e13;--card:#101c1f;--card-h:#15262a;--chip:#18262a;--line:#1c2a2d;--line-strong:#25363a;
+  --ink:#fff;--soft:#b6c4c6;--muted:#8a9ea0;--dim:#5e7174;--lime:#8ae81f;--lime-ink:#0b1b06;--lime-soft:rgba(138,232,31,.12);
+  --live:#e5736b;--warn:#f2c14e;
+  --display:"Inter Tight","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--names:"Roboto Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--s-bg);color:var(--s-ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+
+/* Логотип «Табло»: правило — assets/tokens.css */
+.logo{font-family:var(--display);font-style:italic;font-weight:900;letter-spacing:.02em;white-space:nowrap;text-decoration:none;color:var(--s-ink);--logo-plate:var(--s-accent);--logo-on:#111827;--logo-dot:var(--s-ink)}
+.logo .b{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--logo-dot,currentColor);margin:0 .12em 0 .08em;overflow:hidden;text-indent:1em}
+.logo em{display:inline-block;position:relative;z-index:0;font-style:italic;color:var(--logo-on);padding:.11em .3em .09em .25em;line-height:1}
+.logo em::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--logo-plate);transform:skewX(-12deg);border-radius:.08em}
+.app .logo{color:var(--ink);--logo-plate:var(--lime);--logo-on:var(--lime-ink);--logo-dot:var(--lime)}
+
+/* ——— Стенд ——— */
+.stand{display:grid;grid-template-columns:300px 1fr;min-height:100%}
+.side{background:var(--s-surface);border-right:1px solid var(--s-border);padding:22px 18px 28px;overflow:auto;height:100vh;position:sticky;top:0}
+.side .logo{font-size:17px}
+.side h1{font-size:18px;margin:18px 0 4px}
+.side .lead{color:var(--s-muted);font-size:13px;margin:0 0 18px}
+.side .grp{font-size:11px;font-weight:700;color:var(--s-muted);text-transform:uppercase;letter-spacing:.07em;margin:16px 0 6px}
+.side nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;text-decoration:none;font-size:13.5px;color:var(--s-ink)}
+.side nav a:hover{background:var(--s-surface-2)}
+.side nav a.on{background:var(--s-accent-soft);font-weight:600}
+.side nav a i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--s-muted);width:18px}
+.side .reset{margin-top:20px;width:100%;border:1px solid var(--s-border);border-radius:8px;padding:9px;font-weight:600;font-size:13px;background:var(--s-surface)}
+.side .reset:hover{border-color:var(--s-accent)}
+.side .back{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--s-muted)}
+.stage{display:flex;align-items:center;justify-content:center;gap:36px;padding:24px;min-height:100vh}
+.note{width:280px;align-self:center;background:var(--s-surface);border:1px solid var(--s-border);border-radius:10px;padding:16px 18px;font-size:13px;color:#374151}
+.note b{display:block;font-size:14px;color:var(--s-ink);margin-bottom:6px}
+.note ul{margin:8px 0 0;padding-left:18px}
+.note li{margin:3px 0}
+.fab{display:none}
+
+/* ——— Телефон ——— */
+.phone{width:390px;height:min(844px,calc(100vh - 48px));min-height:640px;border-radius:52px;background:#05080a;padding:12px;box-shadow:0 30px 60px -20px rgba(17,24,39,.45),inset 0 0 0 2px #1f2a2e;flex:none}
+.app{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;display:flex;flex-direction:column}
+.sb{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px;font-weight:600;font-size:15px;position:relative;z-index:3}
+.sb::after{content:"";position:absolute;left:50%;top:10px;width:118px;height:32px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+
+@media (max-width:760px){
+  body{background:var(--bg)}
+  .stand{display:block}
+  .side{position:fixed;inset:0 auto 0 0;width:86%;max-width:330px;z-index:50;transform:translateX(-105%);transition:transform .25s;height:100%;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .side.open{transform:none}
+  .stage{padding:0;min-height:0;display:block}
+  .note{display:none}
+  .phone{width:100%;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none}
+  .app{border-radius:0}
+  .sb{display:none}
+  .view{padding-top:env(safe-area-inset-top)}
+  .fab{display:block;position:fixed;right:0;top:42%;z-index:40;background:var(--s-surface);color:var(--s-ink);border-radius:10px 0 0 10px;padding:10px 6px;font-size:11px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 10px 10px 0;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:.92}
+}
+
+/* ——— Приложение: общие элементы ——— */
+.hd{flex:none;display:flex;align-items:center;gap:10px;height:54px;padding:0 16px}
+.hd h2{font-size:17px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .logo{font-size:18px;flex:1}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--chip);flex:none;position:relative}
+.ib svg{width:20px;height:20px}
+.ib .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 2px var(--chip)}
+.pad{padding:0 16px}
+.h3{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 16px 10px}
+.muted{color:var(--muted)}
+.soft{color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--chip);font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.chip.on{background:var(--lime);color:var(--lime-ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--chip);color:var(--soft)}
+.st.open{background:var(--lime-soft);color:var(--lime)}
+.st.live{background:rgba(229,115,107,.14);color:var(--live)}
+.st.live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+.st.wait{background:rgba(242,193,78,.13);color:var(--warn)}
+@keyframes pulse{50%{opacity:.3}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:16px;text-decoration:none}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.line{background:none;box-shadow:inset 0 0 0 1.5px var(--line-strong);color:var(--ink)}
+.btn.sm{height:40px;font-size:14px;border-radius:10px}
+.cta{flex:none;padding:12px 16px 14px;background:linear-gradient(transparent,var(--bg) 18px);display:grid;gap:8px}
+.card{background:var(--card);border-radius:16px;padding:14px;display:block;text-decoration:none;color:inherit}
+a.card:active{background:var(--card-h)}
+.names{font-family:var(--names);font-weight:600;letter-spacing:.01em}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:20;background:#f1f5f2;color:#0b1b06;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.empty{text-align:center;padding:36px 24px;color:var(--muted)}
+.empty svg{width:44px;height:44px;color:var(--dim);margin-bottom:10px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+
+/* Нижняя панель вкладок */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;text-decoration:none;font-size:11px;font-weight:600;color:var(--dim);position:relative}
+.tabs a svg{width:24px;height:24px}
+.tabs a.on{color:var(--lime)}
+.tabs a b{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--live);color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 4px}
+.phone:not(.inframe) .tabs{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+
+/* Вход */
+.welcome{flex:1;display:flex;flex-direction:column;padding:0 24px 28px;background:radial-gradient(120% 60% at 50% 0%,rgba(138,232,31,.16),transparent 60%)}
+.welcome .court{flex:1;display:grid;place-items:center}
+.welcome .court svg{width:220px;height:auto;opacity:.55}
+.welcome .logo{font-size:34px;display:block;text-align:center}
+.welcome p{text-align:center;color:var(--soft);font-size:16px;margin:14px 0 30px}
+.welcome .skip{display:block;text-align:center;margin-top:14px;color:var(--muted);font-size:14px;text-decoration:none}
+.step{padding:6px 24px 0}
+.step .k{font-size:12px;font-weight:700;color:var(--lime);letter-spacing:.08em;text-transform:uppercase}
+.step h1{font-family:var(--display);font-size:28px;line-height:1.12;margin:8px 0 10px;font-weight:800}
+.step p{color:var(--soft);margin:0 0 22px}
+.prog{display:flex;gap:6px;padding:0 24px 18px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--chip)}
+.prog i.on{background:var(--lime)}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.inp{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--card);padding:0 14px;font-size:17px;outline:none}
+.inp:focus{border-color:var(--lime)}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 23px,calc(100% - 15px) 23px;background-size:5px 5px;background-repeat:no-repeat}
+.phonein{display:flex;gap:8px}
+.phonein .cc{width:74px;flex:none;display:grid;place-items:center;font-size:17px;font-weight:600;border-radius:12px;background:var(--card);border:1.5px solid var(--line-strong)}
+.code{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;margin-bottom:16px}
+.code i{height:64px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--card);display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:700}
+.code i.cur{border-color:var(--lime)}
+.code input{position:absolute;inset:0;opacity:0;font-size:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);margin:6px 0 0}
+.chk input{width:20px;height:20px;accent-color:var(--lime);flex:none;margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{height:40px;border-radius:9px;font-weight:600;font-size:14px;color:var(--soft)}
+.seg button.on{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.lvls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvls button{text-align:left;border-radius:12px;background:var(--card);padding:12px;border:1.5px solid transparent}
+.lvls button.on{border-color:var(--lime)}
+.lvls b{display:block;font-size:15px}
+.lvls small{color:var(--muted);font-size:12px}
+.lvls i{float:right;font-style:normal;font-weight:800;color:var(--lime);font-family:var(--display)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.hint a{color:var(--lime);text-decoration:none;font-weight:600}
+
+/* Лента турниров */
+.hello{padding:4px 16px 14px}
+.hello small{color:var(--muted);font-size:14px}
+.hello h1{font-family:var(--display);font-size:26px;margin:2px 0 0;font-weight:800}
+.search{margin:0 16px 12px;display:flex;align-items:center;gap:10px;height:46px;border-radius:12px;background:var(--card);padding:0 14px;color:var(--muted)}
+.search svg{width:18px;height:18px;flex:none}
+.search input{background:none;border:0;outline:none;flex:1;font-size:15px;color:var(--ink);min-width:0}
+.next{margin:4px 16px 4px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1d3a12,#0f2224 70%);display:block;text-decoration:none;position:relative;overflow:hidden}
+.next .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.next h3{font-size:19px;margin:6px 0 2px;font-family:var(--display);font-weight:800}
+.next .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0 12px;font-size:15px}
+.next .vs .r{text-align:right}
+.next .vs em{font-style:normal;font-size:12px;color:var(--muted);font-weight:700}
+.next .meta{display:flex;gap:14px;color:var(--soft);font-size:13px}
+.next .meta span{display:inline-flex;gap:5px;align-items:center}
+.next .meta svg{width:15px;height:15px}
+.tlist{display:grid;gap:10px;padding:0 16px 20px}
+.tc{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.tc .d{border-radius:12px;background:var(--chip);text-align:center;padding:7px 0 6px;line-height:1.05}
+.tc .d b{display:block;font-family:var(--display);font-size:22px;font-weight:800}
+.tc .d small{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.tc h4{margin:0 0 3px;font-size:16px;line-height:1.25}
+.tc .where{color:var(--muted);font-size:13px;margin-bottom:8px}
+.tc .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tc .cat{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--chip);color:var(--soft)}
+.bar{height:4px;border-radius:2px;background:var(--chip);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:2px}
+.barl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px}
+
+/* Турнир */
+.hero{padding:2px 16px 14px}
+.hero .row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.hero h1{font-family:var(--display);font-size:26px;line-height:1.12;margin:0 0 8px;font-weight:800}
+.hero .meta{display:grid;gap:5px;color:var(--soft);font-size:14px}
+.hero .meta span{display:flex;gap:8px;align-items:center}
+.hero .meta svg{width:16px;height:16px;color:var(--muted);flex:none}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+.facts div{background:var(--card);border-radius:12px;padding:10px 12px}
+.facts small{display:block;font-size:12px;color:var(--muted)}
+.facts b{font-size:15px}
+.ttabs{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:4px;padding:14px 16px 0;border-bottom:1px solid var(--line)}
+.ttabs a{padding:8px 10px 10px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:5px}
+.ttabs a.on{color:var(--ink);border-color:var(--lime)}
+.ttabs a i{font-style:normal;font-size:11px;background:var(--chip);border-radius:8px;padding:1px 6px;color:var(--soft)}
+.sect{padding:16px}
+.sect p{margin:0 0 10px;color:var(--soft)}
+.kv{background:var(--card);border-radius:14px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.kv div:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600;text-align:right}
+.place{display:flex;gap:12px;align-items:center}
+.place .map{width:64px;height:64px;border-radius:12px;flex:none;background:repeating-linear-gradient(45deg,#16282b 0 6px,#122225 6px 12px);display:grid;place-items:center;color:var(--lime)}
+.place .map svg{width:24px;height:24px}
+.pairs{display:grid;gap:6px}
+.pr{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}
+.pr .n{font-size:13px;color:var(--dim);font-weight:700;text-align:center}
+.pr .nm{font-size:15px;line-height:1.3}
+.pr .rt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pr.me{box-shadow:inset 0 0 0 1.5px var(--lime)}
+.pr .tag{display:block;font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--lime);margin-top:2px}
+.pr .tag.w{color:var(--warn)}
+.stage-h{font-size:13px;font-weight:700;color:var(--soft);margin:18px 0 8px}
+.stage-h:first-child{margin-top:0}
+.m{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:8px}
+.m.me{box-shadow:inset 0 0 0 1.5px var(--lime)}
+.m .mh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:9px 12px 0}
+.m .mh .st{padding:1px 6px;font-size:11px}
+.m .ml{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:6px 12px}
+.m .ml:last-child{padding-bottom:11px}
+.m .ml .nm{font-size:15px;color:var(--soft)}
+.m .ml.w .nm{color:var(--ink);font-weight:700}
+.m .sc{display:flex;gap:4px}
+.m .sc i{font-style:normal;width:24px;height:26px;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.m .ml.w .sc i.w{background:var(--lime);color:var(--lime-ink)}
+.m .sc i.cur{box-shadow:inset 0 0 0 1.5px var(--live);color:var(--ink)}
+.podium{display:grid;gap:8px}
+.podium .pr .n{font-size:18px}
+
+/* Заявка */
+.partner{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px}
+.ava{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--chip);color:var(--soft);font-family:var(--display)}
+.ava.me{background:var(--lime);color:var(--lime-ink)}
+.ava.lg{width:84px;height:84px;font-size:30px}
+.plist{display:grid;gap:2px;margin-top:8px}
+.plist button{display:flex;align-items:center;gap:12px;padding:9px 4px;border-radius:10px;text-align:left;width:100%}
+.plist button:hover{background:var(--card)}
+.plist button.on{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.plist .x{flex:1;min-width:0}
+.plist .x b{display:block;font-size:15px}
+.plist .x small{color:var(--muted);font-size:12.5px}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);flex:none}
+.on>.radio{border:7px solid var(--lime)}
+.sum{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:16px}
+.sum div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.sum div span{color:var(--muted)}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.done .ok{width:88px;height:88px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;margin-bottom:22px}
+.done .ok svg{width:44px;height:44px}
+.done h1{font-family:var(--display);font-size:26px;margin:0 0 8px;font-weight:800}
+.done p{color:var(--soft);margin:0 0 6px;max-width:300px}
+.steps3{text-align:left;margin:22px 0 0;display:grid;gap:12px;max-width:310px}
+.steps3 div{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;color:var(--soft)}
+.steps3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)}
+.steps3 i.on{background:var(--lime);color:var(--lime-ink)}
+
+/* Мои, уведомления */
+.segtabs{margin:0 16px 14px}
+.my{display:grid;gap:10px;padding:0 16px 20px}
+.my .card h4{margin:0 0 4px;font-size:16px}
+.my .card .where{font-size:13px;color:var(--muted)}
+.my .card .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.ntf{display:grid}
+.ntf .n{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.ntf .n.new{background:rgba(138,232,31,.05)}
+.ntf .n .i{width:40px;height:40px;border-radius:12px;background:var(--chip);display:grid;place-items:center;color:var(--lime)}
+.ntf .n .i svg{width:20px;height:20px}
+.ntf .n b{display:block;font-size:15px;margin-bottom:2px}
+.ntf .n p{margin:0;color:var(--soft);font-size:14px}
+.ntf .n small{color:var(--dim);font-size:12px}
+.ntf .acts{display:flex;gap:8px;margin-top:10px}
+
+/* Профиль */
+.prof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 16px 18px}
+.prof h1{font-family:var(--display);font-size:24px;margin:12px 0 4px;font-weight:800}
+.prof .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.stats div{background:var(--card);border-radius:14px;padding:12px 8px;text-align:center}
+.stats b{display:block;font-family:var(--display);font-size:24px;font-weight:800}
+.stats small{font-size:12px;color:var(--muted)}
+.rating{margin:8px 16px 0;background:var(--card);border-radius:14px;padding:14px}
+.rating .top{display:flex;justify-content:space-between;align-items:baseline}
+.rating .top b{font-family:var(--display);font-size:26px;font-weight:800}
+.rating .top span{color:var(--lime);font-weight:700;font-size:14px}
+.rating svg{width:100%;height:56px;display:block;margin-top:8px}
+.menu{margin:0 16px;background:var(--card);border-radius:14px;overflow:hidden}
+.menu a{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);text-decoration:none;font-size:15px}
+.menu a:last-child{border-bottom:0}
+.menu a span{flex:1}
+.menu a small{color:var(--muted);font-size:13px}
+.menu a svg{width:18px;height:18px;color:var(--dim)}
+.menu a.red{color:var(--live)}
+.hist{display:grid;gap:6px;padding:0 16px}
+.hist .h{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}
+.hist .h .r{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.hist .h .r.w{background:var(--lime-soft);color:var(--lime)}
+.hist .h .r.l{background:var(--chip);color:var(--muted)}
+.hist .h small{display:block;color:var(--muted);font-size:12px}
+.hist .h .s{font-variant-numeric:tabular-nums;color:var(--soft);font-size:13px}
+
+/* Чат-заглушка */
+.soon{padding:26px 16px;text-align:center}
+.soon .i{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--lime-soft);color:var(--lime);display:grid;place-items:center}
+.soon .i svg{width:30px;height:30px}
+.soon b{display:block;font-size:17px;margin-bottom:6px}
+.soon p{color:var(--soft);margin:0 auto 20px;max-width:290px;font-size:14px}
+.ghostchat{display:grid;gap:8px;text-align:left;opacity:.45;pointer-events:none}
+.ghostchat div{max-width:78%;padding:10px 12px;border-radius:14px;background:var(--card);font-size:14px}
+.ghostchat div.r{justify-self:end;background:#1d3a12}
+.ghostchat div.pin{max-width:100%;background:var(--chip);border-left:3px solid var(--lime);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="stand">
+  <aside class="side" id="side">
+    <a class="logo" href="../index.html">PADEL<span class="b">.</span><em>SELECT</em></a>
+    <h1>Приложение игрока</h1>
+    <p class="lead">Кликабельный стенд мобильного приложения: вход по телефону, лента турниров, страница турнира, подача заявки с партнёром, мои турниры, уведомления, профиль. Экраны связаны как в приложении, отсюда любой открывается сразу.</p>
+    <nav id="nav"></nav>
+    <button class="reset" id="reset">Сбросить прототип</button>
+    <a class="back" href="../index.html">← Все прототипы</a>
+  </aside>
+  <main class="stage">
+    <div class="phone inframe" id="phone"><div class="app" id="app"></div></div>
+    <div class="note" id="note"></div>
+  </main>
+</div>
+<button class="fab" id="fab">Экраны стенда</button>
+
+<script>
+/* ——— Иконки ——— */
+const I={
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg>',
+  cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  court:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 12h14M12 7v10"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h5v5H3zM3 14h5v5H3zM8 7.5h3v9H8M11 12h4M15 9.5h6v5h-6z"/></svg>',
+  ball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M5 6.5c3.5 2 3.5 9 0 11M19 6.5c-3.5 2-3.5 9 0 11"/></svg>',
+  signal:'<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>',
+  batt:'<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".4"/></svg>'
+};
+
+/* ——— Данные (выдуманные). «Сегодня» — понедельник, 7 декабря ——— */
+const FN=['Дмитрий','Иван','Сергей','Артём','Максим','Никита','Павел','Егор','Роман','Олег','Кирилл','Денис','Илья','Андрей','Виктор','Глеб','Тимур','Руслан','Михаил','Антон'];
+const LN=['Козлов','Соколов','Лебедев','Новиков','Волков','Зайцев','Орлов','Смирнов','Кузнецов','Попов','Фёдоров','Павлов','Семёнов','Голубев','Виноградов','Богданов','Галиев','Хабибуллин','Комаров','Титов'];
+const WN=['Ирина','Анна','Мария','Елена','Ольга','Дарья','Ксения','Алина','Софья','Полина','Вера','Юлия'];
+const WL=['Белова','Ковалёва','Егорова','Никитина','Орлова','Фролова','Лебедева','Громова','Ершова','Зуева','Крылова','Мельникова'];
+const PL={me:{f:'Алексей',l:'Морозов',r:1240,c:'Москва'}};
+for(let i=0;i<60;i++)PL['m'+i]={f:FN[(i*7+Math.floor(i/20)*3)%20],l:LN[i%20],r:1000+(i*137)%480,c:i%5?'Москва':'Казань'};
+for(let i=0;i<24;i++)PL['w'+i]={f:WN[i%12],l:WL[(i*5)%12],r:980+(i*113)%420,c:i%4?'Москва':'Казань'};
+const short=id=>{const p=PL[id];return p.l+' '+p.f[0]+'.'};
+const full=id=>{const p=PL[id];return p.f+' '+p.l};
+const ini=id=>{const p=PL[id];return p.f[0]+p.l[0]};
+
+/* пары турнира: из пула по сдвигу, без повторов игроков */
+function mkPairs(start,n,mix){const out=[];for(let k=0;k<n;k++){out.push(mix?['m'+((start+k)%60),'w'+((start+k)%24)]:['m'+((start+2*k)%60),'m'+((start+2*k+1)%60)])}return out}
+
+const T=[
+ {id:'a1',title:'Кубок Первого снега',d:14,mon:'дек',dates:'14–15 декабря, сб–вс',city:'Москва',club:'Падел Арена Север',addr:'ул. Полярная, 31, 4 крытых корта',cat:'ФПР 100',div:'Мужчины',fee:3500,max:24,st:'open',dl:'11 декабря, 23:59',sys:'Смешанная (См)',fmt:'2 сета до 6, тай-брейк, при 40:40 — Star Point',org:'Падел Арена Север',prize:'Кубки и медали призёрам, очки рейтинга ФПР',draw:'12 декабря',pairs:mkPairs(2,17)},
+ {id:'a2',title:'Зимний микст',d:21,mon:'дек',dates:'21 декабря, вс',city:'Москва',club:'SmashPoint',addr:'Ленинградский пр-т, 80к2, 6 кортов',cat:'Любители',div:'Микст',fee:2500,max:16,st:'open',dl:'19 декабря, 20:00',sys:'Круговая (К)',fmt:'1 сет до 6, тай-брейк, золотой мяч',org:'SmashPoint',prize:'Подарки от клуба, фото с турнира',draw:'20 декабря',pairs:mkPairs(5,11,true)},
+ {id:'a3',title:'Новогодний турнир клуба',d:27,mon:'дек',dates:'27–28 декабря, вс–пн',city:'Казань',club:'Корт 9',addr:'ул. Спортивная, 9, 5 кортов',cat:'ФПР 250',div:'Мужчины',fee:4000,max:16,st:'full',dl:'20 декабря, 23:59',sys:'Олимпийская (О)',fmt:'2 сета до 6, тай-брейк, при 40:40 — больше-меньше',org:'Корт 9',prize:'Призовой фонд 60 000 ₽',draw:'21 декабря',pairs:mkPairs(21,16)},
+ {id:'a5',title:'Кубок клуба SmashPoint',d:7,mon:'дек',dates:'Сегодня, 7 декабря · 17:00–23:00',city:'Москва',club:'SmashPoint',addr:'Ленинградский пр-т, 80к2, 6 кортов',cat:'Открытый',div:'Мужчины',fee:2000,max:8,st:'live',dl:'—',sys:'Олимпийская (О)',fmt:'1 сет до 6, тай-брейк при 6:6, при 40:40 — золотой мяч',org:'SmashPoint',prize:'Кубок клуба и абонемент на 10 игр',draw:'6 декабря',pairs:[['me','m0'],...mkPairs(40,7)]},
+ {id:'a4',title:'Осенний челлендж',d:30,mon:'ноя',dates:'29–30 ноября',city:'Москва',club:'Падел Арена Север',addr:'ул. Полярная, 31, 4 крытых корта',cat:'ФПР 100',div:'Мужчины',fee:3500,max:16,st:'done',dl:'—',sys:'Олимпийская (О)',fmt:'2 сета до 6, тай-брейк',org:'Падел Арена Север',prize:'Кубки и медали призёрам',draw:'27 ноября',pairs:[['m10','m11'],['m12','m13'],['me','m0'],['m14','m15'],...mkPairs(30,12)]}
+];
+const TT=Object.fromEntries(T.map(t=>[t.id,t]));
+const ST={open:['open','Идёт запись'],full:['wait','Мест нет · резерв'],live:['live','Идёт сейчас'],done:['','Завершён']};
+const fee=n=>n.toLocaleString('ru-RU')+' ₽';
+
+/* сетка сегодняшнего турнира: [пара А, пара Б, счёт по сетам, статус, корт, время] */
+const A5=TT.a5.pairs;
+const BR_A5=[
+ {stage:'1/4 финала',m:[
+  {a:1,b:2,s:[[6,3]],w:0,st:'Завершён',court:'Корт 1',t:'17:00'},
+  {a:3,b:4,s:[[5,7]],w:1,st:'Завершён',court:'Корт 2',t:'17:00'},
+  {a:5,b:6,s:[[4,2]],live:1,st:'Идёт',court:'Корт 1',t:'18:15'},
+  {a:0,b:7,s:[],st:'19:30',court:'Корт 3',t:'19:30',me:1}]},
+ {stage:'1/2 финала',m:[{a:1,b:4,s:[],st:'20:45',court:'Корт 1',t:'20:45'},{tbd:['Победитель матча 3','Победитель матча 4'],st:'20:45',court:'Корт 2'}]},
+ {stage:'Финал',m:[{tbd:['Победитель 1/2','Победитель 1/2'],st:'22:00',court:'Корт 1'}]}
+];
+const A4=TT.a4.pairs;
+const BR_A4=[
+ {stage:'1/2 финала',m:[{a:0,b:2,s:[[6,4],[3,6],[10,8]],w:0,st:'Завершён',court:'Корт 1',t:'Вс 14:00',me:1},{a:1,b:3,s:[[6,2],[6,3]],w:0,st:'Завершён',court:'Корт 2',t:'Вс 14:00'}]},
+ {stage:'Финал',m:[{a:0,b:1,s:[[7,5],[6,4]],w:0,st:'Завершён',court:'Корт 1',t:'Вс 16:30'}]}
+];
+
+/* ——— Состояние ——— */
+const KEY='padel-player-app-v1';
+const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Москва',lvl:'C',g:'m',hand:'Правша',side:'Левая',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up'};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let D={phone:'',code:'',agree:true,partner:null,q:''}; /* черновики, не сохраняются */
+const syncMe=()=>{PL.me.f=S.me.f||'Игрок';PL.me.l=S.me.l||'';PL.me.c=S.me.city};
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LV={D:['Новичок','до года в паделе'],C:['Любитель','играю регулярно'],B:['Продвинутый','турниры, рейтинг'],A:['Профи','высший дивизион']};
+
+/* ——— Каркас экрана ——— */
+const sb=()=>`<div class="sb"><span>9:41</span><span class="ic">${I.signal}${I.batt}</span></div>`;
+function hdBack(title,right=''){return `<div class="hd"><button class="ib" data-back>${I.back}</button><h2>${esc(title)}</h2>${right}</div>`}
+function tabbar(on){
+  const n=unread();
+  const it=[['home','Турниры',I.cup],['my','Мои',I.cal],['notif','Уведомления',I.bell],['profile','Профиль',I.user]];
+  return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}${r==='notif'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav>`;
+}
+function unread(){return S.read?0:2+(S.inv.a2?1:0)}
+const view=(head,body,foot='')=>`<div class="view">${head}<div class="body" id="body">${body}</div>${foot}</div>`;
+
+/* ——— Экраны ——— */
+const V={};
+
+V.welcome=()=>({html:`<div class="view"><div class="welcome">
+  <div class="court"><svg viewBox="0 0 200 300" fill="none" stroke="#8ae81f" stroke-width="2"><rect x="10" y="10" width="180" height="280" rx="4"/><path d="M10 150h180M100 60v180M10 60h180M10 240h180"/><circle cx="148" cy="96" r="9" fill="#8ae81f" stroke="none"/></svg></div>
+  <span class="logo">PADEL<span class="b">.</span><em>SELECT</em></span>
+  <p>Турниры по паделу рядом с вами. Запись с партнёром, расписание матчей и результаты — в одном приложении.</p>
+  <a class="btn" href="#/auth/phone">Создать аккаунт</a>
+  <a class="btn line" href="#/auth/phone?login" style="margin-top:10px">Войти</a>
+  <a class="skip" href="#/home">Смотреть турниры без входа</a>
+</div></div>`,
+ note:['Приветствие','Первый запуск. Регистрация и вход — один и тот же путь по номеру телефона: если номер уже есть в базе, после кода сразу открывается лента, анкета пропускается.',['«Смотреть без входа» открывает ленту; записаться на турнир без аккаунта нельзя']]});
+
+V.phone=(q)=>{const login=q==='login';const dg=D.phone.replace(/\D/g,'');
+ return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i></i><i${login?' style="display:none"':''}></i></div>
+  <div class="step"><div class="k">${login?'Вход':'Шаг 1 из 3'}</div><h1>${login?'С возвращением!':'Ваш номер телефона'}</h1><p>Пришлём SMS с кодом. Номер — ваш логин, по нему же организатор свяжется с вами.</p>
+  <div class="phonein"><div class="cc">🇷🇺 +7</div><input class="inp" id="ph" inputmode="tel" placeholder="(900) 000-00-00" value="${esc(fmtPhone(dg))}" autocomplete="tel"></div>
+  ${login?'':`<label class="chk" style="margin-top:18px"><input type="checkbox" id="agree" ${D.agree?'checked':''}><span>Принимаю условия сервиса и согласен на обработку персональных данных</span></label>`}
+  </div>`,`<div class="cta"><button class="btn" id="go" ${dg.length===10&&(login||D.agree)?'':'disabled'}>Получить код</button></div>`),
+ note:['Номер телефона','Маска ввода +7 (XXX) XXX-XX-XX. Кнопка активна, когда введены 10 цифр и стоит согласие (при регистрации).',['Для стенда подойдёт любой номер','Ограничение повторной отправки кода — 60 секунд']],
+ after(){const ph=document.getElementById('ph'),go=document.getElementById('go'),ag=document.getElementById('agree');
+  const upd=()=>{const d=ph.value.replace(/\D/g,'').replace(/^[78](?=\d{10})/,'').slice(0,10);D.phone=d;ph.value=fmtPhone(d);go.disabled=!(d.length===10&&(login||D.agree))};
+  ph.addEventListener('input',upd);ag&&ag.addEventListener('change',()=>{D.agree=ag.checked;upd()});
+  go.onclick=()=>{location.hash='#/auth/code'+(login?'?login':'')};}}};
+function fmtPhone(d){if(!d)return'';let s='('+d.slice(0,3);if(d.length>3)s+=') '+d.slice(3,6);if(d.length>6)s+='-'+d.slice(6,8);if(d.length>8)s+='-'+d.slice(8,10);return s}
+
+V.code=(q)=>{const login=q==='login';
+ return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i class="on"></i><i${login?' style="display:none"':''}></i></div>
+  <div class="step"><div class="k">${login?'Вход':'Шаг 2 из 3'}</div><h1>Код из SMS</h1><p>Отправили на +7 ${esc(fmtPhone(D.phone)||'(912) 345-67-89')}. <a href="#/auth/phone${login?'?login':''}" style="color:var(--lime);text-decoration:none;font-weight:600">Изменить</a></p>
+  <div class="code" id="code"><i></i><i></i><i></i><i></i><input id="ci" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div>
+  <div class="hint" id="rs">Отправить ещё раз через 0:59</div>
+  <div class="hint" style="margin-top:14px">Для стенда подойдёт любой код из 4 цифр.</div></div>`),
+ note:['Код из SMS','4 цифры, автоподстановка из SMS (one-time-code). Код проверяется сразу после ввода последней цифры, без кнопки.',['Новый номер → анкета игрока','Знакомый номер → сразу лента','Таймер повторной отправки — 60 секунд']],
+ after(){const ci=document.getElementById('ci'),cells=[...document.querySelectorAll('#code i')];
+  const draw=()=>{cells.forEach((c,i)=>{c.textContent=ci.value[i]||'';c.classList.toggle('cur',i===Math.min(ci.value.length,3))})};
+  ci.addEventListener('input',()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);draw();if(ci.value.length===4){ci.blur();setTimeout(()=>{if(login){S.authed=true;save();location.hash='#/home';toast('Вы вошли')}else location.hash='#/auth/profile'},350)}});
+  document.getElementById('code').onclick=()=>ci.focus();draw();setTimeout(()=>ci.focus(),50);
+  let t=59;const rs=document.getElementById('rs');clearInterval(window._rt);window._rt=setInterval(()=>{t--;if(!document.body.contains(rs)){clearInterval(window._rt);return}
+   if(t<=0){clearInterval(window._rt);rs.innerHTML='<a href="#" id="again">Отправить код ещё раз</a>';document.getElementById('again').onclick=e=>{e.preventDefault();toast('Код отправлен повторно');render()}}else rs.textContent='Отправить ещё раз через 0:'+String(t).padStart(2,'0')},1000);}}};
+
+V.setup=()=>{const m=S.me;
+ return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="step"><div class="k">Шаг 3 из 3</div><h1>Анкета игрока</h1><p>Эти данные увидят организаторы в заявке и соперники в сетке.</p>
+  <label class="fld"><span>Имя</span><input class="inp" id="f" value="${esc(D.f??'')}" placeholder="Алексей" autocomplete="given-name"></label>
+  <label class="fld"><span>Фамилия</span><input class="inp" id="l" value="${esc(D.l??'')}" placeholder="Морозов" autocomplete="family-name"></label>
+  <div class="fld"><span>Пол</span><div class="seg" id="g"><button data-v="m" class="${(D.g||'m')==='m'?'on':''}">Мужской</button><button data-v="w" class="${D.g==='w'?'on':''}">Женский</button></div></div>
+  <div class="fld"><span>Уровень игры</span><div class="lvls" id="lv">${Object.entries(LV).map(([k,[a,b]])=>`<button data-v="${k}" class="${(D.lvl||'C')===k?'on':''}"><i>${k}</i><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>
+  <label class="fld"><span>Город</span><select class="inp" id="c">${['Москва','Санкт-Петербург','Казань','Новосибирск','Екатеринбург'].map(c=>`<option ${c===(D.city||'Москва')?'selected':''}>${c}</option>`).join('')}</select></label>
+  <div class="hint" style="margin-bottom:12px">Уровень можно поменять в профиле. Рейтинг ФПР подтянется, когда организатор подтвердит первую заявку.</div>
+  </div>`,`<div class="cta"><button class="btn" id="go">Готово</button></div>`),
+ note:['Анкета игрока','Минимум для участия в турнире: имя, фамилия, пол (для микста и дивизионов), уровень, город (для ленты).',['Пустые имя и фамилия не пускают дальше','После «Готово» — лента турниров с приветствием по имени']],
+ after(){const $=id=>document.getElementById(id);
+  const pick=(id,key)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;D[key]=b.dataset.v;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b))};
+  pick('g','g');pick('lv','lvl');
+  const chk=()=>{D.f=$('f').value.trim();D.l=$('l').value.trim();$('go').disabled=!(D.f&&D.l)};['f','l'].forEach(i=>$(i).addEventListener('input',chk));chk();
+  $('go').onclick=()=>{Object.assign(S.me,{f:D.f,l:D.l,g:D.g||'m',lvl:D.lvl||'C',city:$('c').value});S.city=$('c').value;S.authed=true;save();syncMe();location.hash='#/home';toast('Аккаунт создан')};}}};
+
+V.home=()=>{
+ const f=S.feedF;let list=T.filter(t=>S.city==='Все города'||t.city===S.city);
+ if(f==='open')list=list.filter(t=>t.st==='open');
+ if(f==='mine')list=list.filter(t=>S.apps[t.id]||t.id==='a5'||t.id==='a4');
+ if(f==='done')list=list.filter(t=>t.st==='done');
+ if(f==='all')list=list.filter(t=>t.st!=='done');
+ const hello=S.authed?`<div class="hello"><small>Понедельник, 7 декабря</small><h1>Привет, ${esc(S.me.f)}!</h1></div>`:`<div class="hello"><small>Понедельник, 7 декабря</small><h1>Турниры рядом</h1></div>`;
+ const nx=S.authed&&(S.city!=='Казань')?`<a class="next" href="#/t/a5/bracket"><div class="lbl">Сегодня ваш матч</div><h3>Кубок клуба SmashPoint · 1/4 финала</h3>
+   <div class="vs"><div class="names">${short('me')}<br>${short('m0')}</div><em>VS</em><div class="names r">${short(A5[7][0])}<br>${short(A5[7][1])}</div></div>
+   <div class="meta"><span>${I.clock}19:30</span><span>${I.court}Корт 3</span><span>${I.pin}SmashPoint</span></div></a>`:'';
+ return {tab:'home',html:view(`<div class="hd"><span class="logo">PADEL<span class="b">.</span><em>SELECT</em></span><a class="ib" href="#/notif">${I.bell}${unread()?'<span class="dot"></span>':''}</a></div>`,
+  `${hello}<div class="search">${I.search}<input id="q" placeholder="Турнир, клуб или город" value="${esc(D.q)}"></div>${nx}
+  <div class="chips" style="margin:14px 0 12px"><button class="chip on" data-city>${I.pin.replace('<svg','<svg width="14" height="14"')} ${esc(S.city)}</button>${[['all','Ближайшие'],['open','Запись открыта'],['mine','Мои'],['done','Прошедшие']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}" style="${f===k?'':'' }">${l}</button>`).join('')}</div>
+  <div class="tlist" id="tl">${list.length?list.map(tcard).join(''):`<div class="empty">${I.cup}<b>Турниров не нашлось</b>Попробуйте другой город или фильтр</div>`}</div>`,tabbar('home')),
+ note:['Лента турниров','Главный экран. Сверху — ближайший матч игрока, если он сегодня. Ниже фильтры и карточки: дата, клуб, категория, статус записи и заполненность.',['Город — тап по первому чипу (Москва → Казань → Все города)','Поиск фильтрует по названию, клубу и городу','Карточка открывает страницу турнира']],
+ after(){
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.feedF=b.dataset.f;save();render(true)});
+  document.querySelector('[data-city]').onclick=()=>{const c=['Москва','Казань','Все города'];S.city=c[(c.indexOf(S.city)+1)%3];save();render(true)};
+  const q=document.getElementById('q');q.addEventListener('input',()=>{D.q=q.value;const v=q.value.toLowerCase();document.querySelectorAll('#tl .card').forEach(c=>c.style.display=c.dataset.s.includes(v)?'':'none')});
+  if(D.q)q.dispatchEvent(new Event('input'));}};
+};
+function tcard(t){
+ const app=S.apps[t.id];const [cl,lb]=ST[t.st];const n=t.pairs.length+(app&&t.id!=='a5'&&t.id!=='a4'?1:0);
+ let tag=`<span class="st ${cl}">${lb}</span>`;
+ if(app)tag=app.s==='ok'?`<span class="st open">✓ Вы участвуете</span>`:app.s==='res'?`<span class="st wait">Вы в резерве</span>`:`<span class="st wait">Заявка на подтверждении</span>`;
+ if(t.id==='a5')tag=`<span class="st live">Идёт · вы играете</span>`;
+ return `<a class="card tc" href="#/t/${t.id}" data-s="${esc((t.title+' '+t.club+' '+t.city).toLowerCase())}"><div class="d"><b>${t.d}</b><small>${t.mon}</small></div><div>
+  <h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${esc(t.city)}</div>
+  <div class="row"><span class="cat">${t.cat}</span><span class="cat">${t.div}</span>${tag}</div>
+  ${t.st==='open'||t.st==='full'?`<div class="bar"><i style="width:${Math.min(100,n/t.max*100)}%"></i></div><div class="barl"><span>${n} из ${t.max} пар</span><span>${fee(t.fee)} с игрока</span></div>`:''}
+ </div></a>`;
+}
+
+V.t=(id,tab='info')=>{
+ const t=TT[id];if(!t)return V.home();const app=S.apps[id];const [cl,lb]=ST[t.st];
+ const mine=id==='a5'||id==='a4';
+ const pairs=[...t.pairs];if(app&&!mine)pairs.push(['me',app.p]);
+ const tabs=[['info','Обзор'],['players','Участники',pairs.length],['bracket','Сетка'],['chat','Чат']];
+ let body='';
+ if(tab==='info'){
+  body=`<div class="sect"><p>${t.st==='done'?'Турнир завершён. Результаты и сетка — во вкладке «Сетка».':t.st==='live'?'Турнир идёт прямо сейчас. Расписание и счёт обновляются по ходу матчей.':`Заявки принимаются до ${t.dl}. Жеребьёвка — ${t.draw}, после неё откроются сетка и расписание.`}</p>
+   <div class="h3" style="margin:18px 0 10px">Место</div>
+   <div class="card place"><div class="map">${I.pin}</div><div><b>${esc(t.club)}</b><div class="muted" style="font-size:13px">${esc(t.city)}, ${esc(t.addr)}</div><a href="#" data-toast="Откроется в Яндекс Картах" style="color:var(--lime);font-size:13px;font-weight:600;text-decoration:none">Построить маршрут</a></div></div>
+   <div class="h3" style="margin:18px 0 10px">Регламент</div>
+   <div class="kv"><div><span>Категория</span><b>${t.cat}</b></div><div><span>Дивизион</span><b>${t.div}</b></div><div><span>Система</span><b>${t.sys}</b></div><div><span>Матчи</span><b>${t.fmt}</b></div><div><span>Взнос</span><b>${fee(t.fee)} с игрока</b></div><div><span>Призы</span><b>${t.prize}</b></div></div>
+   <div class="h3" style="margin:18px 0 10px">Организатор</div>
+   <div class="card place"><div class="ava">${t.org.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1"><b>${esc(t.org)}</b><div class="muted" style="font-size:13px">Вопросы по турниру — в чате турнира</div></div></div></div>`;
+ }else if(tab==='players'){
+  body=`<div class="sect">${app&&!mine?'':''}<div class="pairs">${pairs.map((p,i)=>{const me=p[0]==='me';const r=PL[p[0]].r+PL[p[1]].r;
+   const tg=me&&!mine?(app.s==='ok'?'<span class="tag">Ваша пара · подтверждена</span>':app.s==='res'?'<span class="tag w">Ваша пара · резерв</span>':'<span class="tag w">Ваша пара · ждёт подтверждения</span>'):me?'<span class="tag">Ваша пара</span>':'';
+   return `<div class="pr ${me?'me':''}"><span class="n">${i+1}</span><div class="nm names">${short(p[0])} / ${short(p[1])}${tg}</div><span class="rt">${r}</span></div>`}).join('')}</div>
+   <div class="hint" style="margin-top:10px">Справа — сумма рейтинга пары. Порядок — посев по рейтингу после закрытия записи.</div></div>`;
+ }else if(tab==='bracket'){
+  const br=id==='a5'?BR_A5:id==='a4'?BR_A4:null;
+  body=br?`<div class="sect">${id==='a4'?podium():''}${br.map(s=>`<div class="stage-h">${s.stage}</div>${s.m.map((m,i)=>match(m,t.pairs,i)).join('')}`).join('')}</div>`
+   :`<div class="empty">${I.grid}<b>Сетка появится ${t.draw}</b>После жеребьёвки здесь будут пары по позициям, расписание по кортам и счёт матчей.</div>`;
+ }else if(tab==='chat'){
+  body=`<div class="soon"><div class="i">${I.chat}</div><b>Чат турнира</b><p>Общий чат участников и объявления организатора: изменения расписания, вызов на корт, итоги. Фича в работе — макет будет следующим этапом.</p>
+   <div class="ghostchat"><div class="pin">📌 Организатор: регистрация на месте с 16:30, разминка 10 минут</div><div><b class="names">${short('m3')}</b><br>Кто-нибудь едет от метро? Могу подвезти</div><div class="r">Мы будем к 17:00 👍</div></div></div>`;
+ }
+ const right=`<button class="ib" data-toast="Ссылка на турнир скопирована">${I.share}</button>`;
+ return {html:view(hdBack('',right),`<div class="hero"><div class="row"><span class="st ${cl}">${lb}</span><span class="st">${t.cat}</span><span class="st">${t.div}</span></div>
+  <h1>${esc(t.title)}</h1><div class="meta"><span>${I.cal}${t.dates}</span><span>${I.pin}${esc(t.club)}, ${esc(t.city)}</span></div></div>
+  ${t.st==='open'||t.st==='full'?`<div class="facts"><div><small>Взнос</small><b>${fee(t.fee)}</b></div><div><small>Пары</small><b>${pairs.length} из ${t.max}</b></div><div><small>Запись до</small><b>${t.dl.split(',')[0]}</b></div><div><small>Система</small><b>${t.sys}</b></div></div>`:''}
+  <div class="ttabs">${tabs.map(([k,l,n])=>`<a href="#/t/${id}/${k}" class="${tab===k?'on':''}" data-keep>${l}${n?`<i>${n}</i>`:''}</a>`).join('')}</div>${body}`,cta(t,app)),
+ note:noteT(t,tab),after(){document.querySelectorAll('[data-withdraw]').forEach(b=>b.onclick=()=>{delete S.apps[id];save();render(true);toast('Заявка отозвана')})}};
+};
+function cta(t,app){
+ if(t.st==='done')return'';
+ if(t.id==='a5')return `<div class="cta"><a class="btn" href="#/t/a5/bracket" data-keep>Мой матч · 19:30, Корт 3</a></div>`;
+ if(!S.authed)return `<div class="cta"><a class="btn" href="#/welcome">Войти, чтобы записаться</a></div>`;
+ if(app)return `<div class="cta"><div class="card" style="display:flex;align-items:center;gap:12px;padding:12px"><div class="ava">${ini(app.p)}</div><div style="flex:1;font-size:14px"><b>${app.s==='ok'?'Вы участвуете':app.s==='res'?'Вы в резерве':'Заявка отправлена'}</b><div class="muted">с партнёром ${full(app.p)}</div></div><button class="btn sm ghost" style="width:auto;padding:0 14px" data-withdraw>Отозвать</button></div></div>`;
+ if(t.st==='full')return `<div class="cta"><a class="btn ghost" href="#/t/${t.id}/apply">Встать в резерв</a></div>`;
+ return `<div class="cta"><a class="btn" href="#/t/${t.id}/apply">Подать заявку · ${fee(t.fee)}</a></div>`;
+}
+function match(m,pairs,i){
+ if(m.tbd)return `<div class="m"><div class="mh"><span>${m.court}</span><span>${m.st}</span></div>${m.tbd.map(x=>`<div class="ml"><span class="nm muted">${x}</span></div>`).join('')}</div>`;
+ const side=k=>{const p=pairs[k===0?m.a:m.b];const w=m.w===k;return `<div class="ml ${w?'w':''}"><span class="nm names">${short(p[0])} / ${short(p[1])}</span><span class="sc">${m.s.map((s,j)=>`<i class="${w?'w':''} ${m.live&&j===m.s.length-1?'cur':''}">${s[k]}</i>`).join('')}</span></div>`};
+ const stl=m.live?'<span class="st live">Идёт</span>':m.st==='Завершён'?m.st:`<b style="color:var(--ink)">${m.st}</b>`;
+ return `<div class="m ${m.me?'me':''}"><div class="mh"><span>${m.court}${m.t&&m.st!==m.t?' · '+m.t:''}</span>${stl}</div>${side(0)}${side(1)}</div>`;
+}
+function podium(){const p=A4;const row=(n,pr,me)=>`<div class="pr ${me?'me':''}"><span class="n">${n}</span><div class="nm names">${short(pr[0])} / ${short(pr[1])}${me?'<span class="tag">Ваша пара</span>':''}</div><span class="rt">${['','🥇','🥈','🥉'][n]||''}</span></div>`;
+ return `<div class="stage-h">Призёры</div><div class="podium">${row(1,p[0])}${row(2,p[1])}${row(3,p[2],1)}${row(3,p[3])}</div><div style="height:8px"></div>`}
+function noteT(t,tab){
+ const base={open:'Запись открыта: факты (взнос, заполненность, срок, система) над вкладками, внизу — главная кнопка «Подать заявку».',full:'Мест нет: вместо заявки — «Встать в резерв». Резерв попадает в сетку, если пара из основы снимется.',live:'Турнир идёт: главная кнопка ведёт к своему матчу, в сетке — живой счёт и вызов на корт.',done:'Завершён: призёры и сыгранная сетка со счётом, кнопок действия нет.'}[t.st];
+ const tb={info:'Вкладка «Обзор» — место с маршрутом, регламент, организатор.',players:'«Участники» — пары с суммой рейтинга, своя пара подсвечена со статусом заявки.',bracket:'«Сетка» — матчи по стадиям: корт, время, счёт по сетам, свой матч обведён.',chat:'«Чат» — заглушка, место для фичи «Чат турнира» (следующий этап).'}[tab];
+ return ['Турнир · '+t.title,base,[tb,'Поделиться — копирует ссылку на публичную страницу турнира']];
+}
+
+V.apply=(id)=>{const t=TT[id];const res=t.st==='full';
+ const pool=Object.keys(PL).filter(k=>k!=='me'&&(t.div==='Микст'?(S.me.g==='w'?k[0]==='m':k[0]==='w'):k[0]==='m')&&!t.pairs.flat().includes(k)).slice(0,40);
+ const q=D.q2||'';
+ return {html:view(hdBack(res?'Резерв':'Заявка на турнир'),`<div class="sect" style="padding-top:4px">
+  <div class="card" style="margin-bottom:16px"><b>${esc(t.title)}</b><div class="muted" style="font-size:13px">${t.dates} · ${esc(t.club)}</div></div>
+  <div class="h3" style="margin:0 0 8px">Вы</div><div class="partner"><div class="ava me">${ini('me')}</div><div style="flex:1"><b class="names">${full('me')}</b><div class="muted" style="font-size:13px">Уровень ${S.me.lvl} · рейтинг ${PL.me.r}</div></div></div>
+  <div class="h3" style="margin:18px 0 8px">Партнёр${t.div==='Микст'?' (микст: партнёр другого пола)':''}</div>
+  <div class="search" style="margin:0">${I.search}<input id="pq" placeholder="Имя, фамилия или телефон" value="${esc(q)}"></div>
+  <div class="plist" id="pl">${pool.map(k=>`<button data-p="${k}" class="${D.partner===k?'on':''}" data-s="${esc(full(k).toLowerCase())}"><div class="ava">${ini(k)}</div><div class="x"><b class="names">${full(k)}</b><small>${PL[k].c} · рейтинг ${PL[k].r}</small></div><span class="radio"></span></button>`).join('')}</div>
+  <div class="hint">Нет партнёра в списке? <a href="#" data-toast="Приглашение по ссылке скопировано">Пригласить по ссылке</a></div>
+  <div class="sum"><div><span>Взнос</span><b>${fee(t.fee)} с игрока</b></div><div><span>Оплата</span><b>На месте, в клубе</b></div><div><span>Отменить можно</span><b>до ${t.dl.split(',')[0]}</b></div></div>
+ </div>`,`<div class="cta"><button class="btn" id="send" ${D.partner?'':'disabled'}>${res?'Встать в резерв':'Отправить заявку'}</button></div>`),
+ note:['Подача заявки','Игрок выбирает партнёра из базы (подходящие по полу для дивизиона, ещё не заявленные на этот турнир). Партнёр получает приглашение и должен его принять, затем заявку подтверждает организатор.',['Поиск фильтрует список','Кнопка активна после выбора партнёра','Нет партнёра — приглашение по ссылке']],
+ after(){const pl=document.getElementById('pl'),send=document.getElementById('send'),pq=document.getElementById('pq');
+  pl.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;D.partner=b.dataset.p;[...pl.children].forEach(x=>x.classList.toggle('on',x===b));send.disabled=false};
+  pq.addEventListener('input',()=>{D.q2=pq.value;const v=pq.value.toLowerCase();[...pl.children].forEach(x=>x.style.display=x.dataset.s.includes(v)?'':'none')});if(q)pq.dispatchEvent(new Event('input'));
+  send.onclick=()=>{S.apps[id]={p:D.partner,s:res?'res':'wait'};delete S.inv[id];save();D.partner=null;D.q2='';location.replace('#/t/'+id+'/sent')};}};
+};
+
+V.sent=(id)=>{const t=TT[id];const app=S.apps[id]||{p:'m5',s:'wait'};const res=app.s==='res';
+ return {html:view(`<div class="hd"></div>`,`<div class="done"><div class="ok">${I.check}</div><h1>${res?'Вы в резерве':'Заявка отправлена'}</h1><p>${esc(t.title)}, ${t.dates.split(',')[0]}</p>
+  <div class="steps3"><div><i class="on">✓</i><span>Заявка отправлена вам и партнёру</span></div><div><i>2</i><span><b class="names" style="color:var(--ink)">${full(app.p)}</b> подтверждает участие в приложении или по SMS</span></div><div><i>3</i><span>${res?'Если пара из основы снимется, вы попадёте в сетку — пришлём уведомление':`Организатор подтверждает заявку до ${t.draw}`}</span></div></div></div>`,
+  `<div class="cta"><a class="btn" href="#/t/${id}/players">К турниру</a><a class="btn ghost" href="#/my">Мои турниры</a></div>`),
+ note:['Заявка отправлена','Итог подачи заявки: три шага до участия. Статус «на подтверждении» виден на карточке в ленте, в «Моих турнирах» и у своей пары в списке участников.',[]]};
+};
+
+V.my=()=>{const tab=S.myTab;
+ const up=T.filter(t=>t.st!=='done'&&(S.apps[t.id]||t.id==='a5'));const past=T.filter(t=>t.st==='done');
+ const list=(tab==='up'?up:past);
+ const card=t=>{const app=S.apps[t.id];let st,ft;
+  if(t.id==='a5'){st='<span class="st live">Идёт</span>';ft=`<span>${I.clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} 19:30 · Корт 3 · 1/4 финала</span><b style="color:var(--lime)">Мой матч →</b>`}
+  else if(t.id==='a4'){st='<span class="st">Завершён</span>';ft='<span>Итог: 3 место 🥉</span><span>+18 к рейтингу</span>'}
+  else{st=app.s==='ok'?'<span class="st open">Подтверждено</span>':app.s==='res'?'<span class="st wait">Резерв</span>':'<span class="st wait">На подтверждении</span>';ft=`<span class="names">с ${short(app.p)}</span><span>Жеребьёвка ${t.draw}</span>`}
+  return `<a class="card" href="#/t/${t.id}${t.id==='a5'?'/bracket':''}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px">${st}<span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft">${ft}</div></a>`};
+ return {tab:'my',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2></div>`,
+  `<div class="segtabs seg"><button data-m="up" class="${tab==='up'?'on':''}">Предстоящие · ${up.length}</button><button data-m="past" class="${tab==='past'?'on':''}">Прошедшие · ${past.length}</button></div>
+  <div class="my">${list.length?list.map(card).join(''):`<div class="empty">${I.cal}<b>Пока пусто</b>Запишитесь на турнир в ленте<br><br><a class="btn sm" href="#/home">К турнирам</a></div>`}</div>`,tabbar('my')),
+ note:['Мои турниры','Всё, куда игрок заявлен, со статусом заявки и следующим шагом. Сегодняшний турнир — первым, с временем и кортом матча.',['Отправьте заявку в ленте — она появится здесь','«Прошедшие» — итог и изменение рейтинга']],
+ after(){document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.myTab=b.dataset.m;save();render(true)})}};
+};
+
+V.notif=()=>{const was=S.read;
+ const n=[];
+ if(S.inv.a2)n.push(`<div class="n new"><div class="i">${I.users}</div><div><b>Приглашение в пару</b><p><span class="names" style="color:var(--ink)">${full(S.inv.a2)}</span> зовёт вас на «Зимний микст», 21 декабря</p><small>10 минут назад</small><div class="acts"><button class="btn sm" style="width:auto;padding:0 18px" data-acc>Принять</button><button class="btn sm ghost" style="width:auto;padding:0 18px" data-dec>Отклонить</button></div></div></div>`);
+ n.push(`<a class="n ${was?'':'new'}" href="#/t/a5/bracket"><div class="i">${I.court}</div><div><b>Ваш матч в 19:30 на корте 3</b><p>Кубок клуба SmashPoint, 1/4 финала. Подойдите к корту за 10 минут.</p><small>1 час назад</small></div></a>`);
+ n.push(`<a class="n ${was?'':'new'}" href="#/t/a1/players"><div class="i">${I.check}</div><div><b>Заявка подтверждена</b><p>Кубок Первого снега: вы с ${short('m0')} в списке участников.</p><small>Вчера, 18:20</small></div></a>`);
+ n.push(`<a class="n" href="#/t/a5/bracket"><div class="i">${I.grid}</div><div><b>Опубликована сетка</b><p>Кубок клуба SmashPoint: жеребьёвка проведена, первый матч в 17:00.</p><small>6 декабря</small></div></a>`);
+ n.push(`<a class="n" href="#/t/a4/bracket"><div class="i">${I.cup}</div><div><b>Итоги: 3 место</b><p>Осенний челлендж. Рейтинг +18 — теперь ${PL.me.r}.</p><small>30 ноября</small></div></a>`);
+ return {tab:'notif',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Уведомления</h2></div>`,`<div class="ntf">${n.join('')}</div>`,tabbar('notif')),
+ note:['Уведомления','Лента событий игрока; каждое ведёт на нужный экран. Те же события приходят пушем.',['Приглашение в пару принимается прямо здесь — турнир появится в «Моих»','Типы: приглашение, подтверждение заявки, сетка опубликована, вызов на матч, итоги']],
+ after(){S.read=true;save();const tb=document.querySelector('.tabs a[href="#/notif"] b');
+  const a=document.querySelector('[data-acc]'),d=document.querySelector('[data-dec]');
+  a&&(a.onclick=()=>{S.apps.a2={p:S.inv.a2,s:'wait'};delete S.inv.a2;save();render(true);toast('Вы в паре! Заявка ушла организатору')});
+  d&&(d.onclick=()=>{delete S.inv.a2;save();render(true);toast('Приглашение отклонено')});
+  if(tb&&!S.inv.a2)tb.remove();}};
+};
+
+V.profile=()=>{
+ if(!S.authed)return {tab:'profile',html:view(`<div class="hd"><h2>Профиль</h2></div>`,`<div class="empty" style="padding-top:80px">${I.user}<b>Вы не вошли</b>Войдите по номеру телефона, чтобы записываться на турниры и следить за рейтингом<br><br><a class="btn" href="#/auth/phone?login">Войти</a></div>`,tabbar('profile')),note:['Профиль · гость','Без входа профиль предлагает войти.',[]]};
+ const m=S.me;const pts=[1168,1180,1175,1196,1204,1199,1222,1240];const mn=1160,mx=1250;
+ const path=pts.map((v,i)=>`${i?'L':'M'}${(i/(pts.length-1)*300).toFixed(1)},${(52-(v-mn)/(mx-mn)*48).toFixed(1)}`).join(' ');
+ return {tab:'profile',html:view(`<div class="hd"><h2></h2><a class="ib" href="#/profile/edit" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a></div>`,
+  `<div class="prof"><div class="ava me lg">${ini('me')}</div><h1>${esc(m.f)} ${esc(m.l)}</h1><div class="row"><span class="st open">Уровень ${m.lvl} · ${LV[m.lvl][0]}</span><span class="st">${esc(m.city)}</span><span class="st">${m.hand}, ${m.side.toLowerCase()} сторона</span></div></div>
+  <div class="stats"><div><b>12</b><small>турниров</small></div><div><b>38</b><small>матчей</small></div><div><b>61%</b><small>побед</small></div></div>
+  <div class="rating"><div class="top"><div><small class="muted" style="display:block;font-size:12px">Рейтинг ФПР</small><b>${PL.me.r}</b></div><span>+72 за 3 месяца</span></div>
+   <svg viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${path} L300,56 L0,56Z" fill="rgba(138,232,31,.12)"/><path d="${path}" fill="none" stroke="#8ae81f" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
+  <div class="h3">Последние матчи</div>
+  <div class="hist">${[['w','Осенний челлендж · 1/2','с '+short('m0'),'6:4 3:6 10:8'],['w','Осенний челлендж · 1/4','с '+short('m0'),'6:2 6:3'],['l','Лига SmashPoint · тур 6','с '+short('m9'),'4:6 5:7'],['w','Лига SmashPoint · тур 5','с '+short('m9'),'7:5 6:4']].map(([r,a,b,s])=>`<div class="h"><span class="r ${r}">${r==='w'?'В':'П'}</span><div>${a}<small class="names">${b}</small></div><span class="s">${s}</span></div>`).join('')}</div>
+  <div class="h3">Настройки</div>
+  <div class="menu"><a href="#/profile/edit"><span>Личные данные</span>${I.chev}</a><a href="#" data-toast="Настройки уведомлений"><span>Уведомления</span><small>Пуш и SMS</small>${I.chev}</a><a href="#" data-toast="Телефон: +7 (912) 345-67-89"><span>Номер телефона</span><small>+7 ··· 67-89</small>${I.chev}</a><a href="#" data-logout class="red"><span>Выйти</span></a></div>
+  <div style="height:24px"></div>`,tabbar('profile')),
+ note:['Профиль','Карточка игрока: уровень, город, рука и сторона, статистика, рейтинг с динамикой, последние матчи. Настройки и выход — внизу.',['Карандаш и «Личные данные» — редактирование анкеты','«Выйти» возвращает на приветствие']],
+ after(){document.querySelector('[data-logout]').onclick=e=>{e.preventDefault();S.authed=false;save();location.hash='#/welcome'}}};
+};
+
+V.edit=()=>{const m=S.me;
+ const sel=(id,opts,v)=>`<select class="inp" id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+ return {html:view(hdBack('Личные данные'),`<div class="sect" style="padding-top:6px">
+  <label class="fld"><span>Имя</span><input class="inp" id="f" value="${esc(m.f)}"></label>
+  <label class="fld"><span>Фамилия</span><input class="inp" id="l" value="${esc(m.l)}"></label>
+  <label class="fld"><span>Дата рождения</span><input class="inp" id="bd" type="date" value="${esc(m.bd)}"></label>
+  <div class="fld"><span>Уровень игры</span><div class="lvls" id="lv">${Object.entries(LV).map(([k,[a,b]])=>`<button data-v="${k}" class="${m.lvl===k?'on':''}"><i>${k}</i><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>
+  <label class="fld"><span>Город</span>${sel('c',['Москва','Санкт-Петербург','Казань','Новосибирск','Екатеринбург'],m.city)}</label>
+  <label class="fld"><span>Рука</span>${sel('h',['Правша','Левша'],m.hand)}</label>
+  <label class="fld"><span>Сторона корта</span>${sel('sd',['Левая','Правая','Любая'],m.side)}</label>
+  <label class="fld"><span>Email для чеков (необязательно)</span><input class="inp" id="em" type="email" value="${esc(m.email)}" placeholder="name@mail.ru"></label>
+ </div>`,`<div class="cta"><button class="btn" id="go">Сохранить</button></div>`),
+ note:['Личные данные','Те же поля, что в анкете при регистрации, плюс дата рождения (возрастные категории), рука и сторона (подбор партнёра), email. Телефон меняется отдельно, с подтверждением кодом.',[]],
+ after(){const $=id=>document.getElementById(id);let lv=m.lvl;
+  $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.v;[...$('lv').children].forEach(x=>x.classList.toggle('on',x===b))};
+  $('go').onclick=()=>{if(!$('f').value.trim()||!$('l').value.trim()){toast('Имя и фамилия обязательны');return}
+   Object.assign(S.me,{f:$('f').value.trim(),l:$('l').value.trim(),bd:$('bd').value,lvl:lv,city:$('c').value,hand:$('h').value,side:$('sd').value,email:$('em').value.trim()});save();syncMe();history.back();setTimeout(()=>toast('Сохранено'),60)};}};
+};
+
+/* ——— Роутер ——— */
+const NAV=[
+ ['Вход',[['#/welcome','Приветствие'],['#/auth/phone','Номер телефона'],['#/auth/code','Код из SMS'],['#/auth/profile','Анкета игрока']]],
+ ['Турниры',[['#/home','Лента турниров'],['#/t/a1','Турнир · запись открыта'],['#/t/a3','Турнир · мест нет'],['#/t/a2/apply','Подача заявки'],['#/t/a2/sent','Заявка отправлена'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги'],['#/t/a1/chat','Чат турнира · заглушка']]],
+ ['Игрок',[['#/my','Мои турниры'],['#/notif','Уведомления'],['#/profile','Профиль'],['#/profile/edit','Личные данные']]]
+];
+function route(){
+ const [path,q]=(location.hash.slice(1)||'/welcome').split('?');const p=path.split('/').filter(Boolean);
+ if(p[0]==='auth')return p[1]==='code'?V.code(q):p[1]==='profile'?V.setup():V.phone(q);
+ if(p[0]==='t'){if(p[2]==='apply')return V.apply(p[1]);if(p[2]==='sent')return V.sent(p[1]);return V.t(p[1],p[2]||'info')}
+ if(p[0]==='profile')return p[1]==='edit'?V.edit():V.profile();
+ return (V[p[0]]||V.welcome)();
+}
+let lastPath='';
+function render(keepScroll){
+ syncMe();
+ const app=document.getElementById('app');const prevBody=document.getElementById('body');const st=prevBody?prevBody.scrollTop:0;
+ const r=route();
+ app.innerHTML=(document.getElementById('phone').classList.contains('inframe')?sb():'')+r.html+'<div class="toast" id="toast"></div>';
+ const path=location.hash.split('?')[0];const body=document.getElementById('body');
+ const sameT=/^#\/t\/\w+/.test(path)&&lastPath.split('/').slice(0,3).join('/')===path.split('/').slice(0,3).join('/');
+ if(body&&(keepScroll||sameT))body.scrollTop=keepScroll?st:Math.min(st,body.querySelector('.ttabs')?.offsetTop??0);
+ lastPath=path;
+ r.after&&r.after();
+ const [h,txt,li]=r.note||['','',[]];
+ document.getElementById('note').innerHTML=`<b>${esc(h)}</b>${txt}${li&&li.length?'<ul>'+li.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`;
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===location.hash||(a.getAttribute('href')==='#/welcome'&&!location.hash)));
+}
+function toast(t){const el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),1900)}
+
+document.getElementById('nav').innerHTML=NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([h,l],i)=>`<a href="${h}"><i>${String(i+1).padStart(2,'0')}</i>${l}</a>`).join('')).join('');
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a')){document.getElementById('side').classList.remove('open');if(e.target.closest('a').getAttribute('href')===location.hash)render()}});
+document.getElementById('app').addEventListener('click',e=>{
+ const b=e.target.closest('[data-back]');if(b){if(history.length>1)history.back();else location.hash='#/home';return}
+ const t=e.target.closest('[data-toast]');if(t){e.preventDefault();toast(t.dataset.toast)}
+});
+document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));D={phone:'',code:'',agree:true,partner:null,q:''};location.hash='#/welcome';render()};
+document.getElementById('fab').onclick=()=>document.getElementById('side').classList.toggle('open');
+const mq=matchMedia('(max-width:760px)');const frame=()=>{document.getElementById('phone').classList.toggle('inframe',!mq.matches);render(true)};
+mq.addEventListener('change',frame);
+window.addEventListener('hashchange',()=>render());
+document.getElementById('phone').classList.toggle('inframe',!mq.matches);
+render();
+</script>
+</body>
+</html>
