@@ -412,7 +412,7 @@ const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Моск�
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let D={phone:'',code:'',agree:true,partner:null,q:''}; /* черновики, не сохраняются */
+let D={phone:'',code:'',agree:false,partner:null,q:''}; /* черновики, не сохраняются */
 const syncMe=()=>{PL.me.f=S.me.f||'Игрок';PL.me.l=S.me.l||'';PL.me.c=S.me.city};
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -448,7 +448,7 @@ V.phone=(q)=>{const login=q==='login';const dg=D.phone.replace(/\D/g,'');
   <div class="phonein"><div class="cc">🇷🇺 +7</div><input class="inp" id="ph" inputmode="tel" placeholder="(900) 000-00-00" value="${esc(fmtPhone(dg))}" autocomplete="tel"></div>
   ${login?'':`<label class="chk" style="margin-top:18px"><input type="checkbox" id="agree" ${D.agree?'checked':''}><span>Принимаю условия сервиса и согласен на обработку персональных данных</span></label>`}
   </div>`,`<div class="cta"><button class="btn" id="go" ${dg.length===10&&(login||D.agree)?'':'disabled'}>Получить код</button></div>`),
- note:['Номер телефона','Маска ввода +7 (XXX) XXX-XX-XX. Кнопка активна, когда введены 10 цифр и стоит согласие (при регистрации).',['Для стенда подойдёт любой номер','Ограничение повторной отправки кода — 60 секунд']],
+ note:['Номер телефона','Маска ввода +7 (XXX) XXX-XX-XX. Кнопка активна, когда введены 10 цифр и стоит согласие (при регистрации). Галочка по умолчанию снята. Правила входа — спека 10, АК3–АК21.',['Для стенда подойдёт любой номер','Ограничение повторной отправки кода — 60 секунд']],
  after(){const ph=document.getElementById('ph'),go=document.getElementById('go'),ag=document.getElementById('agree');
   const upd=()=>{const d=ph.value.replace(/\D/g,'').replace(/^[78](?=\d{10})/,'').slice(0,10);D.phone=d;ph.value=fmtPhone(d);go.disabled=!(d.length===10&&(login||D.agree))};
   ph.addEventListener('input',upd);ag&&ag.addEventListener('change',()=>{D.agree=ag.checked;upd()});
@@ -705,7 +705,7 @@ document.getElementById('app').addEventListener('click',e=>{
  const b=e.target.closest('[data-back]');if(b){if(history.length>1)history.back();else location.hash='#/home';return}
  const t=e.target.closest('[data-toast]');if(t){e.preventDefault();toast(t.dataset.toast)}
 });
-document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));D={phone:'',code:'',agree:true,partner:null,q:''};location.hash='#/welcome';render()};
+document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));D={phone:'',code:'',agree:false,partner:null,q:''};location.hash='#/welcome';render()};
 document.getElementById('fab').onclick=()=>document.getElementById('side').classList.toggle('open');
 const mq=matchMedia('(max-width:760px)');const frame=()=>{document.getElementById('phone').classList.toggle('inframe',!mq.matches);render(true)};
 mq.addEventListener('change',frame);
