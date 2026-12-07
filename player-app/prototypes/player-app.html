@@ -1014,7 +1014,7 @@ V.chat=(id,q,sub)=>{
  const f=S.cf[id]||'all';let list=chatAll(id);
  if(f==='ann')list=list.filter(m=>m.d||m.ann);
  list=list.filter((m,i)=>!m.d||(list[i+1]&&!list[i+1].d));
- const unr=!org&&!S.chatRead[id]?UNR[id]||0:0;let at=-1;
+ const rk=org?'o:'+id:id,unr=!S.chatRead[rk]?UNR[id]||0:0;let at=-1;
  if(unr&&f==='all'){let c=0;for(let i=list.length-1;i>=0;i--){const m=list[i];if(!m.d&&m.who!=='sys'&&m.who!=='me'&&++c===unr){at=i;break}}}
  let prev=null;
  const rows=list.map((m,i)=>{let h=i===at?'<div class="newdiv" id="newdiv">Новые сообщения</div>':'';
@@ -1031,7 +1031,7 @@ V.chat=(id,q,sub)=>{
  return {html:view(head+top,`<div class="msgs">${rows}</div>`,foot),note:noteChat(acc,org,t),
   after(keep){const body=document.getElementById('body');window._chat={id,org};
    if(!keep){const nd=document.getElementById('newdiv');body.scrollTop=nd?nd.offsetTop-12:body.scrollHeight}
-   if(unr){S.chatRead[id]=true;save()}
+   if(unr){S.chatRead[rk]=true;save()}
    const ta=document.getElementById('ta');if(!ta)return;
    const grow=()=>{ta.style.height='40px';ta.style.height=Math.min(ta.scrollHeight+2,110)+'px'};grow();
    ta.addEventListener('input',()=>{(D.draft=D.draft||{})[id]=ta.value;grow()});
@@ -1090,18 +1090,23 @@ V.members=(id,org)=>{const t=TT[id];const ps=[...t.pairs];if(S.apps[id]&&!inMine
 };
 
 /* ——— Чаты: вкладка внизу. Список турниров игрока → сразу чат выбранного турнира ——— */
+/* строка списка чатов: игрок (org=false) или организатор (org=true, чат открывается в режиме организатора) */
+function chatRow(id,org){const t=TT[id],acc=chatAccess(id,org),u=org?orgUnread(id):chatUnread(id);
+  const last=[...chatAll(id)].reverse().find(m=>m.id&&!(S.del[id]||[]).includes(m.id));
+  const who=w=>w==='org'?(org?'Вы':t.org):w==='me'?(org?short('me'):'Вы'):PL[w]?short(w):'';
+  const prev=acc==='wait'?'Откроется, когда организатор подтвердит заявку':acc==='res'?'Откроется, если пара попадёт в основную сетку':!last?'Сообщений пока нет'
+   :last.res?'🏆 Результат матча':(last.who==='sys'?'':who(last.who)+': ')+(last.ann?'📣 ':'')+(last.text||(last.img?'📷 Фото':''));
+  const time=acc==='ok'||acc==='ro'?(last&&last.t)||'':'';
+  return `<a class="chr ${acc==='ok'||acc==='ro'?'':'off'}" href="#/t/${id}/chat${org?'?org':''}"><div class="ava">${esc((t.club.match(/[A-ZА-ЯЁ0-9]/g)||[]).join('').slice(0,2))}</div>
+   <div class="b"><div class="t1"><b>${esc(t.title)}</b><small>${time}</small></div><div class="t2"><span>${esc(prev)}</span>${u?`<i>${u}</i>`:''}</div>
+   <div class="t3">${t.st==='live'?'<span class="st live" style="padding:0 6px;font-size:11px">Идёт</span> ':''}${t.dates.split(',')[0]} · ${esc(t.club)}${acc==='ro'?' · только чтение':''}${org?' · вы организатор':''}</div></div></a>`}
+/* непрочитанные у организатора считаются отдельно от игрока: один аккаунт, два режима */
+function orgUnread(id){return S.authed&&!S.chatRead['o:'+id]?(UNR[id]||0):0}
 V.chats=()=>{const hd=`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Чаты</h2></div>`;
  if(!S.authed)return {tab:'chats',html:view(hd,`<div class="empty" style="padding-top:80px">${I.chat}<b>Вы не вошли</b>Чаты турниров — для участников. Войдите, чтобы читать и писать<br><br><a class="btn" href="#/auth/phone?login">Войти</a></div>`,tabbar('chats')),note:['Чаты · гость','Без входа чатов нет.',[]]};
  const rank=id=>{const t=TT[id],a=chatAccess(id);return (t.st==='live'?0:t.st==='done'?3:1)*10+(a==='ok'?0:a==='ro'?1:2)};
  const ids=T.filter(t=>inT(t.id)).map(t=>t.id).sort((a,b)=>rank(a)-rank(b)||chatUnread(b)-chatUnread(a));
- const row=id=>{const t=TT[id],acc=chatAccess(id),u=chatUnread(id);
-  const last=[...chatAll(id)].reverse().find(m=>m.id&&!(S.del[id]||[]).includes(m.id));
-  const prev=acc==='wait'?'Откроется, когда организатор подтвердит заявку':acc==='res'?'Откроется, если пара попадёт в основную сетку':!last?'Сообщений пока нет'
-   :last.res?'🏆 Результат матча':(last.who==='sys'?'':(last.who==='me'?'Вы':last.who==='org'?t.org:PL[last.who]?short(last.who):'')+': ')+(last.ann?'📣 ':'')+(last.text||(last.img?'📷 Фото':''));
-  const time=acc==='ok'||acc==='ro'?(last&&last.t)||'':'';
-  return `<a class="chr ${acc==='ok'||acc==='ro'?'':'off'}" href="#/t/${id}/chat"><div class="ava">${esc((t.club.match(/[A-ZА-ЯЁ0-9]/g)||[]).join('').slice(0,2))}</div>
-   <div class="b"><div class="t1"><b>${esc(t.title)}</b><small>${time}</small></div><div class="t2"><span>${esc(prev)}</span>${u?`<i>${u}</i>`:''}</div>
-   <div class="t3">${t.st==='live'?'<span class="st live" style="padding:0 6px;font-size:11px">Идёт</span> ':''}${t.dates.split(',')[0]} · ${esc(t.club)}${acc==='ro'?' · только чтение':''}</div></div></a>`};
+ const row=id=>chatRow(id,false);
  return {tab:'chats',html:view(hd,ids.length?`<div class="chl">${ids.map(row).join('')}</div>`:`<div class="empty" style="padding-top:70px">${I.chat}<b>Чатов пока нет</b>Чат турнира появляется, когда вы участвуете в турнире<br><br><a class="btn sm" href="#/my?all">Найти турнир</a></div>`,tabbar('chats')),
  note:['Чаты','Все чаты турниров игрока в одном месте: выбрал турнир — сразу попал в его чат. Сверху идущий турнир, дальше — по непрочитанным, в конце завершённые (только чтение 7 дней).',['Бейдж на вкладке «Чаты» — сумма непрочитанных по всем турнирам','Заявка ещё не подтверждена — чат виден, но закрыт до подтверждения (ЧТ-правила доступа)','«Назад» из чата возвращает в список чатов']]}};
 
@@ -1117,8 +1122,14 @@ const ORG={club:'SmashPoint',role:'Организатор'};
 /* права по номеру телефона: турниры, созданные на сайте с номера этого аккаунта */
 const orgT=()=>(S.authed&&S.siteOrg[S.phone])||[];
 const isOrg=()=>orgT().length>0;
-function orgTabbar(on){const it=[['org','Турниры',I.cup],['org/me','Профиль',I.user]];
- return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}</a>`).join('')}</nav>`}
+function orgTabbar(on){const it=[['org','Турниры',I.cup],['org/chats','Чаты',I.chat],['org/me','Профиль',I.user]];
+ const n=orgT().reduce((s,id)=>s+orgUnread(id),0);
+ return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}${r==='org/chats'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav>`}
+V.orgChats=()=>{if(!isOrg())return orgLock();
+ const ids=[...orgT()].sort((a,b)=>(TT[a].st==='live'?0:1)-(TT[b].st==='live'?0:1)||orgUnread(b)-orgUnread(a));
+ return {tab:'org',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Чаты</h2><span class="st open">Организатор</span></div>`,
+  `${syncLine()}<div class="chl">${ids.map(id=>chatRow(id,true)).join('')}</div><div class="hint" style="margin:14px 16px">Чаты турниров, где вы организатор. Внутри — объявления, закрепление и модерация. Всё, что вы пишете и меняете, сразу уходит на сайт.</div>`,orgTabbar('org/chats')),
+ note:['Организатор · чаты','Как у игрока: выбрал турнир — сразу в его чате, но в режиме организатора (объявления, закрепление, удаление, запрет писать). Непрочитанные считаются отдельно для режима организатора.',['Бейдж на вкладке «Чаты» — сумма непрочитанных по турнирам организатора','Сверху идущий турнир','«Назад» из чата возвращает в список']]}};
 const modeSeg=org=>{const ok=org||isOrg();return `<div class="segtabs seg"${ok?'':' style="margin-bottom:6px"'}><button class="${org?'':'on'}" ${org?'data-go="#/profile"':''}>Игрок</button><button class="${org?'on':ok?'':'off'}" ${org?'':ok?'data-go="#/org"':'data-toast="Режим организатора — для номеров, с которых созданы турниры на сайте padel.select"'}>Организатор</button></div>${ok?'':'<div class="hint" style="margin:0 16px 14px">Станет доступен, когда с номером +7 '+fmtPhone(S.phone)+' создадут турнир на сайте padel.select</div>'}`};
 const orgLock=()=>({html:view(`<div class="hd"><h2>Организатор</h2></div>`,`<div class="empty" style="padding-top:70px">${I.user}<b>Режим организатора недоступен</b>Он открывается, если с номером этого аккаунта на сайте PADEL.SELECT созданы турниры.<br><br>В стенде так у номера +7 (912) 345-67-89, а для любого номера — кнопка «Создать турниры на сайте с этого номера» в панели стенда.<br><br><a class="btn" href="#/welcome">Ко входу</a></div>`),
  note:['Режим организатора · недоступен','Связь по номеру телефона: кнопка «Организатор» активна, только если с номером аккаунта на сайте созданы турниры (спека 13, ОР2).',[]]});
@@ -1199,14 +1210,14 @@ const NAV=[
 ['Турниры',[['#/my?all','Все турниры (в «Моих»)'],['#/home','Лента без входа'],['#/t/a1','Турнир · запись открыта'],['#/t/a3','Турнир · мест нет'],['#/t/a2/apply','Подача заявки'],['#/t/a2/sent','Заявка отправлена'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги']]],
  ['Чат турнира',[['#/t/a5/chat','Чат · турнир идёт'],['#/t/a5/chat?org','Чат · глазами организатора'],['#/t/a1/chat','Чат · до турнира'],['#/t/a4/chat','Чат · турнир завершён'],['#/t/a3/chat','Чат · нет доступа'],['#/t/a5/chat/members','Участники чата']]],
  ['Игрок',[['#/my','Мои турниры'],['#/chats','Чаты'],['#/notif','Уведомления (колокольчик)'],['#/profile','Профиль'],['#/profile/edit','Личные данные']]],
- ['Организатор',[['#/org','Мои турниры · организатор'],['#/org/t/a2','Турнир · запись открыта'],['#/org/t/a2/add','Добавить участника по ФИО'],['#/org/t/a5','День турнира · вызов и счёт'],['#/org/me','Профиль · смена режима']]]
+ ['Организатор',[['#/org','Мои турниры · организатор'],['#/org/t/a2','Турнир · запись открыта'],['#/org/t/a2/add','Добавить участника по ФИО'],['#/org/t/a5','День турнира · вызов и счёт'],['#/org/chats','Чаты организатора'],['#/org/me','Профиль · смена режима']]]
 ];
 function route(){
  const [path,q]=(location.hash.slice(1)||'/welcome').split('?');const p=path.split('/').filter(Boolean);
  if(p[0]==='auth')return p[1]==='code'?V.code(q):p[1]==='profile'?V.setup():V.phone(q);
  if(p[0]==='t'){if(p[2]==='apply')return V.apply(p[1]);if(p[2]==='sent')return V.sent(p[1]);if(p[2]==='chat')return V.chat(p[1],q,p[3]);return V.t(p[1],p[2]||'info')}
  if(p[0]==='profile')return p[1]==='edit'?V.edit():V.profile();
- if(p[0]==='org'){if(p[1]==='me')return V.orgMe();if(p[1]==='t')return p[3]==='add'?V.orgAdd(p[2]):V.orgT(p[2]);return V.org()}
+ if(p[0]==='org'){if(p[1]==='me')return V.orgMe();if(p[1]==='chats')return V.orgChats();if(p[1]==='t')return p[3]==='add'?V.orgAdd(p[2]):V.orgT(p[2]);return V.org()}
  return (V[p[0]]||V.welcome)(q);
 }
 let lastPath='';
@@ -1235,7 +1246,7 @@ function toast(t){const el=document.getElementById('toast');if(!el)return;el.tex
 document.getElementById('nav').innerHTML=NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([h,l],i)=>`<a href="${h}"><i>${String(i+1).padStart(2,'0')}</i>${l}</a>`).join('')).join('');
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a')){document.getElementById('side').classList.remove('open');if(e.target.closest('a').getAttribute('href')===location.hash)render()}});
 document.getElementById('app').addEventListener('click',e=>{
- const b=e.target.closest('[data-back]');if(b){if(history.length>1)history.back();else location.hash='#/my';return}
+ const b=e.target.closest('[data-back]');if(b){if(history.length>1)history.back();else location.hash=window._chat&&window._chat.org?'#/org/chats':/^#\/org/.test(location.hash)?'#/org':'#/my';return}
  if(chatClick(e))return;
  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
  const t=e.target.closest('[data-toast]');if(t){e.preventDefault();toast(t.dataset.toast)}
