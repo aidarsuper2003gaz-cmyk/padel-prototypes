@@ -536,13 +536,24 @@ const BR_A4=[
 
 /* ——— Состояние ——— */
 const KEY='padel-player-app-v1';
-const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Москва',lvl:'C',g:'m',hand:'Правша',side:'Левая',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up',chat:{},chatRead:{},pin:{},del:{},react:{},nm:{},cf:{},apin:{}};
+const DEF={authed:true,me:{f:'Алексей',l:'Морозов',city:'Москва',lvl:'C',g:'m',hand:'Правша',side:'Левая',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up',chat:{},chatRead:{},pin:{},del:{},react:{},nm:{},cf:{},apin:{},phone:'9123456789',fresh:false,users:{}};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
 for(const k in DEF)if(!(k in S))S[k]=JSON.parse(JSON.stringify(DEF[k]));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let D={phone:'',code:'',agree:false,partner:null,q:''}; /* черновики, не сохраняются */
-const syncMe=()=>{PL.me.f=S.me.f||'Игрок';PL.me.l=S.me.l||'';PL.me.c=S.me.city};
+/* «база» стенда: номер → аккаунт. Демо-номер всегда зарегистрирован (Алексей Морозов),
+   номера, прошедшие анкету на стенде, тоже становятся зарегистрированными */
+const DEMO_PHONE='9123456789',ACC=['me','apps','inv','fresh','read','city'];
+const accOf=()=>JSON.parse(JSON.stringify(Object.fromEntries(ACC.map(k=>[k,S[k]]))));
+const known=ph=>ph===DEMO_PHONE||!!S.users[ph];
+const save=()=>{if(S.authed&&S.phone)S.users[S.phone]=accOf();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function signIn(ph){const a=S.users[ph]||{me:DEF.me,apps:DEF.apps,inv:DEF.inv,fresh:false,read:false,city:DEF.city};
+ Object.assign(S,JSON.parse(JSON.stringify(a)));S.phone=ph;S.authed=true;save();syncMe()}
+const OLD=()=>S.authed&&!S.fresh;            /* вошёл демо-игрок с историей */
+const inMine=id=>OLD()&&(id==='a5'||id==='a4'); /* его сегодняшний и прошедший турниры */
+let D={phone:'',code:'',agree:false,partner:null,q:'',newVia:''}; /* черновики, не сохраняются */
+const syncMe=()=>{PL.me.f=S.me.f||'Игрок';PL.me.l=S.me.l||'';PL.me.c=S.me.city;PL.me.r=S.fresh?1000:1240;
+ /* демо-участие в a5/a4 есть только у зарегистрированного Алексея; у нового игрока и гостя на его месте другой игрок */
+ const w=OLD()?'me':'m59';TT.a5.pairs[0][0]=w;TT.a4.pairs[2][0]=w};
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LV={D:['Новичок','до года в паделе'],C:['Любитель','играю регулярно'],B:['Продвинутый','турниры, рейтинг'],A:['Профи','высший дивизион']};
@@ -560,7 +571,7 @@ function tabbar(on){
   const it=[['home','Турниры',I.cup],['my','Мои',I.cal],['notif','Уведомления',I.bell],['profile','Профиль',I.user]];
   return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}${r==='notif'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav>`;
 }
-function unread(){return S.read?0:3+(S.inv.a2?1:0)}
+function unread(){return !OLD()||S.read?0:3+(S.inv.a2?1:0)}
 const view=(head,body,foot='')=>`<div class="view">${head}<div class="body" id="body">${body}</div>${foot}</div>`;
 
 /* ——— Экраны ——— */
@@ -574,18 +585,19 @@ V.welcome=()=>({html:`<div class="view"><div class="welcome">
   <a class="btn line" href="#/auth/phone?login" style="margin-top:10px">Войти</a>
   <a class="skip" href="#/home">Смотреть турниры без входа</a>
 </div></div>`,
- note:['Приветствие','Первый запуск. Регистрация и вход — один и тот же путь по номеру телефона: если номер уже есть в базе, после кода сразу открывается лента, анкета пропускается.',['«Смотреть без входа» открывает ленту; записаться на турнир без аккаунта нельзя']]});
+ note:['Приветствие','Первый запуск. Регистрация и вход — один и тот же путь по номеру телефона. Что дальше, решает номер, а не кнопка: зарегистрированный номер после кода сразу попадает в свой аккаунт, новый — в анкету.',['+7 (912) 345-67-89 — зарегистрированный игрок Алексей','Любой другой номер — новый игрок, начнёт с анкеты','«Смотреть без входа» открывает ленту; записаться на турнир без аккаунта нельзя']]});
 
 V.phone=(q)=>{const login=q==='login';const dg=D.phone.replace(/\D/g,'');
  return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i></i><i${login?' style="display:none"':''}></i></div>
   <div class="step"><div class="k">${login?'Вход':'Шаг 1 из 3'}</div><h1>${login?'С возвращением!':'Ваш номер телефона'}</h1><p>Пришлём SMS с кодом. Номер — ваш логин, по нему же организатор свяжется с вами.</p>
   <div class="phonein"><div class="cc">🇷🇺 +7</div><input class="inp" id="ph" inputmode="tel" placeholder="(900) 000-00-00" value="${esc(fmtPhone(dg))}" autocomplete="tel"></div>
   ${login?'':`<label class="chk" style="margin-top:18px"><input type="checkbox" id="agree" ${D.agree?'checked':''}><span>Принимаю условия сервиса и согласен на обработку персональных данных</span></label>`}
+  <div class="hint" style="margin-top:18px">Для стенда: <a href="#" data-demo style="color:var(--lime);font-weight:600;text-decoration:none">+7 (912) 345-67-89</a> — уже зарегистрирован, после кода сразу вход в аккаунт. Любой другой номер — новый игрок, после кода откроется анкета.${Object.keys(S.users).filter(p=>p!==DEMO_PHONE).length?' Номера, зарегистрированные на этом стенде, тоже входят сразу.':''}</div>
   </div>`,`<div class="cta"><button class="btn" id="go" ${dg.length===10&&(login||D.agree)?'':'disabled'}>Получить код</button></div>`),
  note:['Номер телефона','Маска ввода +7 (XXX) XXX-XX-XX. Кнопка активна, когда введены 10 цифр и стоит согласие (при регистрации). Галочка по умолчанию снята. Правила входа — спека 10, АК3–АК21.',['Для стенда подойдёт любой номер','Ограничение повторной отправки кода — 60 секунд']],
  after(){const ph=document.getElementById('ph'),go=document.getElementById('go'),ag=document.getElementById('agree');
   const upd=()=>{const d=ph.value.replace(/\D/g,'').replace(/^[78](?=\d{10})/,'').slice(0,10);D.phone=d;ph.value=fmtPhone(d);go.disabled=!(d.length===10&&(login||D.agree))};
-  ph.addEventListener('input',upd);ag&&ag.addEventListener('change',()=>{D.agree=ag.checked;upd()});
+  ph.addEventListener('input',upd);document.querySelector('[data-demo]').onclick=e=>{e.preventDefault();ph.value=DEMO_PHONE;upd()};ag&&ag.addEventListener('change',()=>{D.agree=ag.checked;upd()});
   go.onclick=()=>{location.hash='#/auth/code'+(login?'?login':'')};}}};
 function fmtPhone(d){if(!d)return'';let s='('+d.slice(0,3);if(d.length>3)s+=') '+d.slice(3,6);if(d.length>6)s+='-'+d.slice(6,8);if(d.length>8)s+='-'+d.slice(8,10);return s}
 
@@ -595,39 +607,47 @@ V.code=(q)=>{const login=q==='login';
   <div class="code" id="code"><i></i><i></i><i></i><i></i><input id="ci" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div>
   <div class="hint" id="rs">Отправить ещё раз через 0:59</div>
   <div class="hint" style="margin-top:14px">Для стенда подойдёт любой код из 4 цифр. ${OS()==='and'?'На Android код подставится сам из SMS.':'На iPhone код появится над клавиатурой.'}</div></div>`),
- note:['Код из SMS','4 цифры, автоподстановка из SMS (one-time-code). Код проверяется сразу после ввода последней цифры, без кнопки.',['Новый номер → анкета игрока','Знакомый номер → сразу лента','Таймер повторной отправки — 60 секунд']],
+ note:['Код из SMS','4 цифры, автоподстановка из SMS (one-time-code). Код проверяется сразу после ввода последней цифры, без кнопки. После кода система смотрит, есть ли номер в базе (спека 10, АК15–АК18).',['Зарегистрированный номер → сразу свой аккаунт, анкета не нужна (даже если нажали «Создать аккаунт»)','Новый номер → анкета игрока (если нажали «Войти» — с согласием на обработку данных)','Таймер повторной отправки — 60 секунд']],
  after(){const ci=document.getElementById('ci'),cells=[...document.querySelectorAll('#code i')];
   const draw=()=>{cells.forEach((c,i)=>{c.textContent=ci.value[i]||'';c.classList.toggle('cur',i===Math.min(ci.value.length,3))})};
-  ci.addEventListener('input',()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);draw();if(ci.value.length===4){ci.blur();setTimeout(()=>{if(login){S.authed=true;save();location.hash='#/home';toast('Вы вошли')}else location.hash='#/auth/profile'},350)}});
+  ci.addEventListener('input',()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);draw();if(ci.value.length===4){ci.blur();setTimeout(()=>{const ph=D.phone||DEMO_PHONE;
+   if(known(ph)){signIn(ph);D.newVia='';location.hash='#/home';toast(login?'С возвращением, '+S.me.f+'!':'Номер уже зарегистрирован — вы вошли в аккаунт')}
+   else{D.phone=ph;D.newVia=login?'login':'reg';D.f=D.l=D.g=D.lvl=undefined;if(login)D.agree=false;location.hash='#/auth/profile';if(login)toast('Номер не найден — создадим аккаунт')}},350)}});
   document.getElementById('code').onclick=()=>ci.focus();draw();setTimeout(()=>ci.focus(),50);
   let t=59;const rs=document.getElementById('rs');clearInterval(window._rt);window._rt=setInterval(()=>{t--;if(!document.body.contains(rs)){clearInterval(window._rt);return}
    if(t<=0){clearInterval(window._rt);rs.innerHTML='<a href="#" id="again">Отправить код ещё раз</a>';document.getElementById('again').onclick=e=>{e.preventDefault();toast('Код отправлен повторно');render()}}else rs.textContent='Отправить ещё раз через 0:'+String(t).padStart(2,'0')},1000);}}};
 
 V.setup=()=>{const m=S.me;
  return {html:view(hdBack(''),`<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-  <div class="step"><div class="k">Шаг 3 из 3</div><h1>Анкета игрока</h1><p>Эти данные увидят организаторы в заявке и соперники в сетке.</p>
+  <div class="step"><div class="k">Шаг 3 из 3</div><h1>Анкета игрока</h1><p>${D.newVia==='login'?`Номер +7 ${esc(fmtPhone(D.phone))} ещё не зарегистрирован. Заполните анкету — и аккаунт готов.`:'Эти данные увидят организаторы в заявке и соперники в сетке.'}</p>
   <label class="fld"><span>Имя</span><input class="inp" id="f" value="${esc(D.f??'')}" placeholder="Алексей" autocomplete="given-name"></label>
   <label class="fld"><span>Фамилия</span><input class="inp" id="l" value="${esc(D.l??'')}" placeholder="Морозов" autocomplete="family-name"></label>
   <div class="fld"><span>Пол</span><div class="seg" id="g"><button data-v="m" class="${(D.g||'m')==='m'?'on':''}">Мужской</button><button data-v="w" class="${D.g==='w'?'on':''}">Женский</button></div></div>
   <div class="fld"><span>Уровень игры</span><div class="lvls" id="lv">${Object.entries(LV).map(([k,[a,b]])=>`<button data-v="${k}" class="${(D.lvl||'C')===k?'on':''}"><i>${k}</i><b>${a}</b><small>${b}</small></button>`).join('')}</div></div>
   <label class="fld"><span>Город</span><select class="inp" id="c">${['Москва','Санкт-Петербург','Казань','Новосибирск','Екатеринбург'].map(c=>`<option ${c===(D.city||'Москва')?'selected':''}>${c}</option>`).join('')}</select></label>
   <div class="hint" style="margin-bottom:12px">Уровень можно поменять в профиле. Рейтинг ФПР подтянется, когда организатор подтвердит первую заявку.</div>
+  ${D.newVia==='login'?`<label class="chk" style="margin-bottom:12px"><input type="checkbox" id="agree" ${D.agree?'checked':''}><span>Принимаю условия сервиса и согласен на обработку персональных данных</span></label>`:''}
   </div>`,`<div class="cta"><button class="btn" id="go">Готово</button></div>`),
- note:['Анкета игрока','Минимум для участия в турнире: имя, фамилия, пол (для микста и дивизионов), уровень, город (для ленты).',['Пустые имя и фамилия не пускают дальше','После «Готово» — лента турниров с приветствием по имени']],
+ note:['Анкета игрока','Только для нового номера. Минимум для участия в турнире: имя, фамилия, пол (для микста и дивизионов), уровень, город (для ленты). Новый аккаунт начинается с чистого листа: ни заявок, ни истории, рейтинг появится после первого турнира.',['Пустые имя и фамилия не пускают дальше','Пришли через «Войти» с новым номером — здесь же галочка согласия (АК17)','После «Готово» номер считается зарегистрированным: следующий вход по нему — сразу в аккаунт']],
  after(){const $=id=>document.getElementById(id);
   const pick=(id,key)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;D[key]=b.dataset.v;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b))};
-  pick('g','g');pick('lv','lvl');
-  const chk=()=>{D.f=$('f').value.trim();D.l=$('l').value.trim();$('go').disabled=!(D.f&&D.l)};['f','l'].forEach(i=>$(i).addEventListener('input',chk));chk();
-  $('go').onclick=()=>{Object.assign(S.me,{f:D.f,l:D.l,g:D.g||'m',lvl:D.lvl||'C',city:$('c').value});S.city=$('c').value;S.authed=true;save();syncMe();location.hash='#/home';toast('Аккаунт создан')};}}};
+  pick('g','g');pick('lv','lvl');const ag=$('agree');
+  const chk=()=>{D.f=$('f').value.trim();D.l=$('l').value.trim();$('go').disabled=!(D.f&&D.l&&(!ag||ag.checked))};['f','l'].forEach(i=>$(i).addEventListener('input',chk));ag&&ag.addEventListener('change',()=>{D.agree=ag.checked;chk()});chk();
+  $('go').onclick=()=>{
+   /* новый аккаунт: свой номер, пустые заявки и приглашения, без демо-истории */
+   const ph=D.phone&&!known(D.phone)?D.phone:'9'+String(Date.now()).slice(-9);
+   const c=$('c').value;
+   Object.assign(S,{me:{f:D.f,l:D.l,g:D.g||'m',lvl:D.lvl||'C',city:c,hand:'Правша',side:'Левая',bd:'',email:''},apps:{},inv:{},fresh:true,read:true,city:c,myTab:'up',phone:ph,authed:true});
+   D.newVia='';save();syncMe();location.hash='#/home';toast('Аккаунт создан')};}}};
 
 V.home=()=>{
  const f=S.feedF;let list=T.filter(t=>S.city==='Все города'||t.city===S.city);
  if(f==='open')list=list.filter(t=>t.st==='open');
- if(f==='mine')list=list.filter(t=>S.apps[t.id]||t.id==='a5'||t.id==='a4');
+ if(f==='mine')list=list.filter(t=>S.apps[t.id]||inMine(t.id));
  if(f==='done')list=list.filter(t=>t.st==='done');
  if(f==='all')list=list.filter(t=>t.st!=='done');
  const hello=S.authed?`<div class="hello"><small>Понедельник, 7 декабря</small><h1>Привет, ${esc(S.me.f)}!</h1></div>`:`<div class="hello"><small>Понедельник, 7 декабря</small><h1>Турниры рядом</h1></div>`;
- const nx=S.authed&&(S.city!=='Казань')?`<a class="next" href="#/t/a5/bracket"><div class="lbl">Сегодня ваш матч</div><h3>Кубок клуба SmashPoint · 1/4 финала</h3>
+ const nx=OLD()&&(S.city!=='Казань')?`<a class="next" href="#/t/a5/bracket"><div class="lbl">Сегодня ваш матч</div><h3>Кубок клуба SmashPoint · 1/4 финала</h3>
    <div class="vs"><div class="names">${short('me')}<br>${short('m0')}</div><em>VS</em><div class="names r">${short(A5[7][0])}<br>${short(A5[7][1])}</div></div>
    <div class="meta"><span>${I.clock}19:30</span><span>${I.court}Корт 3</span><span>${I.pin}SmashPoint</span></div></a>`:'';
  return {tab:'home',html:view(`<div class="hd"><span class="logo">PADEL<span class="b">.</span><em>SELECT</em></span><a class="ib" href="#/notif">${I.bell}${unread()?'<span class="dot"></span>':''}</a></div>`,
@@ -645,7 +665,7 @@ function tcard(t){
  const app=S.apps[t.id];const [cl,lb]=ST[t.st];const n=t.pairs.length+(app&&t.id!=='a5'&&t.id!=='a4'?1:0);
  let tag=`<span class="st ${cl}">${lb}</span>`;
  if(app)tag=app.s==='ok'?`<span class="st open">✓ Вы участвуете</span>`:app.s==='res'?`<span class="st wait">Вы в резерве</span>`:`<span class="st wait">Заявка на подтверждении</span>`;
- if(t.id==='a5')tag=`<span class="st live">Идёт · вы играете</span>`;
+ if(t.id==='a5'&&OLD())tag=`<span class="st live">Идёт · вы играете</span>`;
  return `<a class="card tc" href="#/t/${t.id}" data-s="${esc((t.title+' '+t.club+' '+t.city).toLowerCase())}"><div class="d"><b>${t.d}</b><small>${t.mon}</small></div><div>
   <h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${esc(t.city)}</div>
   <div class="row"><span class="cat">${t.cat}</span><span class="cat">${t.div}</span>${tag}</div>
@@ -655,7 +675,7 @@ function tcard(t){
 
 V.t=(id,tab='info')=>{
  const t=TT[id];if(!t)return V.home();const app=S.apps[id];const [cl,lb]=ST[t.st];
- const mine=id==='a5'||id==='a4';
+ const mine=inMine(id);
  const pairs=[...t.pairs];if(app&&!mine)pairs.push(['me',app.p]);
  const tabs=[['info','Обзор'],['players','Участники',pairs.length],['bracket','Сетка'],['chat','Чат',chatUnread(id)]];
  let body='';
@@ -686,7 +706,8 @@ V.t=(id,tab='info')=>{
 };
 function cta(t,app){
  if(t.st==='done')return'';
- if(t.id==='a5')return `<div class="cta"><a class="btn" href="#/t/a5/bracket" data-keep>Мой матч · 19:30, Корт 3</a></div>`;
+ if(t.id==='a5'&&OLD())return `<div class="cta"><a class="btn" href="#/t/a5/bracket" data-keep>Мой матч · 19:30, Корт 3</a></div>`;
+ if(t.st==='live')return'';
  if(!S.authed)return `<div class="cta"><a class="btn" href="#/welcome">Войти, чтобы записаться</a></div>`;
  if(app)return `<div class="cta"><div class="card" style="display:flex;align-items:center;gap:12px;padding:12px"><div class="ava">${ini(app.p)}</div><div style="flex:1;font-size:14px"><b>${app.s==='ok'?'Вы участвуете':app.s==='res'?'Вы в резерве':'Заявка отправлена'}</b><div class="muted">с партнёром ${full(app.p)}</div></div><button class="btn sm ghost" style="width:auto;padding:0 14px" data-withdraw>Отозвать</button></div></div>`;
  if(t.st==='full')return `<div class="cta"><a class="btn ghost" href="#/t/${t.id}/apply">Встать в резерв</a></div>`;
@@ -696,10 +717,10 @@ function match(m,pairs,i){
  if(m.tbd)return `<div class="m"><div class="mh"><span>${m.court}</span><span>${m.st}</span></div>${m.tbd.map(x=>`<div class="ml"><span class="nm muted">${x}</span></div>`).join('')}</div>`;
  const side=k=>{const p=pairs[k===0?m.a:m.b];const w=m.w===k;return `<div class="ml ${w?'w':''}"><span class="nm names">${short(p[0])} / ${short(p[1])}</span><span class="sc">${m.s.map((s,j)=>`<i class="${w?'w':''} ${m.live&&j===m.s.length-1?'cur':''}">${s[k]}</i>`).join('')}</span></div>`};
  const stl=m.live?'<span class="st live">Идёт</span>':m.st==='Завершён'?m.st:`<b style="color:var(--ink)">${m.st}</b>`;
- return `<div class="m ${m.me?'me':''}"><div class="mh"><span>${m.court}${m.t&&m.st!==m.t?' · '+m.t:''}</span>${stl}</div>${side(0)}${side(1)}</div>`;
+ return `<div class="m ${m.me&&OLD()?'me':''}"><div class="mh"><span>${m.court}${m.t&&m.st!==m.t?' · '+m.t:''}</span>${stl}</div>${side(0)}${side(1)}</div>`;
 }
 function podium(){const p=A4;const row=(n,pr,me)=>`<div class="pr ${me?'me':''}"><span class="n">${n}</span><div class="nm names">${short(pr[0])} / ${short(pr[1])}${me?'<span class="tag">Ваша пара</span>':''}</div><span class="rt">${['','🥇','🥈','🥉'][n]||''}</span></div>`;
- return `<div class="stage-h">Призёры</div><div class="podium">${row(1,p[0])}${row(2,p[1])}${row(3,p[2],1)}${row(3,p[3])}</div><div style="height:8px"></div>`}
+ return `<div class="stage-h">Призёры</div><div class="podium">${row(1,p[0])}${row(2,p[1])}${row(3,p[2],OLD())}${row(3,p[3])}</div><div style="height:8px"></div>`}
 function noteT(t,tab){
  const base={open:'Запись открыта: факты (взнос, заполненность, срок, система) над вкладками, внизу — главная кнопка «Подать заявку».',full:'Мест нет: вместо заявки — «Встать в резерв». Резерв попадает в сетку, если пара из основы снимется.',live:'Турнир идёт: главная кнопка ведёт к своему матчу, в сетке — живой счёт и вызов на корт.',done:'Завершён: призёры и сыгранная сетка со счётом, кнопок действия нет.'}[t.st];
  const tb={info:'Вкладка «Обзор» — место с маршрутом, регламент, организатор.',players:'«Участники» — пары с суммой рейтинга, своя пара подсвечена со статусом заявки.',bracket:'«Сетка» — матчи по стадиям: корт, время, счёт по сетам, свой матч обведён.',chat:''}[tab];
@@ -733,7 +754,7 @@ V.sent=(id)=>{const t=TT[id];const app=S.apps[id]||{p:'m5',s:'wait'};const res=a
 };
 
 V.my=()=>{const tab=S.myTab;
- const up=T.filter(t=>t.st!=='done'&&(S.apps[t.id]||t.id==='a5'));const past=T.filter(t=>t.st==='done');
+ const up=T.filter(t=>t.st!=='done'&&(S.apps[t.id]||inMine(t.id)));const past=T.filter(t=>t.st==='done'&&(S.apps[t.id]||inMine(t.id)));
  const list=(tab==='up'?up:past);
  const card=t=>{const app=S.apps[t.id];let st,ft;
   if(t.id==='a5'){st='<span class="st live">Идёт</span>';ft=`<span>${I.clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} 19:30 · Корт 3 · 1/4 финала</span><b style="color:var(--lime)">Мой матч →</b>`}
@@ -749,6 +770,10 @@ V.my=()=>{const tab=S.myTab;
 };
 
 V.notif=()=>{const was=S.read;
+ if(!OLD())return {tab:'notif',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Уведомления</h2></div>`,
+  S.authed?`<div class="empty" style="padding-top:80px">${I.bell}<b>Пока тихо</b>Здесь появятся подтверждение заявки, приглашения в пару, сетка и вызов на матч<br><br><a class="btn sm" href="#/home">К турнирам</a></div>`
+  :`<div class="empty" style="padding-top:80px">${I.bell}<b>Вы не вошли</b>Уведомления о заявках и матчах приходят после входа<br><br><a class="btn" href="#/auth/phone?login">Войти</a></div>`,tabbar('notif')),
+  note:['Уведомления · пусто',S.authed?'Новый аккаунт: событий ещё нет. Первое появится после заявки на турнир.':'Гостю уведомления не приходят.',[]]};
  const n=[];
  if(S.inv.a2)n.push(`<div class="n new"><div class="i">${I.users}</div><div><b>Приглашение в пару</b><p><span class="names" style="color:var(--ink)">${full(S.inv.a2)}</span> зовёт вас на «Зимний микст», 21 декабря</p><small>10 минут назад</small><div class="acts"><button class="btn sm" style="width:auto;padding:0 18px" data-acc>Принять</button><button class="btn sm ghost" style="width:auto;padding:0 18px" data-dec>Отклонить</button></div></div></div>`);
  n.push(`<a class="n ${was?'':'new'}" href="#/t/a5/chat"><div class="i">${I.chat}</div><div><b>Вызов на корт в чате турнира</b><p>SmashPoint: «Вызов на корт 3 в 19:30: ${PL.me.l} / ${PL.m0.l} — ${PL[A5[7][0]].l} / ${PL[A5[7][1]].l}…»</p><small>40 минут назад</small></div></a>`);
@@ -771,13 +796,14 @@ V.profile=()=>{
  const path=pts.map((v,i)=>`${i?'L':'M'}${(i/(pts.length-1)*300).toFixed(1)},${(52-(v-mn)/(mx-mn)*48).toFixed(1)}`).join(' ');
  return {tab:'profile',html:view(`<div class="hd"><h2></h2><a class="ib" href="#/profile/edit" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a></div>`,
   `<div class="prof"><div class="ava me lg">${ini('me')}</div><h1>${esc(m.f)} ${esc(m.l)}</h1><div class="row"><span class="st open">Уровень ${m.lvl} · ${LV[m.lvl][0]}</span><span class="st">${esc(m.city)}</span><span class="st">${m.hand}, ${m.side.toLowerCase()} сторона</span></div></div>
-  <div class="stats"><div><b>12</b><small>турниров</small></div><div><b>38</b><small>матчей</small></div><div><b>61%</b><small>побед</small></div></div>
+  ${S.fresh?`<div class="stats"><div><b>0</b><small>турниров</small></div><div><b>0</b><small>матчей</small></div><div><b>—</b><small>побед</small></div></div>
+  <div class="empty" style="padding:22px 24px">${I.cup}<b>Ещё нет турниров</b>Рейтинг ФПР и история матчей появятся после первого турнира<br><br><a class="btn sm" href="#/home">Найти турнир</a></div>`:`<div class="stats"><div><b>12</b><small>турниров</small></div><div><b>38</b><small>матчей</small></div><div><b>61%</b><small>побед</small></div></div>
   <div class="rating"><div class="top"><div><small class="muted" style="display:block;font-size:12px">Рейтинг ФПР</small><b>${PL.me.r}</b></div><span>+72 за 3 месяца</span></div>
    <svg viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${path} L300,56 L0,56Z" fill="rgba(138,232,31,.12)"/><path d="${path}" fill="none" stroke="#8ae81f" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
   <div class="h3">Последние матчи</div>
-  <div class="hist">${[['w','Осенний челлендж · 1/2','с '+short('m0'),'6:4 3:6 10:8'],['w','Осенний челлендж · 1/4','с '+short('m0'),'6:2 6:3'],['l','Лига SmashPoint · тур 6','с '+short('m9'),'4:6 5:7'],['w','Лига SmashPoint · тур 5','с '+short('m9'),'7:5 6:4']].map(([r,a,b,s])=>`<div class="h"><span class="r ${r}">${r==='w'?'В':'П'}</span><div>${a}<small class="names">${b}</small></div><span class="s">${s}</span></div>`).join('')}</div>
+  <div class="hist">${[['w','Осенний челлендж · 1/2','с '+short('m0'),'6:4 3:6 10:8'],['w','Осенний челлендж · 1/4','с '+short('m0'),'6:2 6:3'],['l','Лига SmashPoint · тур 6','с '+short('m9'),'4:6 5:7'],['w','Лига SmashPoint · тур 5','с '+short('m9'),'7:5 6:4']].map(([r,a,b,s])=>`<div class="h"><span class="r ${r}">${r==='w'?'В':'П'}</span><div>${a}<small class="names">${b}</small></div><span class="s">${s}</span></div>`).join('')}</div>`}
   <div class="h3">Настройки</div>
-  <div class="menu"><a href="#/profile/edit"><span>Личные данные</span>${I.chev}</a><a href="#" data-toast="Настройки уведомлений"><span>Уведомления</span><small>Пуш и SMS</small>${I.chev}</a><a href="#" data-toast="Телефон: +7 (912) 345-67-89"><span>Номер телефона</span><small>+7 ··· 67-89</small>${I.chev}</a><a href="#" data-logout class="red"><span>Выйти</span></a></div>
+  <div class="menu"><a href="#/profile/edit"><span>Личные данные</span>${I.chev}</a><a href="#" data-toast="Настройки уведомлений"><span>Уведомления</span><small>Пуш и SMS</small>${I.chev}</a><a href="#" data-toast="Телефон: +7 ${fmtPhone(S.phone)}"><span>Номер телефона</span><small>+7 ··· ${S.phone.slice(6,8)}-${S.phone.slice(8)}</small>${I.chev}</a><a href="#" data-logout class="red"><span>Выйти</span></a></div>
   <div style="height:24px"></div>`,tabbar('profile')),
  note:['Профиль','Карточка игрока: уровень, город, рука и сторона, статистика, рейтинг с динамикой, последние матчи. Настройки и выход — внизу.',['Карандаш и «Личные данные» — редактирование анкеты','«Выйти» возвращает на приветствие']],
  after(){document.querySelector('[data-logout]').onclick=e=>{e.preventDefault();S.authed=false;save();location.hash='#/welcome'}}};
@@ -857,8 +883,8 @@ const CH={
   {id:'me1',who:'me',t:'18:40',text:'Отличный турнир, спасибо! Бронза наша 🥉',rx:{'🔥':4}}
  ]
 };
-const inT=id=>id==='a5'||id==='a4'||!!S.apps[id];
-function chatAccess(id,org){const t=TT[id];if(org)return'ok';if(!S.authed)return'guest';if(t.st==='done')return inT(id)?'ro':'none';if(id==='a5')return'ok';const a=S.apps[id];if(!a)return'none';return a.s==='ok'?'ok':a.s==='res'?'res':'wait'}
+const inT=id=>inMine(id)||!!S.apps[id];
+function chatAccess(id,org){const t=TT[id];if(org)return'ok';if(!S.authed)return'guest';if(t.st==='done')return inT(id)?'ro':'none';if(inMine(id))return'ok';const a=S.apps[id];if(!a)return'none';return a.s==='ok'?'ok':a.s==='res'?'res':'wait'}
 function chatUnread(id){return S.authed&&!S.chatRead[id]&&chatAccess(id)==='ok'?(UNR[id]||0):0}
 function chatAll(id){const base=CH[id]?CH[id]():[{d:'Сегодня'},{id:'s0',who:'sys',text:'Чат турнира открыт. Здесь участники с подтверждённой заявкой и организатор'}];
  const add=S.chat[id]||[];if(add.length){const lastD=[...base].reverse().find(x=>x.d);if(!lastD||lastD.d!=='Сегодня')base.push({d:'Сегодня'});base.push(...add)}return base}
@@ -898,7 +924,7 @@ V.chat=(id,q,sub)=>{
  const t=TT[id];if(!t)return V.home();const org=q==='org';
  if(sub==='members')return V.members(id,org);
  const acc=chatAccess(id,org);const open=acc==='ok'||acc==='ro';
- const n=t.pairs.length*2+(S.apps[id]&&!['a5','a4'].includes(id)?2:0)+1;const nm=S.nm[id]||'all';
+ const n=t.pairs.length*2+(S.apps[id]&&!inMine(id)?2:0)+1;const nm=S.nm[id]||'all';
  const head=`<div class="hd chathd"><button class="ib" data-back>${I.back}</button><a class="ttl" href="${open?`#/t/${id}/chat/members${org?'?org':''}`:`#/t/${id}`}"><h2>${esc(t.title)}</h2><small>${open?`Чат · ${n} ${n%10===1&&n%100!==11?'участник':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'участника':'участников'}${t.st==='live'?' · 12 в сети':''}`:'Чат турнира'}</small></a>${open?`<button class="ib" data-nm title="Уведомления">${nm==='off'?I.belloff:I.bell}</button>`:''}</div>`;
  const lock=(ic,b,p,btn)=>({html:view(head,`<div class="soon" style="padding-top:70px"><div class="i">${ic}</div><b>${b}</b><p>${p}</p>${btn||''}</div>`),note:noteChat(acc,org,t)});
  if(acc==='guest')return lock(I.chat,'Войдите, чтобы читать чат','Чат турнира — для участников и организатора.','<a class="btn" href="#/auth/phone?login">Войти</a>');
@@ -972,7 +998,7 @@ function chatClick(e){const C=window._chat;if(!C)return false;const {id,org}=C;l
  if(b=e.target.closest('.bub[data-mid]')){msgSheet(id,org,b.dataset.mid);return true}
  return false}
 
-V.members=(id,org)=>{const t=TT[id];const ps=[...t.pairs];if(S.apps[id]&&!['a5','a4'].includes(id))ps.push(['me',S.apps[id].p]);
+V.members=(id,org)=>{const t=TT[id];const ps=[...t.pairs];if(S.apps[id]&&!inMine(id))ps.push(['me',S.apps[id].p]);
  const on=k=>t.st==='live'&&(k==='me'||hsh(k)%3===0);
  const row=k=>`<div class="mem"><div class="ava sm ${k==='me'?'me':''}">${ini(k)}${on(k)?'<i class="dot"></i>':''}</div><div class="x"><b class="names">${full(k)}${k==='me'?' · вы':''}</b><small>${on(k)?'в сети':'не в сети'}</small></div>${org&&k!=='me'?`<button class="ib sm" data-toast="${esc(full(k))}: запретить писать 24 часа или удалить из чата">⋯</button>`:''}</div>`;
  return {html:view(hdBack('Участники чата'),`<div class="sect" style="padding-top:4px"><div class="h3" style="margin:4px 0 8px">Организатор</div>
