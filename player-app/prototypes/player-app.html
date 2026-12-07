@@ -551,7 +551,7 @@ const BR_A4=[
 const KEY='padel-player-app-v1';
 const DEF={authed:true,me:{f:'Алексей',l:'Морозов',o:'Сергеевич',city:'Москва',g:'m',bd:'1993-04-12',email:''},apps:{a1:{p:'m0',s:'ok'}},inv:{a2:'w0'},read:false,feedF:'all',city:'Москва',myTab:'up',chat:{},chatRead:{},pin:{},del:{},react:{},nm:{},cf:{},apin:{},phone:'9123456789',fresh:false,users:{},
  ev:[],maybe:{},seen:{}, /* аккаунт: события синхронизации, вопросы «Это вы?», обработанные записи сайта */
- org:[],oapp:{},osc:{},ocall:{}};  /* «сайт организатора»: участники, решения по заявкам, счёт и вызовы. org — : участники, которых организаторы внесли в турниры */
+ org:[],osc:{},ocall:{}};  /* «сайт организатора»: участники, счёт и вызовы. org — : участники, которых организаторы внесли в турниры */
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.me)S=JSON.parse(JSON.stringify(DEF));
 for(const k in DEF)if(!(k in S))S[k]=JSON.parse(JSON.stringify(DEF[k]));
@@ -1076,12 +1076,8 @@ V.members=(id,org)=>{const t=TT[id];const ps=[...t.pairs];if(S.apps[id]&&!inMine
    Всё, что организатор делает здесь, идёт в ту же базу: игроки видят изменения сразу (спека 12). */
 const ORG={club:'SmashPoint',role:'Организатор',t:['a2','a5']};
 const isOrg=()=>OLD(); /* в стенде права есть у демо-игрока Алексея Морозова */
-const OAPPS={a2:[{id:'q1',p:['m21','w21'],when:'Сегодня, 10:12'},{id:'q2',p:['m22','w23'],when:'Вчера, 21:40'},{id:'q3',p:['m27','w17'],when:'Вчера, 18:05'}]};
-/* заявки: демо-пары + заявка, которую игрок подал сам в режиме игрока */
-const orgApps=id=>[...(S.apps[id]&&S.apps[id].s==='wait'&&S.apps[id].by!=='org'?[{id:'self_'+id,p:['me',S.apps[id].p],when:'Только что · из приложения',self:1}]:[]),...(OAPPS[id]||[])];
-const orgNew=()=>ORG.t.reduce((s,id)=>s+orgApps(id).filter(a=>!S.oapp[a.id]).length,0);
-function orgTabbar(on){const n=orgNew();const it=[['org','Турниры',I.cup],['org/apps','Заявки',I.users],['org/me','Профиль',I.user]];
- return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}${r==='org/apps'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav>`}
+function orgTabbar(on){const it=[['org','Турниры',I.cup],['org/me','Профиль',I.user]];
+ return `<nav class="tabs">${it.map(([r,l,ic])=>`<a href="#/${r}" class="${on===r?'on':''}">${ic}${l}</a>`).join('')}</nav>`}
 const modeSeg=org=>`<div class="segtabs seg"><button class="${org?'':'on'}" ${org?'data-go="#/profile"':''}>Игрок</button><button class="${org?'on':''}" ${org?'':'data-go="#/org"'}>Организатор</button></div>`;
 const orgLock=()=>({html:view(`<div class="hd"><h2>Организатор</h2></div>`,`<div class="empty" style="padding-top:70px">${I.user}<b>Нет прав организатора</b>Режим организатора есть у аккаунта, которому владелец клуба выдал права на сайте PADEL.SELECT.<br><br>В стенде права есть у демо-игрока Алексея Морозова: поставьте «Зарегистрирован» и войдите.<br><br><a class="btn" href="#/welcome">Ко входу</a></div>`),
  note:['Режим организатора · нет прав','Обычный игрок переключателя «Игрок / Организатор» не видит. Права выдаются на сайте по номеру телефона (спека 13, ОР2).',[]]});
@@ -1097,32 +1093,30 @@ function linkSt(e){const accs=allAccs();let ask=0,no=0;
   if(ev.x==='no'){no++;continue}if(ev.t==='org'||ev.x==='yes')return ['В приложении · '+fio(a.me),''];if(ev.t==='ask')ask++}
  return ask?['Ждём ответа игрока «Это вы?»','w']:no?['Игрок ответил «Это не я»','w']:['Нет в приложении — ждём регистрации','w']}
 function orgRows(id){const t=TT[id];const rows=t.pairs.map(p=>({nm:`${short(p[0])} / ${short(p[1])}`}));
- orgApps(id).filter(a=>S.oapp[a.id]==='ok').forEach(a=>rows.push({nm:`${short(a.p[0])} / ${short(a.p[1])}`,tag:'Заявка принята'}));
  S.org.filter(e=>e.tid===id).forEach(e=>{const [tg,c]=linkSt(e);rows.push({nm:`${esc(e.l)} ${esc(e.f[0])}.${e.pl?` / ${esc(e.pl)} ${esc((e.pf||'')[0]||'')}.`:''}`,tag:tg,c,org:1})});
  return rows}
 
 V.org=()=>{if(!isOrg())return orgLock();
- const card=id=>{const t=TT[id],[cl,lb]=ST[t.st];const na=orgApps(id).filter(a=>!S.oapp[a.id]).length;
-  return `<a class="card" href="#/org/t/${id}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span class="st ${cl}">${lb}</span><span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft"><span>${orgRows(id).length} из ${t.max} пар</span>${na?`<b style="color:var(--warn)">Новых заявок: ${na}</b>`:t.st==='live'?'<b style="color:var(--lime)">День турнира →</b>':'<span>Управлять →</span>'}</div></a>`};
+ const card=id=>{const t=TT[id],[cl,lb]=ST[t.st];
+  return `<a class="card" href="#/org/t/${id}"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span class="st ${cl}">${lb}</span><span class="muted" style="font-size:13px">${t.d} ${t.mon}</span></div><h4>${esc(t.title)}</h4><div class="where">${esc(t.club)} · ${t.cat} · ${t.div}</div><div class="ft"><span>${orgRows(id).length} из ${t.max} пар</span>${t.st==='live'?'<b style="color:var(--lime)">День турнира →</b>':'<span>Управлять →</span>'}</div></a>`};
  return {tab:'org',html:view(`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Мои турниры</h2><span class="st open">${ORG.club}</span></div>`,
-  `<div class="hint" style="margin:0 16px 12px">Вы — ${ORG.role.toLowerCase()} клуба ${ORG.club}. Новый турнир, регламент и жеребьёвка — в кабинете на сайте: <a href="#" data-toast="Откроется кабинет padel.select в браузере">открыть кабинет</a>.</div><div class="my">${ORG.t.map(card).join('')}</div>`,orgTabbar('org')),
- note:['Организатор · мои турниры','Тот же аккаунт, что у игрока: вход по номеру, режим переключается в профиле. Здесь — турниры клуба, где у аккаунта есть права. Всё, что организатор меняет здесь, сразу видно на сайте и у игроков.',['Новые заявки — счётчик на карточке и на вкладке «Заявки»','Создание турнира — только на сайте (ОР6)']]}};
+  `<div class="hint" style="margin:0 16px 12px">Вы — ${ORG.role.toLowerCase()} клуба ${ORG.club}. Новый турнир, заявки, регламент и жеребьёвка — в кабинете на сайте: <a href="#" data-toast="Откроется кабинет padel.select в браузере">открыть кабинет</a>.</div><div class="my">${ORG.t.map(card).join('')}</div>`,orgTabbar('org')),
+ note:['Организатор · мои турниры','Тот же аккаунт, что у игрока: вход по номеру, режим переключается в профиле. Здесь — турниры клуба, где у аккаунта есть права. Всё, что организатор меняет здесь, сразу видно на сайте и у игроков.',['Заявки игроков принимаются на сайте, в приложении их нет','Создание турнира — только на сайте']]}};
 
 V.orgT=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t||!ORG.t.includes(id))return V.org();
- const [cl,lb]=ST[t.st],rows=orgRows(id),na=orgApps(id).filter(a=>!S.oapp[a.id]).length,live=t.st==='live';
+ const [cl,lb]=ST[t.st],rows=orgRows(id),live=t.st==='live';
  const res=D.orgRes&&D.orgRes.tid===id?`<div class="card" style="margin:0 16px 14px;border:1.5px solid var(--lime)"><b>Участник добавлен</b><div class="muted" style="font-size:13px;margin-top:4px">${D.orgRes.html}</div></div>`:'';
  const day=live?`<div class="h3">Сегодня · 1/4 финала</div><div style="padding:0 16px">${BR_A5[0].m.map((m,i)=>{const done=m.st==='Завершён';
    return match(m,t.pairs,i)+(done?'':`<div style="display:flex;gap:8px;margin:-2px 0 14px"><button class="btn sm ${S.ocall[i]?'ghost':''}" data-call="${i}">${S.ocall[i]?'Вызваны ✓':'Вызвать на корт'}</button>${m.me&&OLD()?'<button class="btn sm ghost" disabled title="Счёт своего матча вносит другой организатор или помощник">Счёт · свой матч</button>':`<button class="btn sm ghost" data-score="${i}">Счёт</button>`}</div>`)}).join('')}</div>`:'';
  return {html:view(hdBack('',`<span class="st open">Организатор</span>`),`${res}<div class="hero"><div class="row"><span class="st ${cl}">${lb}</span><span class="st">${t.cat}</span><span class="st">${t.div}</span></div><h1>${esc(t.title)}</h1><div class="meta"><span>${I.cal}${t.dates}</span><span>${I.pin}${esc(t.club)}, ${esc(t.city)}</span></div></div>
-  <div class="facts"><div><small>Пары</small><b>${rows.length} из ${t.max}</b></div><div><small>${live?'Матчей сегодня':'Новые заявки'}</small><b>${live?BR_A5.reduce((s,x)=>s+x.m.length,0):na}</b></div></div>
+  <div class="facts"><div><small>Пары</small><b>${rows.length} из ${t.max}</b></div><div><small>${live?'Матчей сегодня':'Запись до'}</small><b>${live?BR_A5.reduce((s,x)=>s+x.m.length,0):t.dl.split(',')[0]}</b></div></div>
   <div class="h3">Действия</div><div class="menu">
    <a href="#/org/t/${id}/add"><span>Добавить участника</span><small>по ФИО</small>${I.chev}</a>
-   <a href="#/org/apps?${id}"><span>Заявки</span><small>${na?na+' новых':'нет новых'}</small>${I.chev}</a>
    <a href="#/t/${id}/chat?org"><span>Чат турнира</span><small>объявления</small>${I.chev}</a>
-   <a href="#" data-toast="Регламент, сетка и жеребьёвка — в кабинете на сайте padel.select"><span>Настройки и жеребьёвка</span><small>на сайте</small>${I.chev}</a></div>
+   <a href="#" data-toast="Заявки, регламент, сетка и жеребьёвка — в кабинете на сайте padel.select"><span>Заявки, настройки, жеребьёвка</span><small>на сайте</small>${I.chev}</a></div>
   ${day}
   <div class="h3">Участники · ${rows.length}</div><div class="pairs" style="padding:0 16px 24px">${rows.map((r,i)=>`<div class="pr"><span class="n">${i+1}</span><div class="nm names">${r.nm}${r.tag?`<span class="tag ${r.c||''}">${r.org?'Внёс организатор · ':''}${esc(r.tag)}</span>`:''}</div><span class="rt"></span></div>`).join('')}</div>`),
- note:['Организатор · турнир',live?'День турнира: вызов пары на корт и счёт матча. Вызов уходит пушем обеим парам и сообщением в чат, счёт сразу виден в сетке у игроков и на ТВ-табло.':'Работа с участниками: добавить по ФИО, разобрать заявки, написать в чат. Настройки и жеребьёвка — на сайте.',live?['Нажмите «Счёт», затем «Завершить матч» — откройте сетку игрока (#/t/a5/bracket): счёт уже там','Вызов на корт — пуш и сообщение в чате турнира']:['У внесённых организатором участников виден статус связи с приложением (ОР12)','Принятая заявка сразу становится «Подтверждено» у игрока']],
+ note:['Организатор · турнир',live?'День турнира: вызов пары на корт и счёт матча. Вызов уходит пушем обеим парам и сообщением в чат, счёт сразу виден в сетке у игроков и на ТВ-табло.':'Работа с участниками: добавить по ФИО, написать в чат. Заявки, настройки и жеребьёвка — на сайте.',live?['Нажмите «Счёт», затем «Завершить матч» — откройте сетку игрока (#/t/a5/bracket): счёт уже там','Вызов на корт — пуш и сообщение в чате турнира']:['У внесённых организатором участников виден статус связи с приложением (ОР12)']],
  after(){D.orgRes=null;const q=s=>document.querySelectorAll(s);
   q('[data-call]').forEach(b=>b.onclick=()=>{const i=b.dataset.call;if(S.ocall[i])return;S.ocall[i]=1;save();render(true);toast('Вызов отправлен: пуш обеим парам и сообщение в чат')});
   q('[data-score]').forEach(b=>b.onclick=()=>scoreSheet(+b.dataset.score))}}};
@@ -1151,16 +1145,6 @@ V.orgAdd=id=>{if(!isOrg())return orgLock();const t=TT[id];if(!t)return V.org();
    D.orgRes={tid:id,html:r.auto.length?`✓ Найден в приложении: <b>${who(r.auto[0])}</b>. Турнир уже у него в «Моих», ушёл пуш.`:r.ask.length?`? Совпадение неполное или не единственное. Вопрос «Это вы?» ушёл: ${r.ask.map(who).join(', ')}.`:hit.length?'Игрок с таким ФИО уже участвует в турнире.':'Нет в приложении. Турнир появится у игрока, когда он зарегистрируется с таким ФИО.'};
    location.hash='#/org/t/'+id}}}};
 
-V.orgApps=q=>{if(!isOrg())return orgLock();const ids=q&&ORG.t.includes(q)?[q]:ORG.t;
- const one=(id,a)=>{const d=S.oapp[a.id];return `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b class="names">${short(a.p[0])} / ${short(a.p[1])}</b><span class="muted" style="font-size:12px">${a.when}</span></div>
-  <div class="muted" style="font-size:13px;margin:4px 0 10px">Рейтинг пары ${PL[a.p[0]].r+PL[a.p[1]].r}${a.self?' · это ваша заявка из режима игрока':''}</div>
-  ${d?`<span class="st ${d==='ok'?'open':''}">${d==='ok'?'Принята — пара в списке участников':'Отклонена'}</span>`:`<div style="display:flex;gap:8px"><button class="btn sm" data-oa="${id}:${a.id}:ok">Принять</button><button class="btn sm ghost" data-oa="${id}:${a.id}:no">Отклонить</button></div>`}</div>`};
- const list=ids.map(id=>{const l=orgApps(id);return l.length?`<div class="h3" style="margin:14px 0 8px">${esc(TT[id].title)}</div>${l.map(a=>one(id,a)).join('')}`:''}).join('');
- return {tab:'org',html:view(ids.length===1?hdBack('Заявки'):`<div class="hd"><h2 style="font-size:24px;font-family:var(--display);font-weight:800">Заявки</h2></div>`,`<div style="padding:0 16px 20px">${list||`<div class="empty">${I.users}<b>Заявок нет</b>Новые заявки игроков появятся здесь</div>`}</div>`,ids.length===1?'':orgTabbar('org/apps')),
- note:['Организатор · заявки','Заявки, которые игроки подали в приложении или на сайте. Решение сразу видно игроку: «Подтверждено» в «Моих» и уведомление.',['Подайте заявку в режиме игрока («Зимний микст» → «Подать заявку») — она появится здесь первой','Принятая пара попадает в список участников турнира']],
- after(){document.querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>{const [id,qid,d]=b.dataset.oa.split(':');S.oapp[qid]=d;
-  if(qid.startsWith('self_')){if(d==='ok')S.apps[id].s='ok';else delete S.apps[id];S.ev.unshift({t:d==='ok'?'acc':'dec',tid:id,id:'e'+Date.now(),n:1})}
-  save();render(true);toast(d==='ok'?'Заявка принята. Игроки получили уведомление':'Заявка отклонена. Игроки получили уведомление')})}}};
 
 V.orgMe=()=>{if(!isOrg())return orgLock();const m=S.me;
  return {tab:'org',html:view(`<div class="hd"><h2></h2></div>`,`<div class="prof"><div class="ava me lg">${ini('me')}</div><h1>${esc(m.f)} ${esc(m.l)}</h1><div class="row"><span class="st open">${ORG.role} · ${ORG.club}</span></div></div>
@@ -1173,14 +1157,14 @@ const NAV=[
  ['Турниры',[['#/home','Лента турниров'],['#/t/a1','Турнир · запись открыта'],['#/t/a3','Турнир · мест нет'],['#/t/a2/apply','Подача заявки'],['#/t/a2/sent','Заявка отправлена'],['#/t/a5/bracket','Турнир идёт · сетка'],['#/t/a1/players','Участники'],['#/t/a4/bracket','Турнир завершён · итоги']]],
  ['Чат турнира',[['#/t/a5/chat','Чат · турнир идёт'],['#/t/a5/chat?org','Чат · глазами организатора'],['#/t/a1/chat','Чат · до турнира'],['#/t/a4/chat','Чат · турнир завершён'],['#/t/a3/chat','Чат · нет доступа'],['#/t/a5/chat/members','Участники чата']]],
  ['Игрок',[['#/my','Мои турниры'],['#/notif','Уведомления'],['#/profile','Профиль'],['#/profile/edit','Личные данные']]],
- ['Организатор',[['#/org','Мои турниры · организатор'],['#/org/t/a2','Турнир · запись открыта'],['#/org/t/a2/add','Добавить участника по ФИО'],['#/org/apps','Заявки'],['#/org/t/a5','День турнира · вызов и счёт'],['#/org/me','Профиль · смена режима']]]
+ ['Организатор',[['#/org','Мои турниры · организатор'],['#/org/t/a2','Турнир · запись открыта'],['#/org/t/a2/add','Добавить участника по ФИО'],['#/org/t/a5','День турнира · вызов и счёт'],['#/org/me','Профиль · смена режима']]]
 ];
 function route(){
  const [path,q]=(location.hash.slice(1)||'/welcome').split('?');const p=path.split('/').filter(Boolean);
  if(p[0]==='auth')return p[1]==='code'?V.code(q):p[1]==='profile'?V.setup():V.phone(q);
  if(p[0]==='t'){if(p[2]==='apply')return V.apply(p[1]);if(p[2]==='sent')return V.sent(p[1]);if(p[2]==='chat')return V.chat(p[1],q,p[3]);return V.t(p[1],p[2]||'info')}
  if(p[0]==='profile')return p[1]==='edit'?V.edit():V.profile();
- if(p[0]==='org'){if(p[1]==='apps')return V.orgApps(q);if(p[1]==='me')return V.orgMe();if(p[1]==='t')return p[3]==='add'?V.orgAdd(p[2]):V.orgT(p[2]);return V.org()}
+ if(p[0]==='org'){if(p[1]==='me')return V.orgMe();if(p[1]==='t')return p[3]==='add'?V.orgAdd(p[2]):V.orgT(p[2]);return V.org()}
  return (V[p[0]]||V.welcome)();
 }
 let lastPath='';
