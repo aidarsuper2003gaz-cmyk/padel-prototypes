@@ -122,6 +122,39 @@ a.card:active{background:var(--card-h)}
 .tabs a b{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--live);color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 4px}
 .phone:not(.inframe) .tabs{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 
+/* Android (переключатель «iPhone / Android» в стенде; на настоящем телефоне — по системе).
+   Рамка с камерой-точкой, статус-бар Material, нижняя навигация с «пилюлей» за иконкой, стрелка «Назад» без подложки,
+   кнопки-капсулы, переключатель и окна снизу по Material 3, жестовая полоса внизу. */
+.phone.and{border-radius:40px;padding:10px}
+.phone.and .app{border-radius:30px}
+.and .sb{height:34px;padding:2px 24px 0;font-size:13.5px;font-weight:500}
+.and .sb::after{width:13px;height:13px;top:10px;border-radius:50%}
+.gbar{flex:none;height:18px;display:grid;place-items:center;background:#0f1b1e}
+.gbar::before{content:"";width:108px;height:4px;border-radius:2px;background:rgba(255,255,255,.5)}
+.and .tabs{padding:10px 4px 10px;border-top:0;background:#0f1b1e}
+.and .tabs a{gap:4px;font-size:12px;font-weight:500;padding:0}
+.and .tabs a svg{width:64px;height:32px;padding:4px 20px;border-radius:16px;box-sizing:border-box}
+.and .tabs a.on{color:var(--ink);font-weight:700}
+.and .tabs a.on svg{background:rgba(138,232,31,.18);color:var(--lime)}
+.and .tabs a b{top:-3px;left:calc(50% + 6px)}
+.and .ib[data-back]{background:none}
+.and .btn{border-radius:26px}
+.and .btn.sm{border-radius:20px}
+.and .sw{width:52px;height:32px;border-radius:16px;background:var(--chip);box-shadow:inset 0 0 0 2px var(--dim)}
+.and .sw::after{left:8px;top:8px;width:16px;height:16px;background:var(--muted)}
+.and .sw.on{box-shadow:none;background:var(--lime)}
+.and .sw.on::after{left:4px;top:4px;width:24px;height:24px;transform:translateX(20px);background:var(--lime-ink)}
+.and .sheet{border-radius:28px 28px 0 0}
+.and .toast{left:12px;right:12px;bottom:84px;border-radius:4px;background:#2f3b3e;color:#eef3f2;font-weight:500}
+.and .chip{border-radius:8px}
+
+/* переключатель платформы в стенде */
+.osw{margin:0 0 4px}
+.osw small{display:block;font-size:11.5px;color:var(--s-muted);margin-top:5px;line-height:1.35}
+.osw div{display:grid;grid-template-columns:1fr 1fr;background:var(--s-surface-2);border:1px solid var(--s-border);border-radius:8px;padding:2px;gap:2px}
+.osw button{height:30px;border-radius:6px;font-weight:600;font-size:13px;color:var(--s-muted)}
+.osw button.on{background:var(--s-ink);color:#fff}
+
 /* Вход */
 .welcome{flex:1;display:flex;flex-direction:column;padding:0 24px 28px;background:radial-gradient(120% 60% at 50% 0%,rgba(138,232,31,.16),transparent 60%)}
 .welcome .court{flex:1;display:grid;place-items:center}
@@ -423,6 +456,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
     <a class="logo" href="../index.html">PADEL<span class="b">.</span><em>SELECT</em></a>
     <h1>Приложение игрока</h1>
     <p class="lead">Кликабельный стенд мобильного приложения: вход по телефону, лента турниров, страница турнира, подача заявки с партнёром, мои турниры, уведомления, профиль. Экраны связаны как в приложении, отсюда любой открывается сразу.</p>
+    <div class="osw" id="osw"></div>
     <nav id="nav"></nav>
     <button class="reset" id="reset">Сбросить прототип</button>
     <a class="back" href="../index.html">← Все прототипы</a>
@@ -514,7 +548,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const LV={D:['Новичок','до года в паделе'],C:['Любитель','играю регулярно'],B:['Продвинутый','турниры, рейтинг'],A:['Профи','высший дивизион']};
 
 /* ——— Каркас экрана ——— */
-const sb=()=>`<div class="sb"><span>9:41</span><span class="ic">${I.signal}${I.batt}</span></div>`;
+/* платформа: выбор в стенде, по умолчанию — система устройства */
+const OS=()=>S.os||(/Android/i.test(navigator.userAgent)?'and':'ios');
+const BACK_AND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+const sb=()=>OS()==='and'
+ ?`<div class="sb"><span>12:30</span><span class="ic">${I.signal}<svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor"><rect x="2.5" y="0" width="4" height="2" rx=".5"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5"/></svg></span></div>`
+ :`<div class="sb"><span>9:41</span><span class="ic">${I.signal}${I.batt}</span></div>`;
 function hdBack(title,right=''){return `<div class="hd"><button class="ib" data-back>${I.back}</button><h2>${esc(title)}</h2>${right}</div>`}
 function tabbar(on){
   const n=unread();
@@ -555,7 +594,7 @@ V.code=(q)=>{const login=q==='login';
   <div class="step"><div class="k">${login?'Вход':'Шаг 2 из 3'}</div><h1>Код из SMS</h1><p>Отправили на +7 ${esc(fmtPhone(D.phone)||'(912) 345-67-89')}. <a href="#/auth/phone${login?'?login':''}" style="color:var(--lime);text-decoration:none;font-weight:600">Изменить</a></p>
   <div class="code" id="code"><i></i><i></i><i></i><i></i><input id="ci" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div>
   <div class="hint" id="rs">Отправить ещё раз через 0:59</div>
-  <div class="hint" style="margin-top:14px">Для стенда подойдёт любой код из 4 цифр.</div></div>`),
+  <div class="hint" style="margin-top:14px">Для стенда подойдёт любой код из 4 цифр. ${OS()==='and'?'На Android код подставится сам из SMS.':'На iPhone код появится над клавиатурой.'}</div></div>`),
  note:['Код из SMS','4 цифры, автоподстановка из SMS (one-time-code). Код проверяется сразу после ввода последней цифры, без кнопки.',['Новый номер → анкета игрока','Знакомый номер → сразу лента','Таймер повторной отправки — 60 секунд']],
  after(){const ci=document.getElementById('ci'),cells=[...document.querySelectorAll('#code i')];
   const draw=()=>{cells.forEach((c,i)=>{c.textContent=ci.value[i]||'';c.classList.toggle('cur',i===Math.min(ci.value.length,3))})};
@@ -962,7 +1001,11 @@ function render(keepScroll){
  syncMe();
  const app=document.getElementById('app');const prevBody=document.getElementById('body');const st=prevBody?prevBody.scrollTop:0;
  const r=route();
- app.innerHTML=(document.getElementById('phone').classList.contains('inframe')?sb():'')+r.html+'<div class="toast" id="toast"></div>';
+ const phone=document.getElementById('phone'),inframe=phone.classList.contains('inframe'),and=OS()==='and';
+ phone.classList.toggle('and',and);
+ let html=r.html;if(and)html=html.split(I.back).join(BACK_AND);
+ app.innerHTML=(inframe?sb():'')+html+(inframe&&and?'<div class="gbar"></div>':'')+'<div class="toast" id="toast"></div>';
+ document.getElementById('osw').innerHTML=`<div><button class="${and?'':'on'}" data-os="ios">iPhone</button><button class="${and?'on':''}" data-os="and">Android</button></div><small>${and?'Android: камера-точка, нижняя навигация с «пилюлей», стрелка «Назад», кнопки-капсулы, переключатели Material':'iPhone: «островок», таб-бар iOS, шеврон «Назад», переключатели iOS'}</small>`;
  const path=location.hash.split('?')[0];const body=document.getElementById('body');
  const sameT=/^#\/t\/\w+/.test(path)&&lastPath.split('/').slice(0,3).join('/')===path.split('/').slice(0,3).join('/');
  if(body&&(keepScroll||sameT))body.scrollTop=keepScroll?st:Math.min(st,body.querySelector('.ttabs')?.offsetTop??0);
@@ -982,7 +1025,8 @@ document.getElementById('app').addEventListener('click',e=>{
  if(chatClick(e))return;
  const t=e.target.closest('[data-toast]');if(t){e.preventDefault();toast(t.dataset.toast)}
 });
-document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=JSON.parse(JSON.stringify(DEF));D={phone:'',code:'',agree:false,partner:null,q:''};location.hash='#/welcome';render()};
+document.getElementById('osw').addEventListener('click',e=>{const b=e.target.closest('[data-os]');if(b){S.os=b.dataset.os;save();render(true)}});
+document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}const os=S.os;S=JSON.parse(JSON.stringify(DEF));S.os=os;D={phone:'',code:'',agree:false,partner:null,q:''};location.hash='#/welcome';render()};
 document.getElementById('fab').onclick=()=>document.getElementById('side').classList.toggle('open');
 const mq=matchMedia('(max-width:760px)');const frame=()=>{document.getElementById('phone').classList.toggle('inframe',!mq.matches);render(true)};
 mq.addEventListener('change',frame);
