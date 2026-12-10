@@ -83,6 +83,10 @@ body{background:#f5f6f8}
 .logo em::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);transform:skewX(-12deg);border-radius:.08em}
 h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;line-height:1.1;text-transform:uppercase}
 .sec{margin:22px 16px 10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* Вкладки «Моих турниров»: на всю ширину, под каждой полоска, у выбранной — лаймовая */
+.mtabs{display:flex;gap:6px;margin:4px 16px 14px}
+.mtabs button{flex:1 1 auto;min-width:0;height:40px;padding:0 2px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:3px solid var(--line-strong)}
+.mtabs button.on{color:var(--ink);border-bottom-color:var(--lime)}
 
 /* Карточка турнира в списке — по шапке страницы турнира: статус, город · даты · категория, крупное название */
 .tlist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
@@ -93,7 +97,7 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .status{display:inline-flex;align-items:center;gap:5px;height:20px;border:1px solid var(--line-strong);background:var(--status-bg);border-radius:4px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--status-ink)}
 .status.live{background:var(--live);border-color:var(--live);color:#fff}
 .status.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
-.tc h3{margin:10px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:20px;line-height:1.1;text-transform:uppercase}
+.tc h3{margin:10px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:16px;line-height:1.15;text-transform:uppercase}
 .tc .venue{margin-top:8px;font-size:13px;color:var(--muted)}
 
 /* Главная (2026-12-10) = все турниры: шапка с городом и «Войти»/аватаром, кнопки «Дата · Все · Сегодня» (поиска нет).
@@ -169,7 +173,7 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .pc.flash,.prow2.flash{animation:pflash 1.6s ease}
 @keyframes pflash{0%,35%{box-shadow:0 0 0 2px var(--lime);background:rgba(138,232,31,.12)}100%{box-shadow:0 0 0 0 transparent}}
 .pc .pstage{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--lime)}
-.pc h3{margin:8px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:19px;line-height:1.12;text-transform:uppercase}
+.pc h3{margin:8px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:16px;line-height:1.15;text-transform:uppercase}
 .pc .pdiv{margin-top:5px;font-size:13.5px;color:var(--soft)}
 .pc .ppos{display:flex;align-items:center;gap:8px;margin-top:10px}
 .pc .ppos>span:first-child{flex:1;min-width:0;width:auto;font-size:inherit;color:var(--ink)}
@@ -777,19 +781,40 @@ function soonCard(p) {
     <div class="pmine"><div class="pnl">Первый матч: ${p.first ? `<b>${esc(p.first)}</b>` : 'время появится, когда организатор составит расписание'}</div></div></button>`;
 }
 function pastRow(p) {
-  const pl = String(p.place), medal = {1: 'g', 2: 's', 3: 'b'}[pl] || '';
+  const pl = p.out ? p.out.replace(/\s*место$/, '') : String(p.place), medal = {1: 'g', 2: 's', 3: 'b'}[pl] || '';
   return `<button class="prow2" data-code="${p.code}" data-q="${esc(p.q)}"><span class="pl ${medal}">${esc(pl)}<small>место</small></span>
-    <span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}</small></span>${CHEV}</button>`;
+    <span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}${p.out ? ' · турнир ещё идёт' : ''}</small></span>${CHEV}</button>`;
+}
+// Вкладки «Моих турниров» (2026-12-10, по скриншоту заказчика): Активные · Запланированные · Завершённые — на всю ширину,
+// под каждой полоска, у выбранной лаймовая. Вкладки без турниров не показываем.
+let mTab = 'live';
+const MT = [['live', 'Активные'], ['soon', 'Запланированные'], ['done', 'Завершённые']];
+function mineView(parts) {
+  const has = k => parts[k] && parts[k].n;
+  if (!has(mTab)) mTab = (MT.find(([k]) => has(k)) || ['live'])[0];
+  const tabs = MT.filter(([k]) => has(k));
+  if (!tabs.length) return '';
+  return `<div class="mtabs">${tabs.map(([k, l]) => `<button data-mt="${k}" class="${k === mTab ? 'on' : ''}">${l}</button>`).join('')}</div>` + parts[mTab].html;
+}
+// Перейти к своему турниру в «Моих турнирах»: открыть нужную вкладку и подсветить карточку
+function showMine(code) {
+  const p = (role === 'org' ? ORGP : PART).map(partOf).find(x => x.code === code);
+  if (p) mTab = p.out ? 'done' : p.st;
+  drawMine(); show('tours'); history.replaceState(null, '', '#tours');
+  const c = document.querySelector(`#tlist [data-code="${code}"]`);
+  if (c) { c.scrollIntoView({block: 'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
 }
 function drawMine() {
   const box = document.getElementById('tlist');
   if (!HT.length) { box.innerHTML = '<div class="stub">Загружаем турниры…</div>'; return; }
   if (role === 'player') {
     const P = PART.map(partOf), by = st => P.filter(p => p.st === st).sort((a, b) => a.start < b.start ? -1 : 1);
-    const live = by('live').sort((a, b) => !!a.out - !!b.out), soon = by('soon'), done = by('done').reverse();
-    box.innerHTML = (live.length ? `<div class="sec">Идут</div><div class="plist">${live.map(liveCard).join('')}</div>` : '')
-      + (soon.length ? `<div class="sec">Скоро</div><div class="plist">${soon.map(soonCard).join('')}</div>` : '')
-      + (done.length ? `<div class="sec">Прошедшие</div><div class="pplist">${done.map(pastRow).join('')}</div>` : '')
+    // Игрок закончил, а турнир ещё идёт — для него турнир завершён: во вкладке «Завершённые», сверху, с пометкой «турнир ещё идёт»
+    const live = by('live').filter(p => !p.out), soon = by('soon'), done = [...by('live').filter(p => p.out), ...by('done').reverse()];
+    box.innerHTML = mineView({
+        live: {n: live.length, html: `<div class="plist">${live.map(liveCard).join('')}</div>`},
+        soon: {n: soon.length, html: `<div class="plist">${soon.map(soonCard).join('')}</div>`},
+        done: {n: done.length, html: `<div class="pplist">${done.map(pastRow).join('')}</div>`}})
       || '<div class="hempty"><b>Турниров пока нет</b>Когда организатор внесёт вас в турнир на сайте, он появится здесь</div>';
     return;
   }
@@ -815,13 +840,14 @@ function drawMine() {
   const opast = p => `<button class="prow2 orow" data-code="${p.code}" data-q="${esc(p.q)}"><span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}</small></span>${CHEV}</button>`;
   const live = ob('live'),
     soon = ob('soon'), done = ob('done').reverse();
-  box.innerHTML = (live.length ? `<div class="sec">Идут</div><div class="plist">${live.map(olive).join('')}</div>` : '')
-    + (soon.length ? `<div class="sec">Скоро</div><div class="plist">${soon.map(osoon).join('')}</div>` : '')
-    + (done.length ? `<button class="sec secbtn" data-past>Прошедшие · ${done.length}${CHEV_D}</button>` + (orgPastOpen ? `<div class="pplist">${done.map(opast).join('')}</div>` : '') : '')
+  box.innerHTML = mineView({
+      live: {n: live.length, html: `<div class="plist">${live.map(olive).join('')}</div>`},
+      soon: {n: soon.length, html: `<div class="plist">${soon.map(osoon).join('')}</div>`},
+      done: {n: done.length, html: `<div class="pplist">${done.map(opast).join('')}</div>`}})
     || '<div class="hempty"><b>Турниров пока нет</b>Создайте турнир на сайте padel.select — он появится здесь</div>';
 }
 // Турниры организатора (клуб «Станционная»). pairs у 4daf356d, da36e9c5, 295a92ea — из данных сайта; day — демо.
-let orgPastOpen = false;
+// (раньше «Прошедшие» у организатора сворачивались — теперь это вкладка «Завершённые»)
 const ORGP = [
   {code: '4daf356d', pairs: 23, day: {played: 7, total: 18}},
   {code: 'o1', title: 'Лига «Станционной»', dates: '1 сентября – 30 ноября', start: '2026-09-01', end: '2026-11-30', st: 'live', pairs: 16, day: {off: '2 октября'}, venue: 'Padel Tennis Club Станционная', city: 'Новосибирск', cat: 'Лига'},
@@ -852,7 +878,7 @@ function openTour(q, from, tab) {
   tview.classList.add('on');
 }
 document.getElementById('tlist').addEventListener('click', e => {
-  if (e.target.closest('[data-past]')) { orgPastOpen = !orgPastOpen; return drawMine(); }
+  const mt = e.target.closest('[data-mt]'); if (mt) { mTab = mt.dataset.mt; drawMine(); document.querySelector('section[data-s="tours"]').scrollTop = 0; return; }
   const c = e.target.closest('[data-q]'); if (!c) return;
   const t = ALLT().find(x => x.q === c.dataset.q);
   if (!c.dataset.q || (t && t.demo)) return toast('Демо-турнир: страницы у него в прототипе нет');
@@ -1017,10 +1043,7 @@ function tapTour(q, from) {
   const t = ALLT().find(x => x.q === q);
   // Игрок нажал на свой турнир на главной — ведём во вкладку «Мои турниры» и подсвечиваем его карточку
   if (t && myTour(t.code)) {
-    show('tours'); history.replaceState(null, '', '#tours');
-    const c = document.querySelector(`#tlist [data-code="${t.code}"]`);
-    if (c) { c.scrollIntoView({block: 'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
-    return;
+    return showMine(t.code);
   }
   // Город на главной меняет только сам человек (кнопка города). При первом запуске у всех — «Все города».
   if (t && t.demo) { drawHome(); return toast('Демо-турнир: страницы у него в прототипе нет'); }
@@ -1616,9 +1639,7 @@ function goNotif(n) {
   const r = nRead(); r[n.id] = 1; nSave(r); drawHome();
   el('nview').classList.remove('on'); el('push').classList.remove('on');
   if (n.go.chat) return openChat(n.go.chat, tourTitle(n.go.chat) || 'Турнир', 'notif');
-  show('tours'); history.replaceState(null, '', '#tours');
-  const c = document.querySelector(`#tlist [data-code="${n.go.mine}"]`);
-  if (c) { c.scrollIntoView({block: 'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+  showMine(n.go.mine);
 }
 document.querySelector('.screens').addEventListener('click', e => { if (e.target.closest('[data-notif]')) openNotif(); });
 el('nback').addEventListener('click', () => el('nview').classList.remove('on'));
