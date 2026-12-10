@@ -96,7 +96,7 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .tc h3{margin:10px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:20px;line-height:1.1;text-transform:uppercase}
 .tc .venue{margin-top:8px;font-size:13px;color:var(--muted)}
 
-/* Главная (2026-12-10) = все турниры: шапка с городом и «Войти»/аватаром, поиск, вкладки «Идут / Скоро / Прошедшие».
+/* Главная (2026-12-10) = все турниры: шапка с городом и «Войти»/аватаром, кнопки «Дата · Все · Сегодня» (поиска нет).
    Неделя с точками убрана: у игрока 1–2 турнира в месяц, неделя почти всегда пустая. */
 /* Шапка главной — по мотивам Lunda: на фоне страницы, без тёмной полосы; слева «Ваш город», справа спокойная «Войти» или аватар */
 .hhead{display:flex;align-items:center;gap:10px;min-height:62px;padding:16px 16px 4px;background:var(--bg);position:sticky;top:0;z-index:2}
@@ -145,7 +145,13 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .tc .tch{display:flex;align-items:center;gap:8px;margin-top:10px}
 .tc .cat{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:4px;background:var(--chip);border:1px solid var(--line-strong);font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--soft)}
 .tc .part{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;background:rgba(138,232,31,.12);color:var(--lime);font-size:11px;font-weight:700}
-.tc h3{margin-top:8px}
+.tc h3{margin-top:0}
+.tc .tdone{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-bottom:8px;border-radius:6px;background:var(--chip);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pc .torg,.tc .torg{margin-top:6px;font-size:13px;color:var(--muted)}
+.pc .torg b,.tc .torg b{font-weight:600;color:var(--lime)}
+.pc .tln,.tc .tln{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:13.5px;color:var(--soft);line-height:1.35}
+.pc .tln+.tln,.tc .tln+.tln{margin-top:5px}
+.pc .tln svg,.tc .tln svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--muted)}
 .tc .venue{margin-top:6px}
 .hempty{margin:24px 24px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
 .hempty b{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
@@ -153,24 +159,36 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .plist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
 .pc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .pc:active{background:#15262a}
+.pc.live,.pc.out,.pc.soon,.pc.oc{padding:16px}
 .pc.live{border-color:rgba(138,232,31,.35)}
+.pc .pmine{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pc .pmine>.ppos,.pc .pmine>.pout{margin-top:0}
+.pc .plive{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--live)}
+.pc .plive::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live)}
+.pc.live .kick,.pc.out .kick{margin-bottom:-2px}
 .pc.flash,.prow2.flash{animation:pflash 1.6s ease}
 @keyframes pflash{0%,35%{box-shadow:0 0 0 2px var(--lime);background:rgba(138,232,31,.12)}100%{box-shadow:0 0 0 0 transparent}}
 .pc .pstage{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--lime)}
 .pc h3{margin:8px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:19px;line-height:1.12;text-transform:uppercase}
 .pc .pdiv{margin-top:5px;font-size:13.5px;color:var(--soft)}
-.pc .ppos{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip)}
-.pc .ppos::after{content:"Таблица ›";margin-left:auto;font-size:12.5px;font-weight:600;color:var(--lime)}
+.pc .ppos{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pc .ppos>span:first-child{flex:1;min-width:0;width:auto;font-size:inherit;color:var(--ink)}
+.pc .ppos>span:first-child small{display:block;margin-top:2px}
+.pc .pnl{font-size:14px;color:var(--muted);line-height:1.35}
+.pc .pnl b{font-weight:600;color:var(--ink)}
+.pc .pnl.bad b{color:#f0a59f}
+.pc .ppos::after{content:"Таблица ›";margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted)}
 .pc .ppos span{font-size:12px;color:var(--muted);width:100%}
-.pc .ppos b{font-size:16px}
+.pc .ppos b{font-size:15px;font-weight:600}
 .pc .ppos small{font-size:12.5px;color:var(--muted)}
-.pc .pnext{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.pc .pnk{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+.pc .pnext{margin-top:12px}
+.pc .pnk{font-size:12.5px;font-weight:500;color:var(--muted)}
 .pc .pnt{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
-.pc .pnt .d{font-size:15px;font-weight:700}
-.pc .pnt .tm{font-family:var(--display);font-weight:900;font-size:28px;line-height:1}
-.pc .pnt .ct{font-size:13px;font-weight:800;color:var(--lime-ink);background:var(--lime);border-radius:5px;padding:2px 8px}
-.pc .vs{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.35}
+.pc .pnt .d{font-size:15px;font-weight:600;color:var(--soft);padding-bottom:2px}
+.pc .pnt .tm{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--lime)}
+.pc .pnt .ct{font-size:15px;font-weight:600;color:var(--soft);padding-bottom:2px}
+.pc .pnt .ct::before{content:"·";margin-right:10px;color:var(--dim)}
+.pc .vs{margin-top:3px;font-size:13px;color:var(--muted);line-height:1.35}
 .pc .vs b{color:var(--ink);font-weight:600}
 .pc .upd{margin-top:8px;font-size:11.5px;color:var(--dim)}
 .pc .pstage.dim{color:var(--muted)}
@@ -178,8 +196,8 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .pc .pnt .aft{font-size:16px;font-weight:700;line-height:1.25}
 .pc .pnt .aft small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
 .pc .dly{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:6px;background:rgba(229,115,107,.14);color:#f0a59f;font-size:12px;font-weight:600}
-.pc .pout{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip)}
-.pc .pout b{display:block;font-size:15px}
+.pc .pout{margin-top:10px}
+.pc .pout b{display:block;font-size:15px;font-weight:600}
 .pc .pout span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
 .pc .pfirst{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pc .pfirst span{display:block;font-size:12px;color:var(--muted)}
@@ -208,19 +226,23 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 .pc .osch.ok{background:rgba(138,232,31,.12);color:var(--lime)}
 .pc .oday{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pc .onow{font-size:13px;color:var(--soft)}
-.asearch{display:flex;align-items:center;gap:8px;margin:12px 16px 0;height:44px;background:var(--card);border:1px solid transparent;border-radius:22px;padding:0 14px}
-.asearch:focus-within{border-color:var(--lime)}
-.asearch svg{width:18px;height:18px;color:var(--dim);flex:none}
-.asearch input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 15px var(--sans)}
-/* Вкладки «Идут / Скоро / Прошедшие» — лёгкие: текст и зелёная полоска под выбранной, общая тонкая линия снизу */
-.arow{display:flex;align-items:center;margin:8px 16px 14px;border-bottom:1px solid var(--line)}
-.atabs{display:flex;gap:22px}
-.atabs button{position:relative;height:42px;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600;color:var(--muted)}
-.atabs button[hidden],.arow[hidden]{display:none}
-.atabs button small{font-size:12px;font-weight:600;color:var(--dim)}
-.atabs button.on{color:var(--ink)}
-.atabs button.on small{color:var(--lime)}
-.atabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--lime)}
+/* Кнопки над списком — как фильтры на странице турнира сайта (.fchip): обводка, скругление, выбранная залита лаймом */
+.achips{display:flex;gap:8px;margin:12px 0 16px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.achips::-webkit-scrollbar{display:none}
+.achips button{flex:none;height:40px;display:flex;align-items:center;gap:7px;padding:0 16px;border:1px solid var(--line-strong);border-radius:20px;background:transparent;color:var(--soft);font-weight:600;font-size:14px;white-space:nowrap}
+.achips button svg{width:17px;height:17px}
+.achips button.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.achips button[hidden]{display:none}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px}
+.calh b{font-size:17px;text-transform:capitalize}
+.csheet .calh button{width:40px;height:40px;padding:0;border:0;justify-content:center;font-size:24px;color:var(--soft)}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);padding:0 12px}
+.calw span{text-align:center;font-size:12px;color:var(--dim);padding:4px 0}
+.csheet .calg button{position:relative;height:44px;padding:0;border:0;justify-content:center;font-size:15px;font-weight:600;border-radius:10px}
+.csheet .calg button.out{visibility:hidden}
+.csheet .calg button.td{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.csheet .calg button.on{background:var(--lime);color:var(--lime-ink)}
+.calnote{margin:10px 20px 0;font-size:12.5px;color:var(--dim)}
 /* Выбор города — окно снизу */
 .csheet{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
 .csheet.on{display:flex}
@@ -542,8 +564,7 @@ nav.tabbar button.on{color:var(--lime)}
   <div class="screens">
     <section class="screen" data-s="home">
       <header class="hhead" id="homeHead"></header>
-      <label class="asearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="aSearch" type="search" placeholder="Название турнира" autocomplete="off"></label>
-      <div class="arow"><div class="atabs" id="aTabs"><button data-t="live">Идут <small></small></button><button data-t="soon">Скоро <small></small></button><button data-t="done">Прошедшие <small></small></button></div></div>
+      <div class="achips" id="aTabs"><button data-t="date" class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Дата</span></button><button data-t="all">Все</button><button data-t="today">Сегодня</button></div>
       <div id="aList"><div class="stub">Загружаем турниры…</div></div>
     </section>
     <section class="screen" data-s="tours">
@@ -664,6 +685,7 @@ nav.tabbar button.on{color:var(--lime)}
   <input type="file" id="photoIn" accept="image/*" hidden>
   <div class="sheet" id="sheet"><div class="box"><div class="grab"></div><h3 id="docTitle"></h3><div class="doc" id="docBody"></div><button class="btn" id="docOk">Понятно</button></div></div>
 
+  <div class="csheet" id="dateSheet"><div class="box"><div class="calh"><button data-m="-1" aria-label="Раньше">‹</button><b id="calT"></b><button data-m="1" aria-label="Позже">›</button></div><div class="calw"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div class="calg" id="calG"></div></div></div>
   <div class="csheet" id="citySheet"><div class="box"><h3>Город</h3><div id="cityList"></div></div></div>
   <!-- Уведомления: экран со списком и пуш-баннер сверху -->
   <div class="cview nview" id="nview">
@@ -727,25 +749,32 @@ function nextTime(n) {
     : `<span class="tm">${n.mode === 'not_before' ? '<small>не раньше</small>' : ''}${n.time}</span>${n.court ? `<span class="ct">${n.court}</span>` : ''}`;
   return `<div class="pnt"><span class="d">${n.when}</span>${tm}</div>`;
 }
+// Следующий матч одной строкой, без выделения: «Следующий матч: сегодня, не раньше 19:30 · Корт 3»
+function nextLine(n) {
+  const when = n.when.toLowerCase();
+  const t = n.mode === 'after' ? `${when}, после матча${n.court ? ' на корте ' + n.court.replace(/\D/g, '') : ''}, примерно в ${n.time}`
+    : `${when}, ${n.mode === 'not_before' ? 'не раньше ' : 'в '}${n.time}${n.court ? ' · ' + n.court : ''}`;
+  return `<div class="pnl">Следующий матч: <b>${esc(t)}</b></div>`;
+}
 function liveCard(p) {
   const n = p.next;
-  const stage = STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : '';
-  const kick = p.out ? `<span class="status">Вы закончили</span><span class="pstage dim">Турнир ещё идёт</span>` : `<span class="status live">Live</span>${stage}`;
+  // LIVE и стадия остаются, но LIVE маленький и спокойный — чтобы не бросался в глаза
+  const kick = p.out ? '<span class="pstage dim">Вы закончили · турнир ещё идёт</span>' : `<span class="plive">Live</span>${STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : ''}`;
   const body = p.out
     ? `<div class="pout"><b>${esc(p.out)}</b><span>${esc(p.outNote || '')}</span></div>`
-    : `<div class="ppos" data-tab="table"><b>${esc(p.pos)}</b><small>${esc(p.posNote || '')}</small></div>` + (n ? `
-      <div class="pnext"><div class="pnk">Следующий матч</div>${nextTime(n)}
-        <div class="vs">против <b>${esc(n.opp)}</b></div></div>` : '');
+    : `<div class="ppos" data-tab="table"><span><b>${esc(p.pos)}</b><small>${esc(p.posNote || '')}</small></span></div>` + (n ? `
+      <div class="pnext">${nextLine(n)}<div class="vs">против <b>${esc(n.opp)}</b></div></div>` : '');
   return `<button class="pc${p.out ? ' out' : ' live'}" data-code="${p.code}" data-q="${esc(p.q)}">
-    <div class="kick">${kick}</div>
-    <h3>${esc(p.title)}</h3>${body}</button>`;
+    ${kick ? `<div class="kick">${kick}</div>` : ''}
+    <h3>${esc(p.title)}</h3>${tinfo(p, true)}<div class="pmine">${body}</div></button>`;
 }
+// «Скоро» — как идущие (2026-12-10): «через N дней», название, строки как на главной, ниже одной строкой первый матч
 function soonCard(p) {
   const d = daysTo(p.start);
   return `<button class="pc soon" data-code="${p.code}" data-q="${esc(p.q)}">
     <div class="kick"><span class="pstage">${d === 0 ? 'Сегодня' : d === 1 ? 'Завтра' : 'Через ' + d + ' ' + plural(d, 'день', 'дня', 'дней')}</span></div>
-    <h3>${esc(p.title)}</h3>
-    <div class="pfirst">${p.first ? `<span>Первый матч</span><b>${esc(p.first)}</b>` : '<span>Первый матч</span><i>Время появится, когда организатор составит расписание</i>'}</div></button>`;
+    <h3>${esc(p.title)}</h3>${tinfo(p, true)}
+    <div class="pmine"><div class="pnl">Первый матч: ${p.first ? `<b>${esc(p.first)}</b>` : 'время появится, когда организатор составит расписание'}</div></div></button>`;
 }
 function pastRow(p) {
   const pl = String(p.place), medal = {1: 'g', 2: 's', 3: 'b'}[pl] || '';
@@ -774,15 +803,15 @@ function drawMine() {
   // Строка дня — только то, что можно посчитать из данных сайта: сколько матчей сегодня по расписанию и у скольких внесён счёт.
   // «Счёт не внесён», «сейчас на кортах», «всё по расписанию» и задержки не показываем: начала и конца матча сайт не фиксирует.
   const day = p => { const d = p.day || {};
-    return `<div class="oday"><div class="onow">${d.off ? `Сегодня матчей нет · следующий игровой день ${d.off}` : `Сегодня ${mt(d.total)} · сыграно ${d.played}`}</div></div>`; };
+    return `<div class="pmine"><div class="pnl">${d.off ? `Сегодня матчей нет · следующий игровой день <b>${d.off}</b>` : `Сегодня <b>${mt(d.total)}</b> · сыграно <b>${d.played}</b>`}</div></div>`; };
   const olive = p => `<button class="pc oc live" data-code="${p.code}" data-q="${esc(p.q)}">
-      <div class="kick"><span class="status live">Live</span>${STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : ''}</div>
-      <h3>${esc(p.title)}</h3><div class="ometa">${esc(p.dates)} · ${nm(p.pairs)}</div>${day(p)}</button>`;
+      <div class="kick"><span class="plive">Live</span>${STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : ''}</div>
+      <h3>${esc(p.title)}</h3>${tinfo(p, true, true)}${day(p)}</button>`;
   const osoon = p => { const d = daysTo(p.start);
     return `<button class="pc oc soon" data-code="${p.code}" data-q="${esc(p.q)}">
       <div class="kick"><span class="pstage">${d === 0 ? 'Сегодня' : d === 1 ? 'Завтра' : 'Через ' + d + ' ' + plural(d, 'день', 'дня', 'дней')}</span></div>
-      <h3>${esc(p.title)}</h3><div class="ometa">${esc(p.dates)} · записано ${nm(p.pairs)}</div>
-      <div class="osch ${p.sched ? 'ok' : d <= 3 ? 'bad' : ''}">${p.sched ? 'Расписание составлено' : 'Расписание ещё не составлено'}</div></button>`; };
+      <h3>${esc(p.title)}</h3>${tinfo(p, true, true)}
+      <div class="pmine"><div class="pnl${!p.sched && d <= 3 ? ' bad' : ''}">${p.sched ? 'Расписание <b>составлено</b>' : 'Расписание <b>ещё не составлено</b>'}</div></div></button>`; };
   const opast = p => `<button class="prow2 orow" data-code="${p.code}" data-q="${esc(p.q)}"><span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}</small></span>${CHEV}</button>`;
   const live = ob('live'),
     soon = ob('soon'), done = ob('done').reverse();
@@ -795,7 +824,7 @@ function drawMine() {
 let orgPastOpen = false;
 const ORGP = [
   {code: '4daf356d', pairs: 23, day: {played: 7, total: 18}},
-  {code: 'o1', title: 'Лига «Станционной»', dates: '1 сентября – 30 ноября', start: '2026-09-01', st: 'live', pairs: 16, day: {off: '2 октября'}},
+  {code: 'o1', title: 'Лига «Станционной»', dates: '1 сентября – 30 ноября', start: '2026-09-01', end: '2026-11-30', st: 'live', pairs: 16, day: {off: '2 октября'}, venue: 'Padel Tennis Club Станционная', city: 'Новосибирск', cat: 'Лига'},
   {code: 'da36e9c5', pairs: 24, day: {played: 12, total: 30}},
   {code: 'd1', pairs: 32, sched: true},
   {code: 'd3', pairs: 18, sched: false},
@@ -830,7 +859,7 @@ document.getElementById('tlist').addEventListener('click', e => {
   openTour(c.dataset.q, 'Мои турниры', e.target.closest('[data-tab]') ? 'table' : '');
 });
 
-// ---- Главная = все турниры: город, поиск, вкладки Идут / Скоро / Прошедшие ----
+// ---- Главная = все турниры: город, кнопки Дата / Все / Сегодня (поиск и «Завтра» убраны 2026-12-10) ----
 // Решения 2026-12-10 по референсам (padel.ru, Lunda): в приложении только турниры — главная сразу показывает турниры, без плиток;
 // неделя с точками убрана; без баннеров и чек-листа. Прошедшие — только на экране «Все турниры».
 // Синхронизация с сайтом: турниры читаются из данных страницы турнира (тот же блок <script id="data">, что на сайте из /api/public).
@@ -847,7 +876,10 @@ function fromSite(t) {
   const start = t.dateStart, end = addD(start, t.dayLabels.length - 1), st = stOf(start, end);
   const city = (t.venueCity || '').toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
   return {code: t.code, q: 't=' + t.code + (st === 'done' ? '&finished=1' : ''), st, start, end,
-    title: t.title, city, dates: t.datesLabel.replace(/\s*\d{4}$/, ''), cat: t.category, venue: t.venueName};
+    title: t.title, city, dates: t.datesLabel.replace(/\s*\d{4}$/, ''), cat: t.category, venue: t.venueName,
+    // Начало — время первого матча первого дня из расписания сайта (дни на сайте считаются с 1)
+    pairs: Array.isArray(t.pairs) ? t.pairs.length : Object.keys(t.pairs || {}).length,
+    time: (t.matches || []).filter(m => m.day === 1 && m.time).map(m => m.time).sort()[0] || ''};
 }
 // Демо-турниры только для стенда: в данных сайта все турниры из Новосибирска и на «сегодня» нет предстоящих.
 // Страницы у них нет — по нажатию подсказка. Клубы вымышленные.
@@ -859,7 +891,21 @@ const DEMO = [
   ['d5', 'Открытый кубок столицы', 'Москва', '2026-09-25', '2026-09-27', '25–27 сентября', 'ФПР 500', 'Падел-клуб «Северный»'],
   ['d6', 'Осенний турнир «Северного»', 'Москва', '2026-10-02', '2026-10-04', '2–4 октября', 'ФПР 250', 'Падел-клуб «Северный»'],
   ['d7', 'Кубок Казани', 'Казань', '2026-10-09', '2026-10-10', '9–10 октября', 'ФПР 250', 'Падел-центр «Волга»']
-].map(([code, title, city, start, end, dates, cat, venue]) => ({code, q: 'demo=' + code, demo: true, st: stOf(start, end), start, end, title, city, dates, cat, venue}));
+].map(([code, title, city, start, end, dates, cat, venue]) => ({code, q: 'demo=' + code, demo: true, st: stOf(start, end), start, end, title, city, dates, cat, venue, time: '10:00', pairs: {d1: 32, d2: 20, d3: 18, d4: 28, d5: 24, d6: 16, d7: 12}[code]}));
+// Организатор турнира. В данных страницы сайта отдельного поля нет (у одного турнира он только в тексте описания),
+// поэтому в демо — словарь; в приложении — из аккаунта, который создал турнир на сайте.
+const ORG_OF = {'295a92ea': 'Федерация падела Новосибирска', '94ddeebe': 'FREEDOM PADEL', '4daf356d': 'Кравченко Дмитрий', 'da36e9c5': 'Кравченко Дмитрий',
+  d1: 'Кравченко Дмитрий', d2: 'Федерация падела Новосибирска', d3: 'Кравченко Дмитрий', d4: 'Федерация падела Новосибирска',
+  d5: 'Падел-клуб «Северный»', d6: 'Падел-клуб «Северный»', d7: 'Падел-центр «Волга»'};
+// Время: дни недели — для турниров до 4 дней («Сб–Вс, 26–27 сентября»), у длинных лиг — только даты; плюс время начала
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const whenOf = t => { const n = Math.round((dOf(t.end) - dOf(t.start)) / 864e5);
+  const wd = n === 0 ? WD[dOf(t.start).getDay()] + ', ' : n <= 3 ? `${WD[dOf(t.start).getDay()]}–${WD[dOf(t.end).getDay()]}, ` : '';
+  return wd + t.dates + (t.time && n <= 3 ? ` · начало в ${t.time.replace(/^0/, '')}` : ''); };
+const CUP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3M16 6h2.5a2.5 2.5 0 0 1-2.6 3M12 12v4M9 20h6"/></svg>';
+const PPL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.9-3 3.2-4.6 6-4.6s5.1 1.6 6 4.6M16 5.3a3.3 3.3 0 0 1 0 6.4M17.5 14.9c1.8.5 3 1.9 3.5 4.6"/></svg>';
+const CAL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 const ALLT = () => [...HT, ...DEMO];
 // Стадия идущего турнира (демо; в приложении — из данных сайта)
 const STAGE = {'94ddeebe': '8-й тур', '4daf356d': 'полуфиналы', 'da36e9c5': 'групповой этап', d5: '1/4 финала'};
@@ -869,11 +915,18 @@ const stLine = t => t.st === 'live' ? `<span class="status live">Live</span>${ST
   : t.st === 'soon' ? `<span class="status">Скоро</span><span class="stg">${(n => n === 1 ? 'Завтра' : `Через ${n} ${plural(n, 'день', 'дня', 'дней')}`)(daysTo(t.start))}</span>`
   : '<span class="status">Завершён</span>';
 // Карточка: статус и стадия, название, даты · клуб (город — когда выбраны все города или поиск), категория, «Вы участвуете»
-const hcard = (t, withCity, noPart) => `<button class="tc" data-q="${esc(t.q)}">
-  <div class="tst">${stLine(t)}</div>
-  <h3>${esc(t.title)}</h3>
-  <div class="venue">${esc(t.dates)} · ${withCity ? esc(t.city) + ', ' : ''}${esc(t.venue)}</div>
-  <div class="tch"><span class="cat">${esc(t.cat)}</span>${!noPart && !t.demo && myTour(t.code) ? '<span class="part">Вы участвуете</span>' : ''}</div></button>`;
+// Карточка (2026-12-10, по замечанию заказчика): название, организатор, время, место, категория ФПР, участники. Без LIVE, стадии и категории — вкладка и так говорит, идёт ли турнир.
+// Завершённые турниры (видны, если в «Дате» выбран прошедший день) — с пометкой «Завершён» над названием
+// Строки карточки турнира: организатор, время, место, категория, участники — общие для главной и «Моих турниров»
+const tinfo = (t, withCity, noOrg) => `
+  ${!noOrg && ORG_OF[t.code] ? `<div class="torg">Организатор <b>${esc(ORG_OF[t.code])}</b></div>` : ''}
+  <div class="tln">${CAL_ICO}<span>${esc(whenOf(t))}</span></div>
+  <div class="tln">${PIN_ICO}<span>${esc(t.venue)}${withCity ? ' · ' + esc(t.city) : ''}</span></div>
+  ${t.cat ? `<div class="tln">${CUP_ICO}<span>${/^ФПР/.test(t.cat) ? 'Турнир ' + esc(t.cat) : esc(t.cat)}</span></div>` : ''}
+  ${t.pairs ? `<div class="tln">${PPL_ICO}<span>${t.pairs * 2} ${plural(t.pairs * 2, 'участник', 'участника', 'участников')}</span></div>` : ''}`;
+const hcard = (t, withCity, noPart) => `<button class="tc${t.st === 'done' ? ' done' : ''}" data-q="${esc(t.q)}">${t.st === 'done' ? '<div class="tdone">Завершён</div>' : ''}
+  <h3>${esc(t.title)}</h3>${tinfo(t, withCity)}
+  ${!noPart && !t.demo && myTour(t.code) ? '<div class="tch"><span class="part">Вы участвуете</span></div>' : ''}</button>`;
 
 // Город: по умолчанию — город последнего открытого турнира, иначе «Все города». Геолокацию не спрашиваем.
 const ALL_C = 'Все города';
@@ -883,15 +936,19 @@ const inCity = t => city === ALL_C || t.city === city;
 const CHEV_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
-// Главная = все турниры (решение 2026-12-10): поиск по названию (во всех городах), вкладки Идут / Скоро / Прошедшие.
+// Главная = все турниры (решение 2026-12-10): без поиска, кнопки «Дата · Все · Сегодня · Завтра» (вместо вкладок Идут/Скоро/Прошедшие — замечание заказчика: негибко).
 // Свои турниры у участника и организатора — во вкладке «Мои турниры», на главной отдельного блока нет.
-let aTab = 'live', aQ = '';
+let aTab = 'all', aQ = '', aDate = '', calM = '';
+// Идёт ли турнир в день d; подписи дня
+const onDay = (t, d) => t.start <= d && d <= t.end;
+const TOM = () => addD(TODAY, 1);
+const dayLbl = d => d === TODAY ? 'Сегодня' : d === TOM() ? 'Завтра' : ruDate(d);
 function drawHome() {
   const r = role || '';
   const nm = r === 'org' ? ORG_NAME.split(' ').slice(0, 2).reverse().join(' ') : me;
   const ini = nm.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
   // Аватар — слева от заголовка, справа колокольчик (у зрителя аватара нет, справа «Войти»)
-  const ava = r === 'player' || r === 'org' ? `<button class="hava" data-go="profile" aria-label="Профиль">${prof.photo ? `<img src="${prof.photo}" alt="">` : esc(ini)}</button>` : '';
+  const ava = r === 'player' || r === 'org' ? `<div class="hava">${prof.photo ? `<img src="${prof.photo}" alt="">` : esc(ini)}</div>` : '';
   const right = r === 'player' || r === 'org' ? `<div class="hright">${bellBtn()}</div>`
       : '<button class="hlogin" data-out><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M5 20c1.1-3.4 3.8-5.2 7-5.2s5.9 1.8 7 5.2"/></svg>Войти</button>';
   document.getElementById('homeHead').innerHTML = ava + `<button class="cityb" id="cityBtn"><small>Турниры</small><span>${city === ALL_C ? 'Во всех городах' : esc(city)}<i>${CHEV_D}</i></span></button>` + right;
@@ -902,21 +959,46 @@ function drawHome() {
   drawAllView();
 }
 function drawAllView() {
+  // «Все» — идущие и будущие (прошедшие — через «Дату»); «Сегодня»/дата — турниры, которые идут в этот день.
+  // «Сегодня» без турниров не показываем.
   const q = aQ.trim().toLowerCase(), base = q ? ALLT().filter(t => t.title.toLowerCase().includes(q)) : ALLT().filter(inCity);
-  const cnt = st => base.filter(t => t.st === st).length;
-  // Вкладки без турниров не показываем (нет прошедших — нет вкладки «Прошедшие»). Если выбранная опустела — переходим на первую непустую.
-  const has = st => cnt(st) > 0;
-  if (!has(aTab)) aTab = ['live', 'soon', 'done'].find(has) || aTab;
-  document.querySelectorAll('#aTabs button').forEach(b => { b.hidden = !has(b.dataset.t); b.classList.toggle('on', b.dataset.t === aTab); b.querySelector('small').textContent = cnt(b.dataset.t); });
-  document.querySelector('.arow').hidden = !['live', 'soon', 'done'].some(has);
-  const l = base.filter(t => t.st === aTab).sort((a, b) => (a.start < b.start ? -1 : 1) * (aTab === 'done' ? -1 : 1));
-  const none = !base.length ? 'Турниров пока нет' : {live: 'Сейчас турниров нет', soon: 'Предстоящих турниров нет', done: 'Прошедших турниров нет'}[aTab];
+  const has = d => base.some(t => onDay(t, d));
+  if (aTab === 'today' && !has(TODAY)) aTab = 'all';
+  document.querySelectorAll('#aTabs button').forEach(b => {
+    const k = b.dataset.t; b.hidden = k === 'today' && !has(TODAY);
+    b.classList.toggle('on', k === aTab);
+    if (k === 'date') b.querySelector('span').textContent = aTab === 'date' ? dayLbl(aDate) : 'Дата';
+  });
+  const d = selDay();
+  const rank = t => ({live: 0, soon: 1, done: 2})[t.st];
+  const l = base.filter(t => d ? onDay(t, d) : q || t.st !== 'done')
+    .sort((a, b) => rank(a) - rank(b) || (a.start < b.start ? -1 : 1) * (a.st === 'done' ? -1 : 1));
+  const none = d ? `${dayLbl(d)} турниров нет` : 'Турниров пока нет';
   document.getElementById('aList').innerHTML = q && !base.length ? `<div class="hempty"><b>Ничего не нашли</b>Поиск идёт по названию во всех городах</div>`
     : l.length ? `<div class="tlist">${l.map(t => hcard(t, !!q || city === ALL_C)).join('')}</div>`
     : `<div class="hempty"><b>${none}</b>${q || city === ALL_C ? '' : 'в городе ' + esc(city)}</div>`;
 }
-// Вкладка по умолчанию — первая непустая: идут → скоро → прошедшие
-const firstTab = () => { const L = ALLT().filter(inCity); return ['live', 'soon', 'done'].find(st => L.some(t => t.st === st)) || 'live'; };
+const firstTab = () => 'all';
+
+// Календарь «Дата»: месяц без точек (убраны 2026-12-10); класс has — дни с турнирами, нужен только для «Сегодня», можно листать назад — так смотрят прошедшие
+function drawCal() {
+  const m = dOf(calM), y = m.getFullYear(), mo = m.getMonth(), first = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate();
+  const L = ALLT().filter(inCity);
+  document.getElementById('calT').textContent = m.toLocaleDateString('ru-RU', {month: 'long', year: 'numeric'}).replace(' г.', '');
+  let h = '<button class="out"></button>'.repeat(first);
+  for (let i = 1; i <= n; i++) { const k = kOf(new Date(y, mo, i));
+    h += `<button data-d="${k}" class="${L.some(t => onDay(t, k)) ? 'has' : ''}${k === TODAY ? ' td' : ''}${k === selDay() ? ' on' : ''}">${i}</button>`; }
+  document.getElementById('calG').innerHTML = h;
+}
+const selDay = () => aTab === 'today' ? TODAY : aTab === 'date' ? aDate : '';
+function openCal() { const b = selDay() || TODAY; calM = b.slice(0, 8) + '01'; drawCal(); document.getElementById('dateSheet').classList.add('on'); }
+document.getElementById('dateSheet').addEventListener('click', e => {
+  const s = document.getElementById('dateSheet'), mv = e.target.closest('[data-m]'), d = e.target.closest('[data-d]');
+  if (mv) { const m = dOf(calM); m.setMonth(m.getMonth() + +mv.dataset.m); calM = kOf(m); return drawCal(); }
+  if (d) { aDate = d.dataset.d; const any = d.classList.contains('has');
+    aTab = any && aDate === TODAY ? 'today' : 'date'; s.classList.remove('on'); return drawAllView(); }
+  if (e.target === s) s.classList.remove('on');
+});
 
 // Выбор города — окно снизу
 function openCities() {
@@ -956,16 +1038,8 @@ fetch('public-tournament-mobile.html').then(r => r.text()).then(html => {
 document.querySelector('section[data-s="home"]').addEventListener('click', e => {
   if (e.target.closest('#cityBtn')) return openCities();
   const g = e.target.closest('[data-go]'); if (g) return show(g.dataset.go);
-  const tb = e.target.closest('#aTabs [data-t]'); if (tb) { aTab = tb.dataset.t; return drawAllView(); }
+  const tb = e.target.closest('#aTabs [data-t]'); if (tb) { if (tb.dataset.t === 'date') return openCal(); aTab = tb.dataset.t; return drawAllView(); }
   const c = e.target.closest('[data-q]'); if (c) tapTour(c.dataset.q, 'Главная');
-});
-document.getElementById('aSearch').addEventListener('input', e => {
-  aQ = e.target.value;
-  // При поиске открываем вкладку, где есть результаты
-  const q = aQ.trim().toLowerCase(), f = ALLT().filter(t => t.title.toLowerCase().includes(q));
-  if (q && !f.some(t => t.st === aTab)) { const s = ['live', 'soon', 'done'].find(st => f.some(t => t.st === st)); if (s) aTab = s; }
-  if (!q) aTab = firstTab();
-  drawAllView();
 });
 document.getElementById('back').addEventListener('click', () => tview.classList.remove('on'));
 // Страница турнира внутри приложения — тоже без полосы прокрутки (если браузер разрешает доступ к ней)
@@ -1212,10 +1286,13 @@ el('cpin').addEventListener('click', () => jumpTo(el('cpin').dataset.go));
 el('cmodeX').addEventListener('click', () => { if (mode && mode.k === 'edit') { el('cinput').value = ''; el('cinput').dispatchEvent(new Event('input')); } mode = null; showMode(); });
 function drawChatList() {
   const mineChats = loadChats(), read = loadRead();
-  // Чат появляется во вкладке только после первого своего сообщения (турнир → значок чата вверху справа → написать)
+  // Свои чаты: где сам написал. Ниже — кто ещё видит чаты сразу
   const codes = Object.keys(mineChats).filter(c => mineChats[c].msgs.length);
   // Участник: его турниры — сразу, даже если он ещё ничего не писал
   if (role === 'player') PART.filter(p => HT.some(t => t.code === p.code)).forEach(p => { if (!codes.includes(p.code)) codes.push(p.code); });
+  // Зритель (2026-12-10): чат турнира появляется, как только в нём хоть кто-то написал, — писал ли сам зритель, неважно.
+  // В демо «кто-то написал» = есть сообщения в SEED; в приложении — с сервера.
+  if (role === 'viewer') Object.keys(SEED).filter(c => SEED[c].m.length && tourTitle(c)).forEach(c => { if (!codes.includes(c)) codes.push(c); });
   // Организатор: созданные им турниры — сразу
   if (role === 'org') TOURS.filter(t => t.org).forEach(t => { const c = t.q.split('&')[0].slice(2); if (!codes.includes(c)) codes.push(c); });
   const rows = codes.filter(code => !chatGone(code)).map(code => {
@@ -1231,7 +1308,7 @@ function drawChatList() {
         const when = r.day === 'Сегодня' ? (r.last ? r.last.h : '') : r.day;
         return `<button class="crow${r.closed ? ' closed' : ''}${r.muted ? ' muted' : ''}" data-c="${esc(r.code)}"><span class="av">${CHAT_ICO}</span><span class="tx"><b><span>${esc(r.title)}</span>${r.muted ? `<i class="mut">${BELL_OFF}</i>` : ''}<small>${esc(when)}</small></b>
           <span class="ln"><p>${r.last ? `<em>${esc(from)}</em>${esc(r.last.t)}` : 'Сообщений пока нет'}</p>${r.closed ? '<span class="cls">Закрыт</span>' : r.unr ? `<span class="unr">${r.unr}</span>` : ''}</span>${r.part ? '<span class="part">Вы участвуете</span>' : r.org ? '<span class="part">Вы организатор</span>' : ''}</span></button>`; }).join('') + '</div>'
-    : `<div class="guest" style="display:block"><div class="gico">${CHAT_ICO}</div><b>Чатов пока нет</b>Откройте турнир и нажмите значок чата вверху справа</div>`;
+    : `<div class="guest" style="display:block"><div class="gico">${CHAT_ICO}</div><b>Чатов пока нет</b>${role === 'viewer' ? 'Чат турнира появится здесь, как только в нём кто-нибудь напишет' : 'Откройте турнир и нажмите значок чата вверху справа'}</div>`;
 }
 el('cinput').addEventListener('input', () => {
   const t = el('cinput'); el('csend').disabled = !t.value.trim();
@@ -1571,7 +1648,7 @@ const NOTES = {
   codeerr: ['Неверный код', 'Клетки краснеют и трясутся, под ними — сколько попыток осталось. После трёх ошибок — только «Отправить код снова».', []],
   form: ['Анкета участника', 'Почта новая — после кода участник знакомится с приложением. ФИО — так же, как при записи на турнир: по нему организатор находит игрока. Организатору анкета не нужна — его данные есть на padel.select.', ['Обязательно: фамилия, имя, пол, город', 'Отчество — если есть']],
   noorg: ['С номером нет турниров', 'На padel.select с этим номером турниров нет. Объясняем и предлагаем войти как участник или ввести другой номер.', []],
-  'app-player': ['Вошёл как игрок', 'Вход завершён: в шапке метка «Участник», открыта главная — все турниры: город, поиск, вкладки «Идут / Скоро / Прошедшие».', ['Выйти — в «Профиле»']],
+  'app-player': ['Вошёл как игрок', 'Вход завершён: в шапке метка «Участник», открыта главная — все турниры: город, кнопки «Дата · Все · Сегодня».', ['Выйти — в «Профиле»']],
   'app-org': ['Вошёл как организатор', 'Тот же вход по почте, но приложение организатора: метка в шапке лаймовая.', ['Выйти — в «Профиле»']],
   'app-viewer': ['Смотрит без входа', 'Зритель видит главную, турниры, матчи и результаты без входа. Записаться на турнир нельзя.', ['«Мои турниры» и «Профиль» — одинаковая заглушка «Войдите» с кнопкой «Войти»', 'Чат: только чаты турниров, сообщения подписаны «Зритель», личных сообщений нет', 'Кнопка «Войти» возвращает на экран входа']]
 };
