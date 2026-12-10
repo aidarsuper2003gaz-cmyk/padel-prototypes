@@ -762,8 +762,8 @@ function nextLine(n) {
 }
 function liveCard(p) {
   const n = p.next;
-  // LIVE и стадия остаются, но LIVE маленький и спокойный — чтобы не бросался в глаза
-  const kick = p.out ? '<span class="pstage dim">Вы закончили · турнир ещё идёт</span>' : `<span class="plive">Live</span>${STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : ''}`;
+  // Только маленький LIVE; стадию («Идёт: 8-й тур») убрали со всех активных карточек 2026-12-10
+  const kick = p.out ? '<span class="pstage dim">Вы закончили · турнир ещё идёт</span>' : '<span class="plive">Live</span>';
   const body = p.out
     ? `<div class="pout"><b>${esc(p.out)}</b><span>${esc(p.outNote || '')}</span></div>`
     : `<div class="ppos" data-tab="table"><span><b>${esc(p.pos)}</b><small>${esc(p.posNote || '')}</small></span></div>` + (n ? `
@@ -830,7 +830,7 @@ function drawMine() {
   const day = p => { const d = p.day || {};
     return `<div class="pmine"><div class="pnl">${d.off ? `Сегодня матчей нет · следующий игровой день <b>${d.off}</b>` : `Сегодня <b>${mt(d.total)}</b> · сыграно <b>${d.played}</b>`}</div></div>`; };
   const olive = p => `<button class="pc oc live" data-code="${p.code}" data-q="${esc(p.q)}">
-      <div class="kick"><span class="plive">Live</span>${STAGE[p.code] ? `<span class="pstage">Идёт: ${STAGE[p.code]}</span>` : ''}</div>
+      <div class="kick"><span class="plive">Live</span></div>
       <h3>${esc(p.title)}</h3>${tinfo(p, true, true)}${day(p)}</button>`;
   const osoon = p => { const d = daysTo(p.start);
     return `<button class="pc oc soon" data-code="${p.code}" data-q="${esc(p.q)}">
