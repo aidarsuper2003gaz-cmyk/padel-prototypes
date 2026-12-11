@@ -12,7 +12,7 @@
    Экран турнира — страница сайта public-tournament-mobile.html один в один, открывается внутри приложения.
    Цвета и шрифты — токены страницы турнира, чтобы приложение и сайт выглядели одним целым.
    На компьютере приложение показывается в рамке телефона по центру. */
-:root{--bg:#0b0e0f;--stripe:#14181a;--panel:#08090a;--card:#1c2123;--chip:#272d30;--line:#2a3033;--line-strong:#363d40;--ink:#fff;--soft:#c9d1d3;--muted:#a3adb0;--dim:#6b7376;--lime:#8ae81f;--lime-ink:#0b1b06;--live:#ff6b61;--live-bg:#d93a30;--status-bg:#22282a;--status-ink:#d5dbdd;--display:"Inter Tight","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,sans-serif;--nav-h:64px}
+:root{--bg:#121517;--stripe:#191d1f;--panel:#0e1012;--card:#22272a;--chip:#2d3336;--line:#303539;--line-strong:#3c4246;--ink:#fff;--soft:#c9d1d3;--muted:#a3adb0;--dim:#6b7376;--lime:#8ae81f;--lime-ink:#0b1b06;--live:#ff6b61;--live-bg:#d93a30;--status-bg:#282d30;--status-ink:#d5dbdd;--display:"Inter Tight","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,sans-serif;--nav-h:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
@@ -91,7 +91,7 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 /* Карточка турнира в списке — по шапке страницы турнира: статус, город · даты · категория, крупное название */
 .tlist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
 .tc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 16px;position:relative;overflow:hidden}
-.tc:active{background:#262c2e}
+.tc:active{background:#2c3134}
 .kick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:10px;line-height:1.4;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
 .kick .ks{color:var(--muted);margin-right:8px}
 .status{display:inline-flex;align-items:center;gap:5px;height:20px;border:1px solid var(--line-strong);background:var(--status-bg);border-radius:4px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--status-ink)}
@@ -162,7 +162,7 @@ h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-we
 /* «Мои турниры» участника: карточки участия (идут, скоро) и короткие строки прошедших с местом */
 .plist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
 .pc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.pc:active{background:#262c2e}
+.pc:active{background:#2c3134}
 .pc.live,.pc.out,.pc.soon,.pc.oc{padding:16px}
 .pc.live{border-color:rgba(138,232,31,.35)}
 .pc .pmine{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -286,7 +286,7 @@ nav.tabbar button.on{color:var(--lime)}
 .auth.on{display:flex}
 .hero{flex:1;min-height:250px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 22px;overflow:hidden}
 .hero .court{position:absolute;left:50%;top:-30px;width:300px;transform:translateX(-50%) perspective(500px) rotateX(48deg);opacity:.35}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,15,0) 10%,rgba(11,14,15,.85) 50%,var(--bg) 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,21,23,0) 10%,rgba(18,21,23,.85) 50%,var(--bg) 70%);pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .hero>.court{position:absolute;z-index:0}
 .hero .logo{font-size:30px}
