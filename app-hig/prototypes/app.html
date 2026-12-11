@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Приложение PADEL.SELECT</title>
+<link rel="icon" href="../assets/brand/favicon.ico" sizes="32x32"><link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,800;1,800;1,900&family=Inter:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Приложение PADEL.SELECT — каркас (шаг 1).
+   Нижнее меню: Главная, Турниры, Рейтинг, Профиль (Чаты — позже, пятым разделом).
+   Экран турнира — страница сайта public-tournament-mobile.html один в один, открывается внутри приложения.
+   Цвета и шрифты — токены страницы турнира, чтобы приложение и сайт выглядели одним целым.
+   На компьютере приложение показывается в рамке телефона по центру. */
+:root{--bg:#0b0e0f;--stripe:#14181a;--panel:#08090a;--card:#1c2123;--chip:#272d30;--line:#2a3033;--line-strong:#363d40;--ink:#fff;--soft:#c9d1d3;--muted:#a3adb0;--dim:#6b7376;--lime:#8ae81f;--lime-ink:#0b1b06;--live:#ff6b61;--live-bg:#d93a30;--status-bg:#22282a;--status-ink:#d5dbdd;--display:"Inter Tight","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,sans-serif;--nav-h:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+
+/* ——— Стенд (как в player-app.html): слева светлая панель с переключателями и списком экранов,
+   по центру телефон 390×844, справа описание текущего экрана.
+   На телефоне (до 760px) стенд прячется, приложение во весь экран, панель — по кнопке «Стенд» у края. ——— */
+body{background:#f5f6f8}
+.stand{display:grid;grid-template-columns:300px 1fr;min-height:100%}
+.side{background:#fff;color:#111827;border-right:1px solid #e5e7eb;padding:22px 18px 28px;overflow:auto;height:100vh;position:sticky;top:0;font-size:13px;line-height:1.45}
+.side>.logo{font-size:17px;color:#111827;text-decoration:none}
+.side h1{font-size:18px;margin:18px 0 4px}
+.side .lead{color:#6b7280;margin:0 0 6px}
+.side .grp{font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;margin:16px 0 6px}
+.sw2 div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;padding:2px;gap:2px}
+.sw2 button{height:30px;border-radius:6px;font-weight:600;font-size:13px;color:#6b7280}
+.sw2 button.on{background:#111827;color:#fff}
+.sw2 small{display:block;font-size:11.5px;color:#6b7280;margin-top:5px;line-height:1.35}
+.side nav a{display:flex;align-items:baseline;gap:12px;padding:8px 10px;border-radius:6px;font-size:14px;color:#111827;cursor:pointer;border-left:2px solid transparent}
+.side nav a:hover{background:#f3f4f6}
+.side nav a.on{background:#f7fee7;border-left-color:#65a30d;font-weight:600}
+.side nav a i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#9ca3af;width:26px;flex:none}
+.side .reset{margin-top:20px;width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:9px;font-weight:600;font-size:13px;color:#111827}
+.side .reset:hover{border-color:#84cc16}
+.side .bk{display:inline-block;margin-top:14px;font-size:12.5px;color:#6b7280}
+.stage{display:flex;align-items:center;justify-content:center;gap:36px;padding:24px;min-height:100vh}
+.note{width:280px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;font-size:13px;line-height:1.5;color:#374151}
+.note b{display:block;font-size:14px;color:#111827;margin-bottom:6px}
+.note ul{margin:8px 0 0;padding-left:18px}
+.note li{margin:3px 0}
+.fab{display:none}
+
+/* Телефон: рамка, статус-бар («островок» iPhone или камера-точка Android), внутри — приложение */
+.frame{width:390px;height:min(844px,calc(100vh - 48px));min-height:640px;border-radius:52px;background:#05080a;padding:12px;box-shadow:0 30px 60px -20px rgba(17,24,39,.45),inset 0 0 0 2px #1f2a2e;flex:none}
+.phone{position:relative;width:100%;height:100%;border-radius:40px;background:var(--bg);color:var(--ink);overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+.appin{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;overflow:clip}
+/* В телефоне полос прокрутки нет — экраны листаются пальцем или колёсиком */
+.phone *{scrollbar-width:none}
+.phone *::-webkit-scrollbar{display:none}
+.sb{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px;font-weight:600;font-size:15px;position:relative;z-index:3;background:var(--bg)}
+.sb::after{content:"";position:absolute;left:50%;top:10px;width:118px;height:32px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.gbar{display:none}
+@media (max-width:760px){
+  body{background:var(--bg)}
+  .stand{display:block}
+  .side{position:fixed;inset:0 auto 0 0;width:86%;max-width:330px;z-index:50;transform:translateX(-105%);transition:transform .25s;height:100%;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  .side.open{transform:none}
+  .stage{padding:0;min-height:0;display:block}
+  .note{display:none}
+  .frame{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none}
+  .phone{border-radius:0}
+  .sb,.gbar{display:none!important}
+  .fab{display:block;position:fixed;right:0;top:42%;z-index:40;background:#fff;color:#111827;padding:10px 6px;font-size:11px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:0 10px 10px 0;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:.92}
+}
+
+/* Экраны разделов */
+.screens{flex:1;position:relative;min-height:0}
+.screen{position:absolute;inset:0;overflow-y:auto;padding-bottom:16px;display:none}
+.screen.on{display:block}
+
+/* Шапка раздела — как шапка сайта: логотип «Табло» на тёмной панели */
+.top{height:56px;display:flex;align-items:center;padding:0 16px;background:var(--panel);position:sticky;top:0;z-index:2}
+.logo{font-family:var(--display);font-style:italic;font-weight:900;letter-spacing:.02em;white-space:nowrap;font-size:17px}
+.logo .b{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--lime);margin:0 .12em 0 .08em;overflow:hidden;text-indent:1em}
+.logo em{display:inline-block;position:relative;z-index:0;font-style:italic;color:var(--lime-ink);padding:.11em .3em .09em .25em;line-height:1}
+.logo em::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);transform:skewX(-12deg);border-radius:.08em}
+h2.ttl{margin:20px 16px 4px;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;line-height:1.1;text-transform:uppercase}
+.sec{margin:22px 16px 10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* Вкладки «Моих турниров»: на всю ширину, под каждой полоска, у выбранной — лаймовая */
+.mtabs{display:flex;gap:6px;margin:4px 16px 14px}
+.mtabs button{flex:1 1 auto;min-width:0;height:44px;padding:0 2px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:3px solid var(--line-strong)}
+.mtabs button.on{color:var(--ink);border-bottom-color:var(--lime)}
+
+/* Карточка турнира в списке — по шапке страницы турнира: статус, город · даты · категория, крупное название */
+.tlist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.tc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 16px;position:relative;overflow:hidden}
+.tc:active{background:#262c2e}
+.kick{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:10px;line-height:1.4;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+.kick .ks{color:var(--muted);margin-right:8px}
+.status{display:inline-flex;align-items:center;gap:5px;height:20px;border:1px solid var(--line-strong);background:var(--status-bg);border-radius:4px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--status-ink)}
+.status.live{background:var(--live-bg);border-color:var(--live-bg);color:#fff}
+.status.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.tc h3{margin:10px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:16px;line-height:1.15;text-transform:uppercase}
+.tc .venue{margin-top:8px;font-size:13px;color:var(--muted)}
+
+/* Главная (2026-12-10) = все турниры: шапка с городом и «Войти»/аватаром, кнопки «Дата · Все · Сегодня» (поиска нет).
+   Неделя с точками убрана: у игрока 1–2 турнира в месяц, неделя почти всегда пустая. */
+/* Шапка главной — по мотивам Lunda: на фоне страницы, без тёмной полосы; слева «Ваш город», справа спокойная «Войти» или аватар */
+.hhead{display:flex;align-items:center;gap:10px;min-height:62px;padding:16px 16px 4px;background:var(--bg);position:sticky;top:0;z-index:2}
+.cityb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;min-width:0;min-height:44px;gap:1px}
+.cityb small{font-size:12px;font-weight:500;color:var(--muted);line-height:1.2}
+.cityb span{display:flex;align-items:center;gap:3px;font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+.cityb i{display:grid;color:var(--lime)}
+.cityb i svg{width:16px;height:16px}
+.hlogin{margin-left:auto;flex:none;height:44px;display:flex;align-items:center;gap:6px;padding:0 14px 0 11px;border-radius:22px;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);color:var(--ink);font-weight:600;font-size:14px}
+.hlogin svg{width:18px;height:18px;color:var(--lime)}
+.hava{flex:none;width:44px;height:44px;border-radius:50%;background:var(--chip);border:1px solid var(--line-strong);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--ink);overflow:hidden}
+.hava img{width:100%;height:100%;object-fit:cover}
+/* Уведомления: колокольчик в шапке, экран со списком, пуш-баннер */
+.hright{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.hright .hava{margin-left:0}
+.hbell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--ink)}
+.hbell svg{width:20px;height:20px}
+.hbell .nb{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--live-bg);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
+.nview{z-index:8}
+.nbody{flex:1;overflow:auto;padding:4px 0 20px}
+.nday{margin:16px 16px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nrow{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:11px 16px;position:relative}
+.nrow:active{background:var(--card)}
+.nrow.new{background:rgba(138,232,31,.05)}
+.nrow.new::before{content:"";position:absolute;left:6px;top:22px;width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.nrow .ni{width:38px;height:38px;flex:none;border-radius:11px;background:var(--chip);display:grid;place-items:center;color:var(--soft)}
+.nrow .ni svg{width:20px;height:20px}
+.nrow .ni.k-match,.nrow .ni.k-time{background:rgba(138,232,31,.12);color:var(--lime)}
+.nrow .nt{flex:1;min-width:0}
+.nrow .nt b{display:block;font-size:14.5px;line-height:1.3}
+.nrow .nt small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.nrow time{flex:none;font-size:11.5px;color:var(--muted);margin-top:2px}
+.noff{margin:12px 16px 0;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:12.5px;color:var(--soft);line-height:1.4}
+.push{position:absolute;left:8px;right:8px;top:8px;z-index:20;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:18px;background:rgba(242,244,245,.96);color:#111;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(calc(-100% - 40px));visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.push.on{transform:none;visibility:visible;transition:transform .35s ease}
+.push .pa{width:36px;height:36px;flex:none;border-radius:9px;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-family:var(--display);font-style:italic;font-weight:900;font-size:18px}
+.push .pt{flex:1;min-width:0}
+.push .pt b{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#555;letter-spacing:.02em}
+.push .pt b i{font-style:normal;font-weight:500;color:#888}
+.push .pt span{display:block;font-size:14px;font-weight:700;margin-top:1px}
+.push .pt small{display:block;font-size:13px;color:#333;line-height:1.3}
+.pushb{width:100%;height:34px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;font-weight:600;font-size:13px;color:#111827}
+/* Карточка турнира: статус и стадия, название, даты · клуб, категория, «Вы участвуете» */
+.tst{display:flex;align-items:center;gap:8px}
+.tst .stg{font-size:12px;font-weight:700;color:var(--lime)}
+.tc .tch{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tc .cat{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:4px;background:var(--chip);border:1px solid var(--line-strong);font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--soft)}
+.tc .part{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;background:rgba(138,232,31,.12);color:var(--lime);font-size:11px;font-weight:700}
+.tc h3{margin-top:0}
+.tc .tdone{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-bottom:8px;border-radius:6px;background:var(--chip);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pc .torg,.tc .torg{margin-top:6px;font-size:14px;color:var(--muted)}
+.pc .torg b,.tc .torg b{font-weight:600;color:var(--lime)}
+.pc .tln,.tc .tln{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px;color:var(--ink);line-height:1.35}
+.pc .tln+.tln,.tc .tln+.tln{margin-top:6px}
+.pc .tln svg,.tc .tln svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--soft)}
+.tc .venue{margin-top:6px}
+.hempty{margin:24px 24px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.hempty b{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+/* «Мои турниры» участника: карточки участия (идут, скоро) и короткие строки прошедших с местом */
+.plist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.pc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pc:active{background:#262c2e}
+.pc.live,.pc.out,.pc.soon,.pc.oc{padding:16px}
+.pc.live{border-color:rgba(138,232,31,.35)}
+.pc .pmine{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pc .pmine>.ppos,.pc .pmine>.pout{margin-top:0}
+.pc .plive{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--live)}
+.pc .plive::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live)}
+.pc.live .kick,.pc.out .kick{margin-bottom:-2px}
+.pc.flash,.prow2.flash{animation:pflash 1.6s ease}
+@keyframes pflash{0%,35%{box-shadow:0 0 0 2px var(--lime);background:rgba(138,232,31,.12)}100%{box-shadow:0 0 0 0 transparent}}
+.pc .pstage{font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--lime)}
+.pc h3{margin:8px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:16px;line-height:1.15;text-transform:uppercase}
+.pc .pdiv{margin-top:5px;font-size:13.5px;color:var(--soft)}
+.pc .ppos{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pc .ppos>span:first-child{flex:1;min-width:0;width:auto;font-size:inherit;color:var(--ink)}
+.pc .ppos>span:first-child small{display:block;margin-top:2px}
+.pc .pnl{font-size:14px;color:var(--muted);line-height:1.35}
+.pc .pnl b{font-weight:600;color:var(--ink)}
+.pc .pnl.bad b{color:#f0a59f}
+.pc .ppos::after{content:"Таблица ›";margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted)}
+.pc .ppos span{font-size:12px;color:var(--muted);width:100%}
+.pc .ppos b{font-size:15px;font-weight:600}
+.pc .ppos small{font-size:12.5px;color:var(--muted)}
+.pc .pnext{margin-top:12px}
+.pc .pnk{font-size:12.5px;font-weight:500;color:var(--muted)}
+.pc .pnt{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.pc .pnt .d{font-size:15px;font-weight:600;color:var(--soft);padding-bottom:2px}
+.pc .pnt .tm{font-family:var(--display);font-weight:900;font-size:30px;line-height:1;color:var(--lime)}
+.pc .pnt .ct{font-size:15px;font-weight:600;color:var(--soft);padding-bottom:2px}
+.pc .pnt .ct::before{content:"·";margin-right:10px;color:var(--muted)}
+.pc .vs{margin-top:3px;font-size:13px;color:var(--muted);line-height:1.35}
+.pc .vs b{color:var(--ink);font-weight:600}
+.pc .upd{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.pc .pstage.dim{color:var(--muted)}
+.pc .pnt .tm small{display:block;font-family:var(--sans);font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.pc .pnt .aft{font-size:16px;font-weight:700;line-height:1.25}
+.pc .pnt .aft small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.pc .dly{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:6px;background:rgba(229,115,107,.14);color:#f0a59f;font-size:12px;font-weight:600}
+.pc .pout{margin-top:10px}
+.pc .pout b{display:block;font-size:15px;font-weight:600}
+.pc .pout span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.pc .pfirst{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pc .pfirst span{display:block;font-size:12px;color:var(--muted)}
+.pc .pfirst b{display:block;margin-top:2px;font-size:15px}
+.pc .pfirst i{display:block;margin-top:2px;font-style:normal;font-size:13.5px;color:var(--soft);line-height:1.4}
+.pplist{margin:0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prow2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px 12px 12px;border-top:1px solid var(--line)}
+.prow2:first-child{border-top:0}
+.prow2 .pl{width:46px;height:46px;flex:none;border-radius:12px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:17px;line-height:1}
+.prow2 .pl small{font-family:var(--sans);font-size:9px;font-weight:600;color:var(--muted);margin-top:2px}
+.prow2 .pl.g{background:linear-gradient(160deg,#f3d36b,#c99a2e);color:#2a1d00}
+.prow2 .pl.s{background:linear-gradient(160deg,#e3e8ea,#9eabb0);color:#1b2326}
+.prow2 .pl.b{background:linear-gradient(160deg,#e0a676,#a8653a);color:#2a1406}
+.prow2 .pl.g small,.prow2 .pl.s small,.prow2 .pl.b small{color:inherit;opacity:.75}
+.prow2 .pt{flex:1;min-width:0}
+.prow2 .pt b{display:block;font-size:14.5px;line-height:1.25}
+.prow2 .pt small{display:block;margin-top:3px;font-size:12px;color:var(--muted);line-height:1.35}
+.prow2 .chev{width:18px;height:18px;color:var(--muted);flex:none}
+/* «Мои турниры» организатора: строка дня (матчей сегодня, сколько сыграно), пары, расписание */
+.pc.oc{cursor:pointer}
+.pc .ometa{margin-top:5px;font-size:13px;color:var(--muted)}
+.pc .osch{display:inline-block;margin-top:10px;padding:4px 9px;border-radius:6px;background:var(--chip);color:var(--soft);font-size:12px;font-weight:600}
+.pc .osch.bad{background:rgba(229,115,107,.14);color:#f0a59f}
+.secbtn{display:flex;align-items:center;gap:4px;width:calc(100% - 32px);text-align:left}
+.secbtn svg{width:14px;height:14px}
+.pc .osch.ok{background:rgba(138,232,31,.12);color:var(--lime)}
+.pc .oday{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pc .onow{font-size:13px;color:var(--soft)}
+/* Кнопки над списком — как фильтры на странице турнира сайта (.fchip): обводка, скругление, выбранная залита лаймом */
+.achips{display:flex;gap:8px;margin:12px 0 16px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.achips::-webkit-scrollbar{display:none}
+.achips button{flex:none;height:44px;display:flex;align-items:center;gap:7px;padding:0 16px;border:1px solid var(--line-strong);border-radius:20px;background:transparent;color:var(--soft);font-weight:600;font-size:14px;white-space:nowrap}
+.achips button svg{width:17px;height:17px}
+.achips button.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.achips button[hidden]{display:none}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px}
+.calh b{font-size:17px;text-transform:capitalize}
+.csheet .calh button{width:44px;height:44px;padding:0;border:0;justify-content:center;font-size:24px;color:var(--soft)}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);padding:0 12px}
+.calw span{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.csheet .calg button{position:relative;height:44px;padding:0;border:0;justify-content:center;font-size:15px;font-weight:600;border-radius:10px}
+.csheet .calg button.out{visibility:hidden}
+.csheet .calg button.td{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.csheet .calg button.on{background:var(--lime);color:var(--lime-ink)}
+.calnote{margin:10px 20px 0;font-size:12.5px;color:var(--muted)}
+/* Выбор города — окно снизу */
+.csheet{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+.csheet.on{display:flex}
+.csheet .box{width:100%;background:var(--card);border-radius:18px 18px 0 0;padding:6px 0 18px;max-height:70%;overflow-y:auto;touch-action:pan-y}
+/* Ручка сверху: шторку можно смахнуть вниз (HIG) */
+.csheet .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);margin:0 auto 8px;cursor:grab}
+.csheet .box.sw-ret{transition:transform .2s ease}
+.csheet h3{margin:6px 20px 8px;font-size:17px}
+.csheet button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 20px;font-size:16px;font-weight:600;border-top:1px solid var(--line);text-align:left}
+.csheet button small{color:var(--muted);font-size:13px}
+.csheet button.on{color:var(--lime)}
+
+/* Заглушки разделов, которые наполним следующими шагами */
+.stub{margin:40px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.stub b{display:block;color:var(--soft);font-size:15px;margin-bottom:6px}
+
+/* Экран турнира поверх разделов: полоска «назад» + страница сайта */
+.tview{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
+.tview.on{transform:none;visibility:visible}
+.back{height:44px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg);color:var(--soft);font-size:14px;font-weight:600}
+.back svg{width:22px;height:22px}
+.tview iframe{flex:1;width:100%;border:0;background:var(--bg)}
+
+/* Нижнее меню */
+nav.tabbar{flex:none;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);position:relative;z-index:6}
+nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
+nav.tabbar svg{width:24px;height:24px}
+nav.tabbar button.on{color:var(--lime)}
+
+/* Метка роли в шапке */
+.who{margin-left:auto;height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:4px;border:1px solid var(--line-strong);background:var(--status-bg);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--status-ink)}
+.who.org{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.who:empty{display:none}
+
+/* Вход: поверх всего приложения, без нижнего меню */
+.auth{position:absolute;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
+.auth.on{display:flex}
+.hero{flex:1;min-height:250px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 22px;overflow:hidden}
+.hero .court{position:absolute;left:50%;top:-30px;width:300px;transform:translateX(-50%) perspective(500px) rotateX(48deg);opacity:.35}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,15,0) 10%,rgba(11,14,15,.85) 50%,var(--bg) 70%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero>.court{position:absolute;z-index:0}
+.hero .logo{font-size:30px}
+.hero h1{margin:14px 0 0;font-family:var(--display);font-style:italic;font-weight:900;font-size:28px;line-height:1.05;text-transform:uppercase}
+.hero p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.apanel{padding:0 20px 22px;display:flex;flex-direction:column;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{height:42px;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--line-strong);color:var(--ink);box-shadow:inset 0 -2px 0 var(--lime)}
+.rnote{font-size:13px;color:var(--muted);line-height:1.4;min-height:36px;padding:0 2px}
+.field{display:flex;align-items:center;gap:8px;height:54px;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:0 16px}
+.field:focus-within{border-color:var(--lime)}
+.field span{color:var(--muted);font-size:17px;font-weight:600}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:600 17px var(--sans);letter-spacing:.02em}
+/* Вход: две карточки «Участник / Организатор», затем поле почты */
+.rolec{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.rolec button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:16px 12px 16px 14px}
+.rolec button:active{border-color:var(--lime)}
+.rolec .ri{width:44px;height:44px;flex:none;border-radius:12px;background:rgba(138,232,31,.1);color:var(--lime);display:grid;place-items:center}
+.rolec .ri svg{width:24px;height:24px}
+.rolec .rt{flex:1;min-width:0}
+.rolec .rt b{display:block;font-size:17px}
+.rolec .rt small{display:block;margin-top:3px;font-size:13px;color:var(--muted);line-height:1.35}
+.rolec .rc{width:20px;height:20px;color:var(--muted);flex:none}
+.mailf{margin:22px 0 12px}
+#aMail .legal{margin-top:14px}
+.btn{height:54px;width:100%;border-radius:12px;background:var(--lime);color:var(--lime-ink);font-size:16px;font-weight:800}
+.btn:disabled{background:var(--chip);color:var(--muted);opacity:1;cursor:default}
+.ghost{height:46px;width:100%;color:var(--soft);font-size:14px;font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.ghost small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.legal{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+.legal a{color:var(--muted)}
+.ahead{height:52px;flex:none;display:flex;align-items:center;padding:0 8px}
+.ahead button{width:44px;height:44px;display:grid;place-items:center;color:var(--soft)}
+.ahead svg{width:24px;height:24px}
+.abody{padding:8px 24px}
+.abody h2{margin:0;font-family:var(--display);font-style:italic;font-weight:900;font-size:26px;text-transform:uppercase}
+.abody p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.abody p b{color:var(--ink)}
+.cells{position:relative;display:grid;grid-template-columns:repeat(4,56px);gap:12px;margin:28px 0 18px}
+.cells i{height:64px;border-radius:12px;background:var(--card);border:1px solid var(--line-strong);display:grid;place-items:center;font:800 26px var(--sans);font-style:normal}
+.cells i.cur{border-color:var(--lime)}
+.cells input{position:absolute;inset:0;opacity:0;font-size:16px}
+.resend{font-size:13px;color:var(--muted)}
+.resend button{color:var(--lime);font-weight:600}
+.cells.err i{border-color:var(--live);color:var(--live)}
+.cells.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.cerr{min-height:20px;margin:-8px 0 10px;font-size:13px;font-weight:600;color:var(--live)}
+
+.auth{overflow-x:hidden;overflow-x:clip}
+/* Зритель без входа: в «Моих турнирах» и «Чате» — предложение войти */
+.guest{display:none;margin:56px 28px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.guest b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.guest .gico{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--muted)}
+.guest .gico svg{width:30px;height:30px}
+.guest .btn,.guest .btn2{margin-top:22px}
+.viewer .guest{display:block}
+.viewer .authed{display:none}
+/* Чат турнира: открывается значком чата в шапке турнира (вместо «Поделиться» сайта), поверх всего, без нижнего меню.
+   После первого своего сообщения чат появляется во вкладке «Чат»; до этого там «Чатов пока нет». */
+.cview{position:absolute;inset:0;z-index:7;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;visibility:hidden}
+.cview.on{transform:none;visibility:visible}
+/* Шапка чата — как на вкладках: на фоне страницы, мелко «Чат турнира», крупно название; колокольчик в круглой кнопке */
+.chead{min-height:66px;flex:none;display:flex;align-items:center;gap:6px;padding:12px 16px 10px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+.chead>button{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--soft)}
+.chead>button svg{width:24px;height:24px}
+.chead div{min-width:0;flex:1}
+.chead b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}  /* название целиком, в несколько строк */
+.chead small{display:block;font-size:12px;font-weight:500;color:var(--muted);line-height:1.2;margin-bottom:1px}
+.cbody{flex:1;overflow-y:auto;padding:12px 14px 16px;display:flex;flex-direction:column}
+.cbody .msg{font-size:14px;margin-top:6px}
+.cbody .msg time{display:block;text-align:right;font-size:10.5px;font-weight:500;opacity:.6;margin-top:2px}
+.cempty{margin:auto;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;padding:0 20px}
+.cempty b{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+.cbar{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px 10px;background:var(--panel);border-top:1px solid var(--line)}
+.cbar textarea{flex:1;min-width:0;max-height:110px;resize:none;background:var(--card);border:1px solid var(--line-strong);border-radius:20px;padding:10px 14px;color:var(--ink);font:500 15px/1.35 var(--sans);outline:0}
+.cbar textarea:focus{border-color:var(--lime)}
+.cbar button{width:44px;height:44px;flex:none;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center}
+.cbar button:disabled{background:var(--chip);color:var(--muted);opacity:1;cursor:default}
+.cbar button svg{width:20px;height:20px}
+.clist{display:flex;flex-direction:column;margin-top:8px}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.crow:active{background:var(--card)}
+.crow .av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--lime)}
+.crow .av svg{width:22px;height:22px}
+.crow .tx{flex:1;min-width:0}
+.crow .tx b{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.crow .tx b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .tx b small{flex:none;margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.crow .tx p{margin:3px 0 0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Строка списка: число непрочитанных и пометка «закрыт» */
+.crow .tx .ln{display:flex;align-items:center;gap:8px;margin-top:3px}
+.crow .tx .ln p{flex:1;margin:0}
+.crow .tx .ln p em{font-style:normal;color:var(--soft)}
+.crow .unr{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:var(--lime-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
+/* Звук турнира выключен: перечёркнутый колокольчик у названия, серый счётчик непрочитанных */
+.crow .tx b .mut{flex:none;width:15px;height:15px;color:var(--muted);margin-left:-3px;align-self:center;display:grid}
+.crow .tx b .mut svg{width:15px;height:15px}
+.crow.muted .unr{background:var(--line-strong);color:var(--soft)}
+.chead .cmute{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,255,255,.03)}
+.chead .cmute svg{width:19px;height:19px}
+.chead .cmute.off{color:var(--muted)}
+.crow .cls{flex:none;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:6px;padding:1px 6px}
+.crow.closed .av{color:var(--muted)}
+.crow .part{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;color:var(--lime);background:rgba(138,232,31,.12);border-radius:6px;padding:2px 7px}
+.cnote{flex:none;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text-align:center}
+.cnote b{color:var(--soft)}
+/* Подписи в чате: игрок — ФИО, организатор — ФИО + плашка, зритель — «Зритель» */
+.cbody .msg i{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cbody .msg.org i{color:var(--lime)}
+.cbody .msg.view i{color:var(--ink);font-weight:600}
+.orgtag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--lime-ink);background:var(--lime);border-radius:5px;padding:1px 6px}
+.cday{align-self:center;margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--muted);background:transparent;border-radius:10px;padding:3px 10px}
+.cclosed{flex:none;padding:14px 16px 16px;background:var(--panel);border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px;line-height:1.4}
+.cclosed b{display:block;color:var(--soft);font-size:15px}
+.cgone{margin:auto;padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+/* Меню сообщения, ответ с цитатой, реакции, закреп */
+.cbody .msg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default;transition:box-shadow .3s}
+.cbody .msg.sel,.cbody .msg.flash{box-shadow:0 0 0 2px var(--lime)}
+.rq{display:block;max-width:250px;border-left:3px solid var(--lime);background:rgba(255,255,255,.06);border-radius:4px;padding:4px 8px;margin:2px 0 6px;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.rq b{display:block;color:var(--lime);font-size:12px}
+.msg.mine .rq{border-left-color:var(--lime-ink);background:rgba(0,0,0,.1);color:rgba(11,27,6,.75)}
+.msg.mine .rq b{color:var(--lime-ink)}
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rx{height:24px;padding:0 8px;border-radius:12px;background:rgba(255,255,255,.07);font-size:12.5px;font-weight:600;color:var(--ink)}
+.rx.my{background:rgba(138,232,31,.22);color:var(--ink);box-shadow:inset 0 0 0 1px var(--lime)}
+.msg.mine .rx{background:rgba(0,0,0,.12);color:var(--lime-ink)}
+.msg.mine .rx.my{background:var(--lime-ink);color:var(--lime);box-shadow:none}
+.cpin{flex:none;display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:7px 14px 8px 13px;background:var(--panel);border-bottom:1px solid var(--line);border-left:3px solid var(--lime)}
+.cpin b{font-size:12px;color:var(--lime)}
+.cpin span{max-width:100%;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpin[hidden],.cmode[hidden],.cmenu[hidden]{display:none}
+.cmode{flex:none;display:flex;align-items:center;gap:10px;padding:8px 6px 0 14px;background:var(--panel);border-top:1px solid var(--line)}
+.cmode svg{width:20px;height:20px;flex:none;color:var(--lime)}
+.cmode div{flex:1;min-width:0;border-left:2px solid var(--lime);padding-left:8px}
+.cmode b{display:block;font-size:12.5px;color:var(--lime)}
+.cmode span{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmode button{width:36px;height:36px;flex:none;color:var(--muted);font-size:24px}
+.cmode:not([hidden])+.cbar{border-top:0}
+.cmenu{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5)}
+.cm-box{position:absolute;width:232px;display:flex;flex-direction:column;gap:6px}
+.cm-rx{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line-strong);border-radius:22px;padding:4px 6px}
+.cm-rx button{width:34px;height:34px;border-radius:50%;font-size:20px}
+.cm-rx button.my{background:rgba(138,232,31,.22)}
+.cm-list{background:var(--card);border:1px solid var(--line-strong);border-radius:14px;overflow:hidden}
+.cm-list button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;font-size:15px;font-weight:500;color:var(--ink);text-align:left}
+.cm-list button+button{border-top:1px solid var(--line)}
+.cm-list svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.cm-list .red,.cm-list .red svg{color:var(--live)}
+.cmh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 10px;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}
+.cmh small{color:var(--muted);font-size:11px}
+.msg{max-width:86%;background:var(--chip);border-radius:4px 14px 14px 14px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink);margin-top:8px}
+.msg i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.msg.ann{max-width:100%;background:rgba(138,232,31,.08);border-left:3px solid var(--lime);border-radius:4px 12px 12px 4px;color:var(--ink)}
+.msg.ann i{color:var(--lime)}
+.msg.mine{margin-left:auto;background:var(--lime);color:var(--lime-ink);font-weight:600;border-radius:14px 4px 14px 14px}
+.and .msg{border-radius:6px 18px 18px 18px}
+.and .msg.mine{border-radius:18px 6px 18px 18px}
+
+/* Анкета нового участника */
+.form{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.ff span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ff span i{font-style:normal;color:var(--muted);font-weight:500}
+.ff input,.ff select{width:100%;height:50px;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:0 14px;color:var(--ink);font:600 16px var(--sans);outline:0;appearance:none}
+.ff input:focus,.ff select:focus{border-color:var(--lime)}
+.ff select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat}
+/* Шаг 2: участнику — поле почты, организатору — номер телефона, как на padel.select */
+#aMail.org .onlyp,#aMail:not(.org) .onlyo{display:none}
+.sexs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sexs button{height:46px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);font-weight:700}
+.sexs button.on{border-color:var(--lime);color:var(--ink)}
+.abody .btn{margin-top:22px}
+.fill{flex:1}
+
+/* Организатор без турниров */
+.empty2{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px;text-align:center}
+.empty2 .ico{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--muted)}
+.empty2 .ico svg{width:34px;height:34px}
+.empty2 h2{margin:0;font-family:var(--display);font-style:italic;font-weight:900;font-size:24px;text-transform:uppercase;line-height:1.1}
+.empty2 p{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.empty2 p b{color:var(--ink)}
+.empty2 .site{display:inline-block;margin-top:14px;padding:8px 12px;border-radius:8px;background:var(--chip);color:var(--lime);font-weight:700;font-size:14px}
+.ebot{padding:0 20px 22px;display:flex;flex-direction:column;gap:10px}
+.btn2{height:50px;width:100%;border-radius:12px;border:1px solid var(--line-strong);color:var(--soft);font-weight:700;font-size:15px}
+
+/* Окно с документом (условия, обработка данных) */
+.sheet{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55)}
+.sheet.on{display:flex}
+.sheet .box{max-height:80%;background:var(--panel);border-radius:18px 18px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%);opacity:.5}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line-strong);margin:10px auto 4px}
+.sheet h3{margin:8px 20px 0;font-size:18px}
+.sheet .doc{overflow-y:auto;padding:4px 20px 8px;color:var(--soft);font-size:14px;line-height:1.55}
+.sheet .doc h5{margin:16px 0 4px;font-size:13px;color:var(--ink)}
+.sheet .doc p{margin:0}
+.sheet .btn{margin:10px 20px 22px;width:calc(100% - 40px)}
+
+/* Тост после входа */
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav-h) + 12px);z-index:9;background:var(--ink);color:#0b0e0f;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+/* Android (переключатель «iPhone / Android» в стенде): камера-точка, жестовая полоса,
+   кнопки-капсулы, нижнее меню с «пилюлей» за иконкой, стрелка «Назад», снекбар вместо тоста */
+.frame.and{border-radius:40px;padding:10px}
+.and .phone{border-radius:30px}
+.and .sb{height:34px;padding:2px 24px 0;font-size:13.5px;font-weight:500}
+.and .sb::after{width:13px;height:13px;top:10px;border-radius:50%}
+.and .gbar{display:grid;flex:none;height:18px;place-items:center;background:var(--panel)}
+.gbar::before{content:"";width:108px;height:4px;border-radius:2px;background:rgba(255,255,255,.5)}
+.and .btn{border-radius:26px}
+.and .btn2,.and .pbtn,.and .sexs button{border-radius:25px}
+.and .seg{border-radius:24px}
+.and .seg button{border-radius:20px}
+.and nav.tabbar{border-top:0}
+.and nav.tabbar button{font-weight:500;font-size:12px}
+.and nav.tabbar svg{width:64px;height:32px;padding:4px 20px;border-radius:16px;box-sizing:border-box}
+.and nav.tabbar button.on{color:var(--ink);font-weight:700}
+.and nav.tabbar button.on svg{background:rgba(138,232,31,.18);color:var(--lime)}
+.and .toast{left:12px;right:12px;border-radius:4px;background:#2f3b3e;color:#eef3f2;font-weight:500}
+.and .sheet .box{border-radius:28px 28px 0 0}
+
+/* Профиль: роль и выход */
+.pcard{margin:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pcard .r{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pcard .n{margin-top:6px;font-size:18px;font-weight:700}
+.pcard p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.pbtn{display:block;margin:0 16px;height:48px;width:calc(100% - 32px);border-radius:12px;border:1px solid var(--line-strong);color:var(--soft);font-weight:700}
+.pbtn.main{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+
+/* Профиль участника: фото, ФИО, телефон; город; уведомления; выход */
+.phead{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 16px 18px}
+.ava{position:relative;width:96px;height:96px;border-radius:50%;background:var(--chip);border:1px solid var(--line-strong);display:grid;place-items:center;font:800 32px var(--display);color:var(--ink);overflow:visible}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ava .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;border:3px solid var(--bg)}
+.ava .cam svg{width:15px;height:15px}
+.phead .n{margin-top:12px;font-size:20px;font-weight:700}
+.phead .ph{margin-top:4px;color:var(--muted);font-size:14px}
+.pgrp{margin:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gt{margin:0 16px;padding:6px 14px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.prow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px;text-align:left;border-top:1px solid var(--line)}
+.pgrp>.prow:first-child{border-top:0}
+.prow .k{flex:1;font-size:15px}
+.prow .v{color:var(--ink);font-size:14px}
+.prow .v.no{color:var(--muted)}
+.prow .chev{width:16px;height:16px;color:var(--muted)}
+.tgl{width:46px;height:28px;border-radius:14px;background:var(--line-strong);position:relative;transition:.2s;flex:none}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tgl.on{background:var(--lime)}
+.tgl.on::after{left:21px}
+.pick .opts{padding:6px 12px 4px;overflow-y:auto}
+.pick .opts button{display:flex;align-items:center;justify-content:space-between;width:100%;height:50px;padding:0 10px;border-radius:10px;font-size:15px;font-weight:600;text-align:left}
+.pick .opts button.on{color:var(--lime)}
+.pick .opts button.on::after{content:"✓";font-weight:800}
+.pick .hint{margin:6px 20px 0;color:var(--muted);font-size:13px}
+
+</style>
+</head>
+<body>
+<div class="stand">
+<aside class="side" id="side">
+  <a class="logo" href="../index.html">PADEL<span class="b">.</span><em>SELECT</em></a>
+  <h1>Приложение PADEL.SELECT</h1>
+  <p class="lead">Всё приложение: вход (участник — по почте с кодом из письма, организатор — по номеру с кодом из SMS), главная, «Мои турниры», турнир, чат, уведомления, профиль. Всё нажимается как в приложении, а из списка ниже любой экран открывается сразу.</p>
+  <div class="grp">Телефон</div>
+  <div class="sw2" id="swOs"></div>
+  <div class="grp">Кто входит</div>
+  <div class="sw2" id="swRole"></div>
+  <div class="grp">Почта или номер</div>
+  <div class="sw2" id="swReg"></div>
+  <div class="grp">Уведомления</div>
+  <button class="pushb" id="pushBtn">Показать пуш на телефоне</button>
+  <div class="grp">Экраны</div>
+  <nav id="snav"></nav>
+  <button class="reset" id="reset">Сбросить прототип</button>
+  <a class="bk" href="../index.html">← Все прототипы</a>
+</aside>
+<main class="stage">
+<div class="frame" id="frame">
+<div class="phone">
+  <div class="sb" id="sb"></div>
+  <div class="appin">
+  <div class="screens">
+    <section class="screen" data-s="home">
+      <header class="hhead" id="homeHead"></header>
+      <div class="achips" id="aTabs"><button data-t="date" class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Дата</span></button><button data-t="all">Все</button><button data-t="today">Сегодня</button></div>
+      <div id="aList"><div class="stub">Загружаем турниры…</div></div>
+    </section>
+    <section class="screen" data-s="tours">
+      <header class="hhead" data-ttl="Мои турниры"></header>
+      <div id="tlist" class="authed"></div>
+      <div class="guest"><div class="gico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13v4M8.5 20h7"/></svg></div><b>Здесь будут ваши турниры</b>Турниры, в которых вы участвуете или которые проводите.<button class="btn" data-out>Войти</button></div>
+    </section>
+    <section class="screen" data-s="chat">
+      <header class="hhead" data-ttl="Чат"></header>
+      <div id="chatList"></div>
+    </section>
+    <section class="screen" data-s="profile">
+      <header class="hhead" data-ttl="Профиль"></header>
+      <div id="profileBox"></div>
+    </section>
+
+    <div class="tview" id="tview">
+      <button class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Мои турниры</button>
+      <iframe id="tframe" title="Турнир"></iframe>
+    </div>
+  </div>
+
+  <!-- Чат турнира: открывается значком чата в шапке турнира или из вкладки «Чат» -->
+  <div class="cview" id="cview">
+    <div class="chead">
+      <button id="cback" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div><small>Чат турнира</small><b id="ctitle"></b></div>
+      <button class="cmute" id="cmute" aria-label="Звук уведомлений"></button>
+    </div>
+    <button class="cpin" id="cpin" hidden><b>Закреплённое сообщение</b><span id="cpinT"></span></button>
+    <div class="cbody" id="cbody"></div>
+    <!-- Над полем ввода: «Ответ: …» или «Изменение сообщения» -->
+    <div class="cnote" id="cnote" hidden>Вы не участвуете в этом турнире — сообщения подписаны <b>«Зритель»</b></div>
+    <div class="cmode" id="cmode" hidden><svg id="cmodeI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg><div><b id="cmodeB"></b><span id="cmodeT"></span></div><button type="button" id="cmodeX" aria-label="Отменить">×</button></div>
+    <form class="cbar" id="cform">
+      <textarea id="cinput" rows="1" placeholder="Сообщение"></textarea>
+      <button id="csend" disabled aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+    <div class="cclosed" id="cclosed" hidden><b>Турнир завершён</b>Чат закрыт — писать в него больше нельзя</div>
+    <!-- Меню сообщения: долгое нажатие (на компьютере — правая кнопка мыши) -->
+    <div class="cmenu" id="cmenu" hidden></div>
+  </div>
+
+
+  <!-- Вход (2026-12-10): по кнопке «Войти» → кто вы (участник / организатор) → почта → код из письма. Без SMS. -->
+  <section class="auth" id="aStart">
+    <div class="ahead"><button id="asViewer" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="abody">
+      <h2>Вход</h2>
+      <p>Кто вы на турнирах?</p>
+      <div class="rolec" id="seg">
+        <button data-r="player"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></span><span class="rt"><b>Участник</b><small>Мои турниры, матчи и чат под своим именем</small></span><svg class="rc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button data-r="org"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13v4M8.5 20h7"/></svg></span><span class="rt"><b>Организатор</b><small>Турниры, которые вы создали на сайте</small></span><svg class="rc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Почта: на неё придёт код -->
+  <section class="auth" id="aMail">
+    <div class="ahead"><button id="mailBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button></div>
+    <div class="abody">
+      <h2 id="mailTitle">Ваша почта</h2>
+      <p id="rnote"></p>
+      <label class="field mailf onlyo"><span>+7</span><input id="oTel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(900) 000-00-00"></label>
+      <label class="field mailf onlyp"><input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="name@mail.ru"></label>
+      <button class="btn" id="getCode" disabled>Получить код</button>
+      <div class="legal">Продолжая, вы соглашаетесь с <a href="#" data-doc="terms">условиями</a> и <a href="#" data-doc="pd">обработкой данных</a></div>
+    </div>
+  </section>
+
+  <!-- Код из письма -->
+  <section class="auth" id="aCode">
+    <div class="ahead"><button id="codeBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button></div>
+    <div class="abody">
+      <h2 id="codeTitle">Код из письма</h2>
+      <p>Отправили на <b id="codeTo"></b></p>
+      <div class="cells" id="cells"><i></i><i></i><i></i><i></i><input id="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div>
+      <div class="cerr" id="cerr"></div>
+      <div class="resend" id="resend"></div>
+    </div>
+  </section>
+
+  <!-- Новый участник: анкета после кода -->
+  <section class="auth" id="aForm">
+    <div class="ahead"><button id="formBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button></div>
+    <div class="abody">
+      <h2>Давайте знакомиться</h2>
+      <p id="formNote"></p>
+      <div class="form">
+        <label class="ff"><span>Фамилия</span><input id="fLast" autocomplete="family-name"></label>
+        <label class="ff"><span>Имя</span><input id="fFirst" autocomplete="given-name"></label>
+        <label class="ff"><span>Отчество <i>· если есть</i></span><input id="fMid" autocomplete="additional-name"></label>
+        <div class="ff ponly"><span>Пол</span><div class="sexs" id="fSex"><button data-x="m">Мужской</button><button data-x="f">Женский</button></div></div>
+        <label class="ff ponly"><span>Город</span><select id="fCity"><option>Новосибирск</option><option>Москва</option><option>Санкт-Петербург</option><option>Екатеринбург</option><option>Казань</option><option>Краснодар</option><option>Другой город</option></select></label>
+      </div>
+      <button class="btn" id="formDone" disabled>Готово</button>
+      <div style="height:22px"></div>
+    </div>
+  </section>
+
+  <!-- Организатор: с этим номером на padel.select нет турниров -->
+  <section class="auth" id="aNoOrg">
+    <div class="ahead"><button id="noOrgBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button></div>
+    <div class="empty2">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13v4M8.5 20h7"/></svg></div>
+      <h2>С этим номером<br>турниров нет</h2>
+      <p>Режим организатора открывается, если на padel.select с этим номером созданы турниры. С номером <b id="noOrgPhone"></b> турниров пока нет.</p>
+      <p>Проверьте номер или создайте турнир на padel.select.</p>
+    </div>
+    <div class="ebot">
+      <button class="btn" id="noOrgPlayer">Войти как участник</button>
+      <button class="btn2" id="noOrgOther">Ввести другой номер</button>
+    </div>
+  </section>
+
+  <!-- Окно с документом -->
+  <div class="sheet pick" id="pick"><div class="box"><div class="grab"></div><h3 id="pickTitle"></h3><p class="hint" id="pickHint"></p><div class="opts" id="pickOpts"></div><button class="btn2" id="pickClose" style="margin:8px 20px 22px;width:calc(100% - 40px)">Отмена</button></div></div>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+  <div class="sheet" id="sheet"><div class="box"><div class="grab"></div><h3 id="docTitle"></h3><div class="doc" id="docBody"></div><button class="btn" id="docOk">Понятно</button></div></div>
+
+  <div class="csheet" id="dateSheet"><div class="box"><div class="grab"></div><div class="calh"><button data-m="-1" aria-label="Раньше">‹</button><b id="calT"></b><button data-m="1" aria-label="Позже">›</button></div><div class="calw"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div class="calg" id="calG"></div></div></div>
+  <div class="csheet" id="citySheet"><div class="box"><div class="grab"></div><h3>Город</h3><div id="cityList"></div></div></div>
+  <!-- Уведомления: экран со списком и пуш-баннер сверху -->
+  <div class="cview nview" id="nview">
+    <div class="chead">
+      <button id="nback" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div><small>Ваши матчи и турниры</small><b>Уведомления</b></div>
+      <button class="cmute" id="nall" aria-label="Прочитать все"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5l4 4 8-9M10.5 16.5l1 1 9-10"/></svg></button>
+    </div>
+    <div class="nbody" id="nbody"></div>
+  </div>
+  <button class="push" id="push"></button>
+  <div class="toast" id="toast"></div>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-s="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>Главная</button>
+    <button data-s="tours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13v4M8.5 20h7"/></svg>Мои турниры</button>
+    <button data-s="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/><path d="M8 10h8M8 13h5"/></svg>Чат</button>
+    <button data-s="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Профиль</button>
+  </nav>
+  </div>
+  <div class="gbar"></div>
+</div>
+</div>
+<div class="note" id="note"></div>
+</main>
+</div>
+<button class="fab" id="fab">Стенд</button>
+
+<script>
+// Турниры — те же, что в данных страницы турнира. q — параметры страницы сайта (без чата, мобильный вид).
+// Без ?finished=1 турнир показывается идущим (демо страницы сайта), с ним — завершённым.
+const TOURS = [
+  {q: 't=295a92ea', live: false,  title: 'Региональный рейтинговый турнир (Новосибирск)', city: 'Новосибирск', dates: '29–30 августа', cat: 'ФПР 250', venue: 'Padel Tennis Club Станционная'},
+  {q: 't=4daf356d', live: true,  org: true, title: 'Кубок Светлой Стороны V.V Финанс', city: 'Новосибирск', dates: '24–27 сентября', cat: 'ФПР 500', venue: 'Padel Tennis Club Станционная'},
+  {q: 't=94ddeebe', live: true,  title: 'FREEDOM PADEL LEAGUE', city: 'Новосибирск', dates: '31 августа – 29 октября', cat: 'Региональный турнир', venue: 'Padel Tennis Club ТЦ «Сибирский гигант»'},
+  {q: 't=da36e9c5', live: true, org: true, title: 'Кубок Светлой Стороны и V.V Финанс', city: 'Новосибирск', dates: '26–27 сентября', cat: 'ФПР 100', venue: 'Padel Tennis Club Станционная'},
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// «Мои турниры» участника (решение 2026-12-10, второй вариант): не каталог, а «что со мной в моих турнирах».
+// Важность: 1) когда и где следующий матч, 2) как я иду в турнире, 3) история с местами, 4) быстро зайти в турнир.
+// Идут — карточка участия: дивизион, напарник, положение, следующий матч (или «вы закончили: место»).
+// Скоро — дивизион, напарник и время первого матча (или «время появится…»). Прошедшие — коротко, с местом.
+// Данные участия — демо: в данных сайта игрока «Алексей Морозов» нет. Организатор пока видит прежний список (переделаем следом).
+// Время матча честное: mode: exact — точно; not_before — «не раньше»; after — «после матча на корте» (время примерное).
+// В карточке не пишем дивизион и напарника, задержку корта и «обновлено в…» — так решили.
+// Нажатие на карточку просто открывает турнир («Следим за парой» не включаем — так решили).
+const PART = [
+  {code: '94ddeebe', div: 'Мужской Bronze', partner: 'Денисом Кимом', pos: '3 место в группе', posNote: '5 побед · 2 поражения',
+    next: {when: 'Сегодня', time: '19:30', mode: 'not_before', delay: 20, court: 'Корт 3', opp: 'Черкашин Антон / Дубинин Денис', upd: '12:40'}},
+  {code: 'da36e9c5', div: 'Мужской Silver', partner: 'Денисом Кимом', out: '9–12 место', outNote: 'Не вышли из группы'},
+  {code: 'd1', div: 'Мужской Silver', partner: 'Денисом Кимом', first: '3 октября, 10:00 · Корт 2'},
+  {code: 'd2', div: 'Мужской Bronze', partner: 'Денисом Кимом'},
+  {code: '295a92ea', div: 'Мужской Bronze', partner: 'Денисом Кимом', place: 3},
+  {code: 'p1', title: 'Летний кубок Станционной', dates: '15–16 августа', start: '2026-08-15', st: 'done', div: 'Мужской Bronze', partner: 'Денисом Кимом', place: 1},
+  {code: 'p2', title: 'Кубок «Сибирского гиганта»', dates: '1–2 августа', start: '2026-08-01', st: 'done', div: 'Мужской Bronze', partner: 'Ильёй Сафроновым', place: '5–8'},
+];
+const partOf = p => Object.assign({demo: true, q: ''}, ALLT().find(t => t.code === p.code) || {}, p);
+function nextTime(n) {
+  const tm = n.mode === 'after'
+    ? `<span class="aft">После матча ${n.court ? 'на корте ' + n.court.replace(/\D/g, '') : ''}<small>примерно в ${n.time}</small></span>`
+    : `<span class="tm">${n.mode === 'not_before' ? '<small>не раньше</small>' : ''}${n.time}</span>${n.court ? `<span class="ct">${n.court}</span>` : ''}`;
+  return `<div class="pnt"><span class="d">${n.when}</span>${tm}</div>`;
+}
+// Следующий матч одной строкой, без выделения: «Следующий матч: сегодня, не раньше 19:30 · Корт 3»
+function nextLine(n) {
+  const when = n.when.toLowerCase();
+  const t = n.mode === 'after' ? `${when}, после матча${n.court ? ' на корте ' + n.court.replace(/\D/g, '') : ''}, примерно в ${n.time}`
+    : `${when}, ${n.mode === 'not_before' ? 'не раньше ' : 'в '}${n.time}${n.court ? ' · ' + n.court : ''}`;
+  return `<div class="pnl">Следующий матч: <b>${esc(t)}</b></div>`;
+}
+function liveCard(p) {
+  const n = p.next;
+  // Только маленький LIVE. Место в группе, следующий матч и соперников в активной карточке не показываем (убрано 2026-12-11)
+  const kick = p.out ? '<span class="pstage dim">Вы закончили · турнир ещё идёт</span>' : '<span class="plive">Live</span>';
+  const body = p.out
+    ? `<div class="pout"><b>${esc(p.out)}</b><span>${esc(p.outNote || '')}</span></div>`
+    : `<div class="ppos" data-tab="table"><span><b>${esc(p.pos)}</b><small>${esc(p.posNote || '')}</small></span></div>` + (n ? `
+      <div class="pnext">${nextLine(n)}<div class="vs">против <b>${esc(n.opp)}</b></div></div>` : '');
+  return `<button class="pc${p.out ? ' out' : ' live'}" data-code="${p.code}" data-q="${esc(p.q)}">
+    ${kick ? `<div class="kick">${kick}</div>` : ''}
+    <h3>${esc(p.title)}</h3>${tinfo(p, true)}${p.out ? `<div class="pmine">${body}</div>` : ''}</button>`;
+}
+// «Скоро» — как идущие (2026-12-10): «через N дней», название, строки как на главной, ниже одной строкой первый матч
+function soonCard(p) {
+  const d = daysTo(p.start);
+  return `<button class="pc soon" data-code="${p.code}" data-q="${esc(p.q)}">
+    <div class="kick"><span class="pstage">${d === 0 ? 'Сегодня' : d === 1 ? 'Завтра' : 'Через ' + d + ' ' + plural(d, 'день', 'дня', 'дней')}</span></div>
+    <h3>${esc(p.title)}</h3>${tinfo(p, true)}</button>`;   // «Первый матч» убрали 2026-12-11
+}
+function pastRow(p) {
+  const pl = p.out ? p.out.replace(/\s*место$/, '') : String(p.place), medal = {1: 'g', 2: 's', 3: 'b'}[pl] || '';
+  return `<button class="prow2" data-code="${p.code}" data-q="${esc(p.q)}"><span class="pl ${medal}">${esc(pl)}<small>место</small></span>
+    <span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}${p.out ? ' · турнир ещё идёт' : ''}</small></span>${CHEV}</button>`;
+}
+// Вкладки «Моих турниров» (2026-12-10, по скриншоту заказчика): Активные · Запланированные · Завершённые — на всю ширину,
+// под каждой полоска, у выбранной лаймовая. Вкладки без турниров не показываем.
+let mTab = 'live';
+const MT = [['live', 'Активные'], ['soon', 'Запланированные'], ['done', 'Завершённые']];
+function mineView(parts) {
+  const has = k => parts[k] && parts[k].n;
+  if (!has(mTab)) mTab = (MT.find(([k]) => has(k)) || ['live'])[0];
+  const tabs = MT.filter(([k]) => has(k));
+  if (!tabs.length) return '';
+  return `<div class="mtabs">${tabs.map(([k, l]) => `<button data-mt="${k}" class="${k === mTab ? 'on' : ''}">${l}</button>`).join('')}</div>` + parts[mTab].html;
+}
+// Перейти к своему турниру в «Моих турнирах»: открыть нужную вкладку и подсветить карточку
+function showMine(code) {
+  const p = (role === 'org' ? ORGP : PART).map(partOf).find(x => x.code === code);
+  if (p) mTab = p.out ? 'done' : p.st;
+  drawMine(); show('tours'); history.replaceState(null, '', '#tours');
+  const c = document.querySelector(`#tlist [data-code="${code}"]`);
+  if (c) { c.scrollIntoView({block: 'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+}
+function drawMine() {
+  const box = document.getElementById('tlist');
+  if (!HT.length) { box.innerHTML = '<div class="stub">Загружаем турниры…</div>'; return; }
+  if (role === 'player') {
+    const P = PART.map(partOf), by = st => P.filter(p => p.st === st).sort((a, b) => a.start < b.start ? -1 : 1);
+    // Игрок закончил, а турнир ещё идёт — для него турнир завершён: во вкладке «Завершённые», сверху, с пометкой «турнир ещё идёт»
+    const live = by('live').filter(p => !p.out), soon = by('soon'), done = [...by('live').filter(p => p.out), ...by('done').reverse()];
+    box.innerHTML = mineView({
+        live: {n: live.length, html: `<div class="plist">${live.map(liveCard).join('')}</div>`},
+        soon: {n: soon.length, html: `<div class="plist">${soon.map(soonCard).join('')}</div>`},
+        done: {n: done.length, html: `<div class="pplist">${done.map(pastRow).join('')}</div>`}})
+      || '<div class="hempty"><b>Турниров пока нет</b>Когда организатор внесёт вас в турнир на сайте, он появится здесь</div>';
+    return;
+  }
+  // Организатор (решение 2026-12-10). Важность: проблемы (задержки, не внесён результат) → чат → сайт → показать → корты.
+  // Идут — карточка со строкой дня (матчей сегодня, у скольких внесён счёт). Кнопок нет: чат — значком в турнире,
+  // перехода на сайт не делаем. Скоро — сколько пар записано и составлено ли расписание. Прошедшие — только название и даты.
+  // Цифры дня — демо; число пар у настоящих турниров — из данных сайта.
+  // Расписание «не составлено» красным — только за 3 дня до старта, раньше это нормально. Прошедшие свёрнуты.
+  const O = ORGP.map(partOf), ob = st => O.filter(p => p.st === st).sort((a, b) => a.start < b.start ? -1 : 1);
+  const nm = n => `${n} ${plural(n, 'пара', 'пары', 'пар')}`, mt = n => `${n} ${plural(n, 'матч', 'матча', 'матчей')}`;
+  // Строка дня — только то, что можно посчитать из данных сайта: сколько матчей сегодня по расписанию и у скольких внесён счёт.
+  // «Счёт не внесён», «сейчас на кортах», «всё по расписанию» и задержки не показываем: начала и конца матча сайт не фиксирует.
+  const day = p => { const d = p.day || {};
+    return `<div class="pmine"><div class="pnl">${d.off ? `Сегодня матчей нет · следующий игровой день <b>${d.off}</b>` : `Сегодня <b>${mt(d.total)}</b> · сыграно <b>${d.played}</b>`}</div></div>`; };
+  const olive = p => `<button class="pc oc live" data-code="${p.code}" data-q="${esc(p.q)}">
+      <div class="kick"><span class="plive">Live</span></div>
+      <h3>${esc(p.title)}</h3>${tinfo(p, true, true)}</button>`;   // строку дня («Сегодня N матчей · сыграно M») убрали 2026-12-11
+  // Строку «Расписание составлено / ещё не составлено» убрали 2026-12-11
+  const osoon = p => { const d = daysTo(p.start);
+    return `<button class="pc oc soon" data-code="${p.code}" data-q="${esc(p.q)}">
+      <div class="kick"><span class="pstage">${d === 0 ? 'Сегодня' : d === 1 ? 'Завтра' : 'Через ' + d + ' ' + plural(d, 'день', 'дня', 'дней')}</span></div>
+      <h3>${esc(p.title)}</h3>${tinfo(p, true, true)}
+      </button>`; };
+  const opast = p => `<button class="prow2 orow" data-code="${p.code}" data-q="${esc(p.q)}"><span class="pt"><b>${esc(p.title)}</b><small>${esc(p.dates)}</small></span>${CHEV}</button>`;
+  const live = ob('live'),
+    soon = ob('soon'), done = ob('done').reverse();
+  box.innerHTML = mineView({
+      live: {n: live.length, html: `<div class="plist">${live.map(olive).join('')}</div>`},
+      soon: {n: soon.length, html: `<div class="plist">${soon.map(osoon).join('')}</div>`},
+      done: {n: done.length, html: `<div class="pplist">${done.map(opast).join('')}</div>`}})
+    || '<div class="hempty"><b>Турниров пока нет</b>Создайте турнир на сайте padel.select — он появится здесь</div>';
+}
+// Турниры организатора (клуб «Станционная»). pairs у 4daf356d, da36e9c5, 295a92ea — из данных сайта; day — демо.
+// (раньше «Прошедшие» у организатора сворачивались — теперь это вкладка «Завершённые»)
+const ORGP = [
+  {code: '4daf356d', pairs: 23, day: {played: 7, total: 18}},
+  {code: 'o1', title: 'Лига «Станционной»', dates: '1 сентября – 30 ноября', start: '2026-09-01', end: '2026-11-30', st: 'live', pairs: 16, day: {off: '2 октября'}, venue: 'Padel Tennis Club Станционная', city: 'Новосибирск', cat: 'Лига'},
+  {code: 'da36e9c5', pairs: 24, day: {played: 12, total: 30}},
+  {code: 'd1', pairs: 32, sched: true},
+  {code: 'd3', pairs: 18, sched: false},
+  {code: '295a92ea', pairs: 14},
+  {code: 'p1', title: 'Летний кубок Станционной', dates: '15–16 августа', start: '2026-08-15', st: 'done', pairs: 20},
+];
+
+// Переключение разделов нижнего меню; раздел запоминается в адресе (#tours и т. п.)
+const tview = document.getElementById('tview'), tframe = document.getElementById('tframe');
+function show(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('on', el.dataset.s === s));
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  tview.classList.remove('on'); document.getElementById('cview').classList.remove('on'); document.getElementById('nview').classList.remove('on');
+}
+document.getElementById('tabbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (b) { show(b.dataset.s); history.replaceState(null, '', '#' + b.dataset.s); }
+});
+
+// Открытие турнира: страница сайта внутри приложения, «назад» возвращает туда, откуда открыли
+let tTab = '';   // 'table' — открыть турнир сразу на таблице (лига) или сетке (турнир)
+function openTour(q, from, tab) {
+  tTab = tab || '';
+  tframe.src = 'public-tournament-mobile.html?view=mobile&today=' + TODAY + '&' + q;
+  document.getElementById('back').lastChild.textContent = from;
+  tview.classList.add('on');
+}
+document.getElementById('tlist').addEventListener('click', e => {
+  const mt = e.target.closest('[data-mt]'); if (mt) { mTab = mt.dataset.mt; drawMine(); document.querySelector('section[data-s="tours"]').scrollTop = 0; return; }
+  const c = e.target.closest('[data-q]'); if (!c) return;
+  const t = ALLT().find(x => x.q === c.dataset.q);
+  if (!c.dataset.q || (t && t.demo)) return toast('Демо-турнир: страницы у него в прототипе нет');
+  openTour(c.dataset.q, 'Мои турниры', e.target.closest('[data-tab]') ? 'table' : '');
+});
+
+// ---- Главная = все турниры: город, кнопки Дата / Все / Сегодня (поиск и «Завтра» убраны 2026-12-10) ----
+// Решения 2026-12-10 по референсам (padel.ru, Lunda): в приложении только турниры — главная сразу показывает турниры, без плиток;
+// неделя с точками убрана; без баннеров и чек-листа. Прошедшие — только на экране «Все турниры».
+// Синхронизация с сайтом: турниры читаются из данных страницы турнира (тот же блок <script id="data">, что на сайте из /api/public).
+// «Сегодня» в демо — 26 сентября 2026, как на сайте задаётся ?today=ГГГГ-ММ-ДД.
+const TODAY = new URLSearchParams(location.search).get('today') || '2026-09-26';
+const dOf = s => new Date(s + 'T00:00:00');
+const kOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addD = (s, n) => { const d = dOf(s); d.setDate(d.getDate() + n); return kOf(d); };
+const stOf = (start, end) => end < TODAY ? 'done' : start > TODAY ? 'soon' : 'live';
+let HT = [];
+
+// Турнир сайта → карточка приложения
+function fromSite(t) {
+  const start = t.dateStart, end = addD(start, t.dayLabels.length - 1), st = stOf(start, end);
+  const city = (t.venueCity || '').toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase());
+  return {code: t.code, q: 't=' + t.code + (st === 'done' ? '&finished=1' : ''), st, start, end,
+    title: t.title, city, dates: t.datesLabel.replace(/\s*\d{4}$/, ''), cat: t.category, venue: t.venueName,
+    // Начало — время первого матча первого дня из расписания сайта (дни на сайте считаются с 1)
+    pairs: Array.isArray(t.pairs) ? t.pairs.length : Object.keys(t.pairs || {}).length,
+    time: (t.matches || []).filter(m => m.day === 1 && m.time).map(m => m.time).sort()[0] || ''};
+}
+// Демо-турниры только для стенда: в данных сайта все турниры из Новосибирска и на «сегодня» нет предстоящих.
+// Страницы у них нет — по нажатию подсказка. Клубы вымышленные.
+const DEMO = [
+  ['d1', 'Осенний кубок Станционной', 'Новосибирск', '2026-10-03', '2026-10-04', '3–4 октября', 'ФПР 100', 'Padel Tennis Club Станционная'],
+  ['d2', 'Кубок Сибири', 'Новосибирск', '2026-10-10', '2026-10-11', '10–11 октября', 'ФПР 250', 'Padel Tennis Club ТЦ «Сибирский гигант»'],
+  ['d3', 'Микст выходного дня', 'Новосибирск', '2026-10-17', '2026-10-17', '17 октября', 'ФПР 100', 'Padel Tennis Club Станционная'],
+  ['d4', 'Кубок Новосибирска', 'Новосибирск', '2026-10-24', '2026-10-25', '24–25 октября', 'ФПР 500', 'Padel Tennis Club ТЦ «Сибирский гигант»'],
+  ['d5', 'Открытый кубок столицы', 'Москва', '2026-09-25', '2026-09-27', '25–27 сентября', 'ФПР 500', 'Падел-клуб «Северный»'],
+  ['d6', 'Осенний турнир «Северного»', 'Москва', '2026-10-02', '2026-10-04', '2–4 октября', 'ФПР 250', 'Падел-клуб «Северный»'],
+  ['d7', 'Кубок Казани', 'Казань', '2026-10-09', '2026-10-10', '9–10 октября', 'ФПР 250', 'Падел-центр «Волга»']
+].map(([code, title, city, start, end, dates, cat, venue]) => ({code, q: 'demo=' + code, demo: true, st: stOf(start, end), start, end, title, city, dates, cat, venue, time: '10:00', pairs: {d1: 32, d2: 20, d3: 18, d4: 28, d5: 24, d6: 16, d7: 12}[code]}));
+// Организатор турнира. В данных страницы сайта отдельного поля нет (у одного турнира он только в тексте описания),
+// поэтому в демо — словарь; в приложении — из аккаунта, который создал турнир на сайте.
+const ORG_OF = {'295a92ea': 'Федерация падела Новосибирска', '94ddeebe': 'FREEDOM PADEL', '4daf356d': 'Кравченко Дмитрий', 'da36e9c5': 'Кравченко Дмитрий',
+  d1: 'Кравченко Дмитрий', d2: 'Федерация падела Новосибирска', d3: 'Кравченко Дмитрий', d4: 'Федерация падела Новосибирска',
+  d5: 'Падел-клуб «Северный»', d6: 'Падел-клуб «Северный»', d7: 'Падел-центр «Волга»'};
+// Время: дни недели — для турниров до 4 дней («Сб–Вс, 26–27 сентября»), у длинных лиг — только даты; плюс время начала
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const whenOf = t => { const n = Math.round((dOf(t.end) - dOf(t.start)) / 864e5);
+  const wd = n === 0 ? WD[dOf(t.start).getDay()] + ', ' : n <= 3 ? `${WD[dOf(t.start).getDay()]}–${WD[dOf(t.end).getDay()]}, ` : '';
+  return wd + t.dates + (t.time && n <= 3 ? ` · начало в ${t.time.replace(/^0/, '')}` : ''); };
+const CUP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3M16 6h2.5a2.5 2.5 0 0 1-2.6 3M12 12v4M9 20h6"/></svg>';
+const PPL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.9-3 3.2-4.6 6-4.6s5.1 1.6 6 4.6M16 5.3a3.3 3.3 0 0 1 0 6.4M17.5 14.9c1.8.5 3 1.9 3.5 4.6"/></svg>';
+const CAL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+const ALLT = () => [...HT, ...DEMO];
+// Стадия идущего турнира (демо; в приложении — из данных сайта)
+const STAGE = {'94ddeebe': '8-й тур', '4daf356d': 'полуфиналы', 'da36e9c5': 'групповой этап', d5: '1/4 финала'};
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const daysTo = s => Math.round((dOf(s) - dOf(TODAY)) / 864e5);
+const stLine = t => t.st === 'live' ? `<span class="status live">Live</span>${STAGE[t.code] ? `<span class="stg">Идёт: ${STAGE[t.code]}</span>` : ''}`
+  : t.st === 'soon' ? `<span class="status">Скоро</span><span class="stg">${(n => n === 1 ? 'Завтра' : `Через ${n} ${plural(n, 'день', 'дня', 'дней')}`)(daysTo(t.start))}</span>`
+  : '<span class="status">Завершён</span>';
+// Карточка: статус и стадия, название, даты · клуб (город — когда выбраны все города или поиск), категория, «Вы участвуете»
+// Карточка (2026-12-10, по замечанию заказчика): название, организатор, время, место, категория ФПР, участники. Без LIVE, стадии и категории — вкладка и так говорит, идёт ли турнир.
+// Завершённые турниры (видны, если в «Дате» выбран прошедший день) — с пометкой «Завершён» над названием
+// Строки карточки турнира: организатор, время, место, категория, участники — общие для главной и «Моих турниров»
+const tinfo = (t, withCity, noOrg) => `
+  ${!noOrg && ORG_OF[t.code] ? `<div class="torg">Организатор <b>${esc(ORG_OF[t.code])}</b></div>` : ''}
+  <div class="tln">${CAL_ICO}<span>${esc(whenOf(t))}</span></div>
+  <div class="tln">${PIN_ICO}<span>${esc(t.venue)}${withCity ? ' · ' + esc(t.city) : ''}</span></div>
+  ${t.cat ? `<div class="tln">${CUP_ICO}<span>${/^ФПР/.test(t.cat) ? 'Турнир ' + esc(t.cat) : esc(t.cat)}</span></div>` : ''}
+  ${t.pairs ? `<div class="tln">${PPL_ICO}<span>${t.pairs * 2} ${plural(t.pairs * 2, 'участник', 'участника', 'участников')}</span></div>` : ''}`;
+const hcard = (t, withCity, noPart) => `<button class="tc${t.st === 'done' ? ' done' : ''}" data-q="${esc(t.q)}">${t.st === 'done' ? '<div class="tdone">Завершён</div>' : ''}
+  <h3>${esc(t.title)}</h3>${tinfo(t, withCity)}
+  ${!noPart && !t.demo && myTour(t.code) ? '<div class="tch"><span class="part">Вы участвуете</span></div>' : ''}</button>`;
+
+// Город: по умолчанию — город последнего открытого турнира, иначе «Все города». Геолокацию не спрашиваем.
+const ALL_C = 'Все города';
+let city = (() => { try { return localStorage.getItem('ps.city') || ALL_C; } catch (e) { return ALL_C; } })();
+const setCity = c => { city = c; try { localStorage.setItem('ps.city', c); } catch (e) {} drawHome(); drawAllView(); };
+const inCity = t => city === ALL_C || t.city === city;
+const CHEV_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+
+// Главная = все турниры (решение 2026-12-10): без поиска, кнопки «Дата · Все · Сегодня · Завтра» (вместо вкладок Идут/Скоро/Прошедшие — замечание заказчика: негибко).
+// Свои турниры у участника и организатора — во вкладке «Мои турниры», на главной отдельного блока нет.
+let aTab = 'all', aQ = '', aDate = '', calM = '';
+// Идёт ли турнир в день d; подписи дня
+const onDay = (t, d) => t.start <= d && d <= t.end;
+const TOM = () => addD(TODAY, 1);
+const dayLbl = d => d === TODAY ? 'Сегодня' : d === TOM() ? 'Завтра' : ruDate(d);
+function drawHome() {
+  const r = role || '';
+  const nm = r === 'org' ? ORG_NAME.split(' ').slice(0, 2).reverse().join(' ') : me;
+  const ini = nm.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+  // Аватар — слева от заголовка, справа колокольчик (у зрителя аватара нет, справа «Войти»)
+  const ava = r === 'player' || r === 'org' ? `<div class="hava">${prof.photo ? `<img src="${prof.photo}" alt="">` : esc(ini)}</div>` : '';
+  const right = r === 'player' || r === 'org' ? `<div class="hright">${bellBtn()}</div>`
+      : '<button class="hlogin" data-out><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M5 20c1.1-3.4 3.8-5.2 7-5.2s5.9 1.8 7 5.2"/></svg>Войти</button>';
+  document.getElementById('homeHead').innerHTML = ava + `<button class="cityb" id="cityBtn"><small>Турниры</small><span>${city === ALL_C ? 'Во всех городах' : esc(city)}<i>${CHEV_D}</i></span></button>` + right;
+  // Шапки остальных вкладок — в том же стиле: мелко роль, крупно название вкладки, справа аватар или «Войти» (в профиле — ничего)
+  document.querySelectorAll('.hhead[data-ttl]').forEach(h => {
+    h.innerHTML = (h.dataset.ttl === 'Профиль' ? '' : ava) + `<div class="cityb"><small>${ROLE[r] || 'Зритель'}</small><span>${h.dataset.ttl}</span></div>` + (h.dataset.ttl === 'Профиль' ? '' : right);
+  });
+  drawAllView();
+}
+function drawAllView() {
+  // «Все» — идущие и будущие (прошедшие — через «Дату»); «Сегодня»/дата — турниры, которые идут в этот день.
+  // «Сегодня» без турниров не показываем.
+  const q = aQ.trim().toLowerCase(), base = q ? ALLT().filter(t => t.title.toLowerCase().includes(q)) : ALLT().filter(inCity);
+  const has = d => base.some(t => onDay(t, d));
+  if (aTab === 'today' && !has(TODAY)) aTab = 'all';
+  document.querySelectorAll('#aTabs button').forEach(b => {
+    const k = b.dataset.t; b.hidden = k === 'today' && !has(TODAY);
+    b.classList.toggle('on', k === aTab);
+    if (k === 'date') b.querySelector('span').textContent = aTab === 'date' ? dayLbl(aDate) : 'Дата';
+  });
+  const d = selDay();
+  const rank = t => ({live: 0, soon: 1, done: 2})[t.st];
+  const l = base.filter(t => d ? onDay(t, d) : q || t.st !== 'done')
+    .sort((a, b) => rank(a) - rank(b) || (a.start < b.start ? -1 : 1) * (a.st === 'done' ? -1 : 1));
+  const none = d ? `${dayLbl(d)} турниров нет` : 'Турниров пока нет';
+  document.getElementById('aList').innerHTML = q && !base.length ? `<div class="hempty"><b>Ничего не нашли</b>Поиск идёт по названию во всех городах</div>`
+    : l.length ? `<div class="tlist">${l.map(t => hcard(t, !!q || city === ALL_C)).join('')}</div>`
+    : `<div class="hempty"><b>${none}</b>${q || city === ALL_C ? '' : 'в городе ' + esc(city)}</div>`;
+}
+const firstTab = () => 'all';
+
+// Календарь «Дата»: месяц без точек (убраны 2026-12-10); класс has — дни с турнирами, нужен только для «Сегодня», можно листать назад — так смотрят прошедшие
+function drawCal() {
+  const m = dOf(calM), y = m.getFullYear(), mo = m.getMonth(), first = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate();
+  const L = ALLT().filter(inCity);
+  document.getElementById('calT').textContent = m.toLocaleDateString('ru-RU', {month: 'long', year: 'numeric'}).replace(' г.', '');
+  let h = '<button class="out"></button>'.repeat(first);
+  for (let i = 1; i <= n; i++) { const k = kOf(new Date(y, mo, i));
+    h += `<button data-d="${k}" class="${L.some(t => onDay(t, k)) ? 'has' : ''}${k === TODAY ? ' td' : ''}${k === selDay() ? ' on' : ''}">${i}</button>`; }
+  document.getElementById('calG').innerHTML = h;
+}
+const selDay = () => aTab === 'today' ? TODAY : aTab === 'date' ? aDate : '';
+function openCal() { const b = selDay() || TODAY; calM = b.slice(0, 8) + '01'; drawCal(); document.getElementById('dateSheet').classList.add('on'); }
+document.getElementById('dateSheet').addEventListener('click', e => {
+  const s = document.getElementById('dateSheet'), mv = e.target.closest('[data-m]'), d = e.target.closest('[data-d]');
+  if (mv) { const m = dOf(calM); m.setMonth(m.getMonth() + +mv.dataset.m); calM = kOf(m); return drawCal(); }
+  if (d) { aDate = d.dataset.d; const any = d.classList.contains('has');
+    aTab = any && aDate === TODAY ? 'today' : 'date'; s.classList.remove('on'); return drawAllView(); }
+  if (e.target === s) s.classList.remove('on');
+});
+
+// Выбор города — окно снизу
+function openCities() {
+  const cs = [...new Set(ALLT().map(t => t.city))].sort();
+  document.getElementById('cityList').innerHTML = [ALL_C, ...cs].map(c => `<button data-city="${esc(c)}" class="${c === city ? 'on' : ''}">${esc(c)}${c === ALL_C ? '' : `<small>${ALLT().filter(t => t.city === c).length}</small>`}</button>`).join('');
+  document.getElementById('citySheet').classList.add('on');
+}
+document.getElementById('citySheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-city]');
+  if (b) { setCity(b.dataset.city); aTab = firstTab(); drawAllView(); }
+  if (b || e.target.id === 'citySheet') document.getElementById('citySheet').classList.remove('on');
+});
+// Шторки «Город» и «Дата»: потянуть вниз — закрыть, как в iOS (замечание по HIG, 2026-12-11)
+document.querySelectorAll('.csheet .box').forEach(box => {
+  let y0 = null, dy = 0, moved = false;
+  box.addEventListener('pointerdown', e => { if (box.scrollTop > 0 || e.button > 0) return; y0 = e.clientY; dy = 0; moved = false; box.classList.remove('sw-ret'); });
+  box.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.clientY - y0);
+    if (dy > 6 && !moved) { moved = true; box.setPointerCapture(e.pointerId); }
+    if (moved) box.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (y0 === null) return; y0 = null; if (!moved) return;
+    box.classList.add('sw-ret');
+    if (dy > 80) { box.style.transform = 'translateY(100%)'; setTimeout(() => { box.closest('.csheet').classList.remove('on'); box.classList.remove('sw-ret'); box.style.transform = ''; }, 200); }
+    else box.style.transform = '';
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  // после перетаскивания не считать отпускание нажатием на город или день
+  box.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+});
+
+// Открыть турнир: демо — подсказка; настоящий — страница сайта. Город главной становится городом этого турнира.
+function tapTour(q, from) {
+  const t = ALLT().find(x => x.q === q);
+  // Игрок нажал на свой турнир на главной — ведём во вкладку «Мои турниры» и подсвечиваем его карточку
+  if (t && myTour(t.code)) {
+    return showMine(t.code);
+  }
+  // Город на главной меняет только сам человек (кнопка города). При первом запуске у всех — «Все города».
+  if (t && t.demo) { drawHome(); return toast('Демо-турнир: страницы у него в прототипе нет'); }
+  openTour(q, from);
+  setTimeout(drawHome, 300);
+}
+
+fetch('public-tournament-mobile.html').then(r => r.text()).then(html => {
+  const raw = JSON.parse(new DOMParser().parseFromString(html, 'text/html').getElementById('data').textContent);
+  HT = Object.values(raw).map(fromSite);
+  aTab = firstTab(); drawHome(); drawMine(); drawChatList();
+}).catch(err => { console.error('home', err);
+  document.getElementById('aList').innerHTML = '<div class="stub"><b>Не удалось загрузить турниры</b>Главная берёт турниры со страницы сайта. Откройте приложение по ссылке с сайта или через «Открыть стенд», а не файлом с компьютера.</div>';
+});
+document.querySelector('section[data-s="home"]').addEventListener('click', e => {
+  if (e.target.closest('#cityBtn')) return openCities();
+  const g = e.target.closest('[data-go]'); if (g) return show(g.dataset.go);
+  const tb = e.target.closest('#aTabs [data-t]'); if (tb) { if (tb.dataset.t === 'date') return openCal(); aTab = tb.dataset.t; return drawAllView(); }
+  const c = e.target.closest('[data-q]'); if (c) tapTour(c.dataset.q, 'Главная');
+});
+document.getElementById('back').addEventListener('click', () => tview.classList.remove('on'));
+// Страница турнира внутри приложения — тоже без полосы прокрутки (если браузер разрешает доступ к ней)
+tframe.addEventListener('load', () => {
+  // Полоса сайта с логотипом и чатом — под фон, как шапки приложения (только в обычной теме сайта)
+  try { const d = tframe.contentDocument, s = d.createElement('style'); s.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none}html:not(.sk-sv):not(.sk-fb) header.top{background:var(--bg);border-bottom:1px solid var(--line)}'; d.head.appendChild(s); } catch (e) {}
+  // В приложении кнопка «Поделиться» сайта становится значком чата турнира (на самом сайте она остаётся как была)
+  try {
+    const d = tframe.contentDocument, old = d.querySelector('header.top .share'); if (!old) return;
+    const b = old.cloneNode(false);
+    b.setAttribute('aria-label', 'Чат турнира');
+    b.innerHTML = CHAT_ICO;
+    b.addEventListener('click', () => {
+      const code = new URLSearchParams(tframe.contentWindow.location.search).get('t'), h = d.querySelector('#hero h1, #hero h2');
+      openChat(code, tourTitle(code) || (h ? h.textContent.trim() : 'Турнир'), 'tour');
+    });
+    old.replaceWith(b);
+    // Организатору в его турнире — ещё значок сайта рядом с чатом: открывает этот турнир в кабинете на сайте, где его правят.
+    // В прототипе кабинет — organizer-flow.html (демо-турнир в нужной стадии), в жизни — страница турнира на padel.select.
+    const code = new URLSearchParams(tframe.contentWindow.location.search).get('t');
+    // «3 место в группе» в «Моих турнирах» — открываем вторую вкладку сайта: «Таблица» у лиги, «Сетка» у турнира
+    if (tTab) { tTab = ''; try { const tb = d.querySelectorAll('button.tab[data-tab]')[1]; if (tb) tb.click(); } catch (e) {} }
+    if (orgTour(code)) {
+      const w = d.createElement('span'); w.style.cssText = 'display:flex;align-items:center;gap:8px';
+      const s = b.cloneNode(false); s.setAttribute('aria-label', 'Открыть на сайте'); s.innerHTML = SITE_ICO;
+      const st = (HT.find(t => t.code === code) || {}).st;
+      s.addEventListener('click', () => window.open('organizer-flow.html?state=' + (st === 'done' ? 'done' : st === 'soon' ? 'closed' : 'main'), '_blank'));
+      b.replaceWith(w); w.append(s, b);
+    }
+  } catch (e) {}
+});
+// Значок сайта (глобус) — переход в веб-версию, в кабинет организатора
+const SITE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>';
+
+// ---- Чат турнира ----
+const el = id => document.getElementById(id);
+// Личных сообщений нет — только чаты турниров. Пишут все: игрок подписан ФИО, организатор — ФИО и плашка
+// «Организатор», зритель — просто «Зритель». После окончания турнира чат закрыт: читать можно, писать нельзя.
+// В демо у каждого турнира есть готовые сообщения (SEED); свои сообщения хранятся в браузере отдельно для каждой роли:
+// {код турнира: {title, msgs: [{t, at}]}}. Во вкладке «Чат» у всех (зритель, участник, организатор) — только те турниры,
+// куда человек уже написал: открыл турнир, нажал значок чата вверху справа и отправил сообщение.
+// Исключение — участник: турниры, где он играет (список «Мои турниры»), стоят во вкладке сразу с плашкой «Вы участвуете»,
+// там он подписан ФИО. В чужих турнирах участник пишет как зритель и подписан «Зритель».
+const ORG_NAME = 'Кравченко Дмитрий Андреевич';
+const SEED = {
+  '4daf356d': {u: 3, day: 'Сегодня', pin: 's0', m: [
+    {w: 'org', t: 'Доброе утро! Сегодня полуфиналы. Сбор в 9:30, разминка на кортах 2 и 3.', h: '8:05', r: {'👍': 6, '🔥': 2}},
+    {w: 'p', n: 'Орлов Илья Сергеевич', t: 'Корт 3 свободен, мы готовы 👍', h: '9:41', r: {'👏': 1}},
+    {w: 'v', t: 'Во сколько финал? Хочу прийти посмотреть', h: '9:52'},
+    {w: 'org', t: 'Финал примерно в 15:00, точное время будет в расписании.', h: '9:55', re: 's2'},
+    {w: 'p', n: 'Бойко Анна Викторовна', t: 'Кто-нибудь видел синюю ракетку у корта 2? Оставила после матча', h: '10:14'}]},
+  '295a92ea': {u: 0, day: '29 августа', m: [
+    {w: 'org', t: 'Сетка опубликована, первые матчи в 10:00. Удачи всем!', h: '8:30'},
+    {w: 'p', n: 'Ким Дмитрий Олегович', t: 'Парковка у клуба бесплатная?', h: '9:02'},
+    {w: 'org', t: 'Да, для участников бесплатно, скажите на въезде, что на турнир.', h: '9:06'}]},
+  '94ddeebe': {u: 0, day: 'Вчера', m: [
+    {w: 'org', t: 'Следующий тур лиги — в субботу. Расписание пар уже в приложении.', h: '18:20'},
+    {w: 'p', n: 'Смирнов Павел Игоревич', t: 'Можно перенести наш матч на воскресенье? Договорились с соперниками', h: '19:47'}]},
+  'da36e9c5': {u: 1, day: 'Сегодня', m: [
+    {w: 'org', t: 'Групповой этап идёт по расписанию. Плей-офф завтра с 10:00, сбор в 9:30.', h: '8:05', r: {'👍': 7}},
+    {w: 'v', t: 'Будет трансляция финала?', h: '11:16'},
+    {w: 'p', n: 'Морозов Алексей Николаевич', t: 'Спасибо за организацию! Мы закончили, удачи всем, кто прошёл дальше', h: '13:24', r: {'❤️': 3}}]},
+};
+const CHAT_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/></svg>';
+const tourTitle = code => { const m = x => x.q.split('&')[0] === 't=' + code; const t = HT.find(m) || TOURS.find(m); return t && t.title; };
+const chatKey = () => 'ps.chats.' + (role || 'player');
+const loadChats = () => { try { return JSON.parse(localStorage.getItem(chatKey())) || {}; } catch (e) { return {}; } };
+const saveChats = c => { try { localStorage.setItem(chatKey(), JSON.stringify(c)); } catch (e) {} };
+const hhmm = ts => { const d = new Date(ts); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let chatCode = '', chatTitle = '', chatFrom = '';
+
+// Прочитанные чаты (чтобы кружок с числом пропадал после открытия) — тоже отдельно для каждой роли
+const readKey = () => 'ps.read.' + (role || 'player');
+const loadRead = () => { try { return JSON.parse(localStorage.getItem(readKey())) || {}; } catch (e) { return {}; } };
+const markRead = code => { const r = loadRead(); r[code] = 1; try { localStorage.setItem(readKey(), JSON.stringify(r)); } catch (e) {} };
+// Звук уведомлений отдельного турнира (как «Выключить звук» в Telegram) — тоже отдельно для каждой роли.
+// Уведомления приходят и дальше, только без звука; общий переключатель «Уведомления» в профиле выключает их совсем.
+const muteKey = () => 'ps.mute.' + (role || 'player');
+const loadMute = () => { try { return JSON.parse(localStorage.getItem(muteKey())) || {}; } catch (e) { return {}; } };
+const isMuted = code => !!loadMute()[code];
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+const BELL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
+// Турнир завершён → чат закрыт
+// Через 7 дней после окончания турнира чат удаляется: из вкладки «Чат» пропадает, сообщения не открываются.
+// До этого он закрыт: читать можно, писать нельзя, внизу — когда удалится.
+const CHAT_KEEP = 7;
+const chatEnd = code => { const t = HT.find(x => x.code === code); return t && t.st === 'done' ? t.end : ''; };
+const chatGone = code => { const e = chatEnd(code); return !!e && -daysTo(e) >= CHAT_KEEP; };
+const ruDate = s => dOf(s).toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'});
+const chatClosed = code => { const m = x => x.q.split('&')[0] === 't=' + code; const t = HT.find(m), o = TOURS.find(m); return t ? t.st === 'done' : !!(o && !o.live); };
+const mins = h => { const [a, b] = h.split(':'); return +a * 60 + +b; };
+const minsOf = ts => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
+// Состояние чата в браузере: свои сообщения msgs [{id, t, at, re (на что ответ), ed (изменено)}]
+// и x — что человек сделал с любыми сообщениями: del (удалил), react (его реакция), edit (организатор правит свои готовые), pin (закреп).
+const ownId = m => m.id || 'o' + m.at;
+const myTour = code => role === 'player' && PART.some(p => p.code === code);
+// Организатор: свои турниры — созданные им на сайте (org: true). Там он пишет как организатор, в чужих — «Зритель».
+const orgTour = code => role === 'org' && TOURS.some(t => t.org && t.q.split('&')[0] === 't=' + code);
+const myW = code => orgTour(code) ? 'org' : myTour(code) ? 'p' : 'v';
+function chatState(code) {
+  const all = loadChats(), c = all[code] || (all[code] = {title: tourTitle(code) || chatTitle, msgs: []});
+  c.x = Object.assign({del: {}, react: {}, edit: {}}, c.x);
+  return {all, c};
+}
+// Все сообщения чата по порядку (готовые + свои) с подписями дня; удалённые не показываются.
+// Сообщения организатора у самого организатора — «свои».
+function allMsgs(code) {
+  const s = SEED[code], c = loadChats()[code] || {msgs: []}, x = c.x || {}, del = x.del || {}, react = x.react || {}, edit = x.edit || {};
+  const out = [];
+  const add = m => { if (del[m.id]) return; const r = {...(m.r || {})}, my = react[m.id]; if (my) r[my] = (r[my] || 0) + 1;
+    out.push({...m, r, my, t: edit[m.id] != null ? edit[m.id] : m.t, ed: m.ed || edit[m.id] != null}); };
+  if (s) { out.push({day: s.day}); s.m.forEach((m, i) => add({...m, id: 's' + i, mine: orgTour(code) && m.w === 'org'})); }
+  if (c.msgs.length) { if (!s || s.day !== 'Сегодня') out.push({day: 'Сегодня'});
+    c.msgs.forEach(m => add({id: ownId(m), w: myW(code), t: m.t, h: hhmm(m.at), at: m.at, re: m.re, ed: m.ed, mine: true})); }
+  const list = out.filter((m, i) => !m.day || (out[i + 1] && !out[i + 1].day));
+  const pin = x.pin !== undefined ? x.pin : s && s.pin;
+  return {list, pin: pin && !del[pin] ? pin : null};
+}
+const who = m => m.w === 'org' ? `${esc(ORG_NAME)}<span class="orgtag">Организатор</span>` : m.w === 'v' ? 'Зритель' : esc(m.n);
+const nameOf = m => m.mine ? 'Вы' : m.w === 'org' ? ORG_NAME : m.w === 'v' ? 'Зритель' : m.n;
+const bubble = (m, by) => { const q = m.re && by[m.re];
+  return `<div class="msg${m.mine ? ' mine' : m.w === 'org' ? ' org' : m.w === 'v' ? ' view' : ''}" data-id="${m.id}">${m.mine ? '' : `<i>${who(m)}</i>`}` +
+    (m.re ? `<span class="rq" data-go="${m.re}"><b>${q ? esc(nameOf(q)) : ''}</b>${q ? esc(q.t) : 'Сообщение удалено'}</span>` : '') +
+    esc(m.t).replace(/\n/g, '<br>') +
+    (Object.keys(m.r).length ? `<div class="rxs">${Object.entries(m.r).map(([e, n]) => `<button class="rx${m.my === e ? ' my' : ''}" data-rx="${e}">${e} ${n}</button>`).join('')}</div>` : '') +
+    `<time>${m.ed ? 'изменено ' : ''}${m.h}</time></div>`; };
+
+function openChat(code, title, from) {
+  chatCode = code; chatTitle = title; chatFrom = from;
+  el('ctitle').textContent = title;
+  markRead(code);
+  const closed = chatClosed(code);
+  el('cform').style.display = closed ? 'none' : ''; el('cclosed').hidden = !closed;
+  const gone = chatGone(code), end = chatEnd(code);
+  el('cclosed').innerHTML = gone ? '<b>Чат удалён</b>Чаты турниров удаляются через 7 дней после окончания'
+    : `<b>Турнир завершён</b>Чат закрыт — писать нельзя.${end ? ` Удалится ${ruDate(addD(end, CHAT_KEEP))}` : ''}`;
+  el('cnote').hidden = closed || role === 'viewer' || myTour(code) || orgTour(code);
+  el('cmute').hidden = closed; drawMute();
+  mode = null; showMode(); closeMenu();
+  drawChat();
+  if (gone) el('cbody').innerHTML = '<div class="cgone">Сообщений больше нет</div>';
+  el('cview').classList.add('on');
+}
+// keep — не прокручивать вниз (после реакции, закрепа, удаления)
+function drawChat(keep) {
+  const {list, pin} = allMsgs(chatCode), by = {}, b = el('cbody'), top = b.scrollTop;
+  list.forEach(m => { if (m.id) by[m.id] = m; });
+  b.innerHTML = list.length
+    ? list.map(m => m.day ? `<div class="cday">${m.day}</div>` : bubble(m, by)).join('')
+    : `<div class="cempty"><b>Сообщений пока нет</b>Напишите первое сообщение${myW(chatCode) === 'v' ?' — оно будет подписано «Зритель»' : ''}</div>`;
+  const p = pin && by[pin];
+  el('cpin').hidden = !p; el('cpin').dataset.go = p ? pin : ''; el('cpinT').textContent = p ? p.t : '';
+  b.scrollTop = keep ? top : b.scrollHeight;
+}
+
+// ---- Меню сообщения: долгое нажатие (на компьютере ещё и правая кнопка) ----
+const RX = ['👍', '❤️', '🔥', '😂', '👏', '😮'];
+const MI = {
+  reply: '<path d="M10 8 5 12.5l5 4.5"/><path d="M5 12.5h8.5a5.5 5.5 0 0 1 5.5 5.5v1"/>',
+  copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  edit: '<path d="M14.5 5.5l4 4L8 20H4v-4z"/><path d="M12.5 7.5l4 4"/>',
+  pin: '<path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v6"/>',
+  del: '<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4.5h5V7"/>',
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MI[k]}</svg>`;
+let menuId = null, mode = null;
+function openMenu(id, node) {
+  const {list, pin} = allMsgs(chatCode), m = list.find(x => x.id === id); if (!m) return;
+  const closed = chatClosed(chatCode), org = orgTour(chatCode);
+  const items = [!closed && ['reply', 'Ответить'], ['copy', 'Копировать'], !closed && m.mine && ['edit', 'Изменить'],
+    !closed && org && ['pin', pin === id ? 'Открепить' : 'Закрепить'],
+    !closed && (m.mine || org) && ['del', 'Удалить']].filter(Boolean);
+  menuId = id; node.classList.add('sel');
+  const mn = el('cmenu');
+  mn.innerHTML = `<div class="cm-box">${closed ? '' : `<div class="cm-rx">${RX.map(e => `<button data-rx="${e}"${m.my === e ? ' class="my"' : ''}>${e}</button>`).join('')}</div>`}` +
+    `<div class="cm-list">${items.map(([k, t]) => `<button data-act="${k}"${k === 'del' ? ' class="red"' : ''}>${ico(k)}${t}</button>`).join('')}</div></div>`;
+  mn.hidden = false;
+  // Меню — под сообщением; если не помещается — над ним
+  const box = mn.firstChild, cv = el('cview').getBoundingClientRect(), r = node.getBoundingClientRect(), h = box.offsetHeight;
+  let top = r.bottom - cv.top + 6;
+  if (top + h > cv.height - 10) top = Math.max(60, r.top - cv.top - h - 6);
+  box.style.top = top + 'px';
+  if (m.mine) box.style.right = '14px'; else box.style.left = '14px';
+}
+function closeMenu() { el('cmenu').hidden = true; menuId = null; el('cbody').querySelectorAll('.msg.sel').forEach(n => n.classList.remove('sel')); }
+function setReact(id, e) {
+  const {all, c} = chatState(chatCode);
+  if (c.x.react[id] === e) delete c.x.react[id]; else c.x.react[id] = e;
+  saveChats(all); drawChat(true);
+}
+function doAct(k, id) {
+  const {list, pin} = allMsgs(chatCode), m = list.find(x => x.id === id); if (!m) return;
+  if (k === 'reply' || k === 'edit') {
+    mode = {k, id};
+    if (k === 'edit') { el('cinput').value = m.t; el('cinput').dispatchEvent(new Event('input')); }
+    showMode(); el('cinput').focus();
+  } else if (k === 'copy') {
+    try { navigator.clipboard.writeText(m.t).catch(() => {}); } catch (e) {}
+    toast('Текст скопирован');
+  } else if (k === 'pin') {
+    const {all, c} = chatState(chatCode); c.x.pin = pin === id ? null : id; saveChats(all);
+    drawChat(true); toast(pin === id ? 'Сообщение откреплено' : 'Сообщение закреплено');
+  } else if (k === 'del') {
+    const {all, c} = chatState(chatCode); c.x.del[id] = 1; saveChats(all);
+    if (mode && mode.id === id) { if (mode.k === 'edit') el('cinput').value = ''; mode = null; showMode(); el('cinput').dispatchEvent(new Event('input')); }
+    drawChat(true); drawChatList(); toast('Сообщение удалено');
+  }
+}
+// Полоска над полем ввода: «Ответ: имя / текст» или «Изменение сообщения»
+function showMode() {
+  const m = mode && allMsgs(chatCode).list.find(x => x.id === mode.id);
+  if (mode && !m) mode = null;
+  el('cmode').hidden = !mode; if (!mode) return;
+  el('cmodeI').innerHTML = MI[mode.k === 'edit' ? 'edit' : 'reply'];
+  el('cmodeB').textContent = mode.k === 'edit' ? 'Изменение сообщения' : 'Ответ: ' + nameOf(m);
+  el('cmodeT').textContent = m.t;
+}
+function jumpTo(id) {
+  const n = el('cbody').querySelector(`.msg[data-id="${id}"]`); if (!n) return;
+  n.scrollIntoView({block: 'center', behavior: 'smooth'}); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1200);
+}
+let lp, lpXY;
+el('cbody').addEventListener('pointerdown', e => {
+  const n = e.target.closest('.msg[data-id]'); if (!n || e.target.closest('.rx,.rq')) return;
+  lpXY = [e.clientX, e.clientY]; clearTimeout(lp);
+  lp = setTimeout(() => openMenu(n.dataset.id, n), 450);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el('cbody').addEventListener(t, () => clearTimeout(lp)));
+el('cbody').addEventListener('pointermove', e => { if (lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 8) clearTimeout(lp); });
+el('cbody').addEventListener('scroll', () => clearTimeout(lp), {passive: true});
+el('cbody').addEventListener('contextmenu', e => { const n = e.target.closest('.msg[data-id]'); if (n) { e.preventDefault(); clearTimeout(lp); openMenu(n.dataset.id, n); } });
+el('cbody').addEventListener('click', e => {
+  const rx = e.target.closest('.rx'), q = e.target.closest('[data-go]');
+  if (rx) { if (!chatClosed(chatCode)) setReact(rx.closest('.msg').dataset.id, rx.dataset.rx); }
+  else if (q) jumpTo(q.dataset.go);
+});
+el('cmenu').addEventListener('click', e => {
+  const rx = e.target.closest('[data-rx]'), a = e.target.closest('[data-act]'), id = menuId;
+  closeMenu();
+  if (rx) setReact(id, rx.dataset.rx); else if (a) doAct(a.dataset.act, id);
+});
+el('cmenu').addEventListener('contextmenu', e => { e.preventDefault(); closeMenu(); });
+el('cpin').addEventListener('click', () => jumpTo(el('cpin').dataset.go));
+el('cmodeX').addEventListener('click', () => { if (mode && mode.k === 'edit') { el('cinput').value = ''; el('cinput').dispatchEvent(new Event('input')); } mode = null; showMode(); });
+function drawChatList() {
+  const mineChats = loadChats(), read = loadRead();
+  // Свои чаты: где сам написал. Ниже — кто ещё видит чаты сразу
+  const codes = Object.keys(mineChats).filter(c => mineChats[c].msgs.length);
+  // Участник: его турниры — сразу, даже если он ещё ничего не писал
+  if (role === 'player') PART.filter(p => HT.some(t => t.code === p.code)).forEach(p => { if (!codes.includes(p.code)) codes.push(p.code); });
+  // Зритель (2026-12-10): чат турнира появляется, как только в нём хоть кто-то написал, — писал ли сам зритель, неважно.
+  // В демо «кто-то написал» = есть сообщения в SEED; в приложении — с сервера.
+  if (role === 'viewer') Object.keys(SEED).filter(c => SEED[c].m.length && tourTitle(c)).forEach(c => { if (!codes.includes(c)) codes.push(c); });
+  // Организатор: созданные им турниры — сразу
+  if (role === 'org') TOURS.filter(t => t.org).forEach(t => { const c = t.q.split('&')[0].slice(2); if (!codes.includes(c)) codes.push(c); });
+  const rows = codes.filter(code => !chatGone(code)).map(code => {
+    const msgs = allMsgs(code).list.filter(m => m.id), last = msgs[msgs.length - 1];
+    const day = !last ? '' : last.at ? 'Сегодня' : SEED[code].day;
+    const rank = (day === 'Сегодня' ? 2 : day === 'Вчера' ? 1 : 0) * 1440 + (!last ? 0 : last.at ? minsOf(last.at) : mins(last.h));
+    return {code, title: tourTitle(code) || (mineChats[code] || {}).title || 'Турнир', last, day, rank, closed: chatClosed(code), muted: isMuted(code), part: myTour(code), org: orgTour(code),
+      unr: read[code] ? 0 : (SEED[code] || {u: 0}).u};
+  }).sort((a, b) => a.closed - b.closed || b.rank - a.rank);
+  el('chatList').innerHTML = rows.length
+    ? '<div class="clist">' + rows.map(r => {
+        const from = !r.last ? '' : r.last.mine ? 'Вы: ' : r.last.w === 'v' ? 'Зритель: ' : r.last.w === 'org' ? 'Организатор: ' : r.last.n.split(' ').slice(0, 2).join(' ') + ': ';
+        const when = r.day === 'Сегодня' ? (r.last ? r.last.h : '') : r.day;
+        return `<button class="crow${r.closed ? ' closed' : ''}${r.muted ? ' muted' : ''}" data-c="${esc(r.code)}"><span class="av">${CHAT_ICO}</span><span class="tx"><b><span>${esc(r.title)}</span>${r.muted ? `<i class="mut">${BELL_OFF}</i>` : ''}<small>${esc(when)}</small></b>
+          <span class="ln"><p>${r.last ? `<em>${esc(from)}</em>${esc(r.last.t)}` : 'Сообщений пока нет'}</p>${r.closed ? '<span class="cls">Закрыт</span>' : r.unr ? `<span class="unr">${r.unr}</span>` : ''}</span>${r.part ? '<span class="part">Вы участвуете</span>' : r.org ? '<span class="part">Вы организатор</span>' : ''}</span></button>`; }).join('') + '</div>'
+    : `<div class="guest" style="display:block"><div class="gico">${CHAT_ICO}</div><b>Чатов пока нет</b>${role === 'viewer' ? 'Чат турнира появится здесь, как только в нём кто-нибудь напишет' : 'Откройте турнир и нажмите значок чата вверху справа'}</div>`;
+}
+el('cinput').addEventListener('input', () => {
+  const t = el('cinput'); el('csend').disabled = !t.value.trim();
+  t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px';
+});
+el('cinput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el('cform').requestSubmit(); } });
+el('cform').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = el('cinput').value.trim(); if (!t) return;
+  const {all, c} = chatState(chatCode), ed = mode && mode.k === 'edit';
+  if (ed) {
+    // Изменение: своё сообщение — меняем текст; готовое сообщение организатора — запоминаем правку
+    const o = c.msgs.find(m => ownId(m) === mode.id);
+    if (o) { o.t = t; o.ed = true; } else c.x.edit[mode.id] = t;
+  } else {
+    const at = Date.now(); c.msgs.push({id: 'o' + at, t, at, ...(mode ? {re: mode.id} : {})});
+  }
+  saveChats(all); mode = null; showMode();
+  el('cinput').value = ''; el('cinput').dispatchEvent(new Event('input'));
+  drawChat(ed); drawChatList();
+});
+el('cback').addEventListener('click', () => { el('cview').classList.remove('on'); drawChatList(); });
+// Колокольчик в шапке чата: включает и выключает звук уведомлений этого турнира
+function drawMute() {
+  const m = isMuted(chatCode), b = el('cmute');
+  b.innerHTML = m ? BELL_OFF : BELL; b.classList.toggle('off', m);
+  b.setAttribute('aria-label', m ? 'Включить звук' : 'Выключить звук');
+}
+el('cmute').addEventListener('click', () => {
+  const all = loadMute(); all[chatCode] ? delete all[chatCode] : all[chatCode] = 1;
+  try { localStorage.setItem(muteKey(), JSON.stringify(all)); } catch (e) {}
+  drawMute(); toast(all[chatCode] ? 'Звук выключен' : 'Звук включён');
+});
+el('chatList').addEventListener('click', e => { const r = e.target.closest('[data-c]'); if (r) openChat(r.dataset.c, r.querySelector('.tx b span').textContent, 'list'); });
+
+// ---- Вход ----
+// role: '' — не вошёл (экран входа), player — участник, org — организатор, viewer — зритель без входа.
+// Роль запоминается в браузере, как будто приложение помнит вход.
+const $ = id => document.getElementById(id);
+const ROLE = {player: 'Участник', org: 'Организатор', viewer: 'Зритель'};
+const RNOTE = {
+  player: 'Пришлём на неё код для входа — пароль не нужен.',
+  org: 'Тот же номер, с которым вы входите на padel.select. Пришлём код в SMS.'
+};
+const store = {get() { try { return localStorage.getItem('ps.role') || ''; } catch (e) { return ''; } }, set(v) { try { v ? localStorage.setItem('ps.role', v) : localStorage.removeItem('ps.role'); } catch (e) {} }};
+let role = store.get(), pick = 'player', phone = '', mail = '', timer, tries = 3, me = 'Алексей Морозов';
+// Стенд: платформа и «номер новый / зарегистрирован» задаются в панели слева.
+// Зарегистрированный номер — участник Алексей Морозов, и с ним на сайте созданы турниры.
+// Новый номер — участник попадает в анкету, организатор — на «турниров нет».
+// Код 0000 — пример неверного кода, любой другой подходит.
+const BAD_CODE = '0000';
+const ls = {get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+const ST = {os: ls.get('ps.os') || (/Android/i.test(navigator.userAgent) ? 'and' : 'ios'), reg: ls.get('ps.reg') || 'new'};
+const KNOWN = () => ST.reg === 'yes';
+let cur = '';                       // текущий экран — для списка в стенде и описания справа
+
+function fmtPhone(d) {
+  let s = '';
+  if (d.length) s = '(' + d.slice(0, 3);
+  if (d.length >= 3) s += ') ' + d.slice(3, 6);
+  if (d.length >= 6) s += '-' + d.slice(6, 8);
+  if (d.length >= 8) s += '-' + d.slice(8, 10);
+  return s;
+}
+function setPick(r) {
+  pick = r;
+  $('mailTitle').textContent = r === 'org' ? 'Ваш номер' : 'Ваша почта';
+  $('rnote').textContent = RNOTE[r];
+}
+// Шаги входа: start — кто вы (участник / организатор), mail — почта, code — код из письма,
+// form — анкета нового участника, noorg — у почты нет турниров на сайте; null — приложение.
+const STEPS = {start: 'aStart', mail: 'aMail', code: 'aCode', form: 'aForm', noorg: 'aNoOrg'};
+function authStep(step) {
+  Object.entries(STEPS).forEach(([k, id]) => $(id).classList.toggle('on', k === step));
+  const ph = mail || 'name@mail.ru';
+  if (step === 'code') {
+    $('codeTitle').textContent = pick === 'org' ? 'Код из SMS' : 'Код из письма';
+    $('codeTo').textContent = pick === 'org' ? '+7 ' + fmtPhone(phone || '9000000000') : ph; tries = 3;
+    $('code').value = ''; $('cerr').textContent = ''; $('cells').classList.remove('err'); drawCells(); startTimer();
+    setTimeout(() => $('code').focus(), 50);
+  }
+  if (step === 'form') {
+    $('formNote').innerHTML = `Почта <b>${esc(ph)}</b> новая. Укажите ФИО так же, как при записи на турнир, — по нему организатор найдёт вас в списке участников.`;
+    formOk(); setTimeout(() => $('fLast').focus(), 50);
+  }
+  if (step === 'noorg') $('noOrgPhone').textContent = '+7 ' + fmtPhone(phone || '9000000000');
+  if (step === 'mail') { $('aMail').classList.toggle('org', pick === 'org'); okCode(); setTimeout(() => $(pick === 'org' ? 'oTel' : 'mail').focus(), 50); }
+  if (step) mark(step);
+}
+function drawCells() {
+  const v = $('code').value;
+  document.querySelectorAll('.cells i').forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('cur', i === v.length); });
+}
+function startTimer() {
+  clearInterval(timer); let t = 60;
+  const tick = () => { $('resend').innerHTML = t > 0 ? `Отправить снова через 0:${String(t).padStart(2, '0')}` : '<button id="again">Отправить код снова</button>'; t--; if (t < -1) clearInterval(timer); };
+  tick(); timer = setInterval(tick, 1000);
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function setRole(r, opts = {}) {
+  role = r; store.set(r); $('frame').classList.toggle('viewer', r === 'viewer');
+  document.querySelectorAll('.who').forEach(w => { w.textContent = r ? ROLE[r] : ''; w.className = 'who' + (r === 'org' ? ' org' : ''); });
+  $('profileBox').innerHTML = r === 'viewer'
+    ? `<div class="guest"><div class="gico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></div><b>Профиль</b>Войдите, чтобы смотреть свои турниры, писать в чатах под своим именем и получать уведомления о матчах.<button class="btn" data-out>Войти</button></div>`
+    : r === 'player' || r === 'org' ? playerProfile()
+    : `<div class="pcard"><div class="r">${ROLE[r] || ''}</div><div class="n">${r === 'org' ? 'Клуб «Станционная»' : esc(me)}</div><p>${esc(mail || 'a.morozov@mail.ru')}</p></div><button class="pbtn" data-out>Выйти</button>`;
+  if (!r) { authStep('start'); return; }
+  authStep(null); mark('app-' + r); drawMine(); drawChatList(); drawHome(); el('cview').classList.remove('on');
+  if (opts.home !== false) show('home');
+  if (opts.toast) toast(opts.toast);
+}
+
+// Шаг 1: нажал карточку «Участник» или «Организатор» — сразу шаг почты
+$('seg').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { setPick(b.dataset.r); authStep('mail'); } });
+const MAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Участник входит по почте, организатор — по номеру телефона, как на padel.select (код в SMS)
+const okCode = () => { $('getCode').disabled = pick === 'org' ? phone.length !== 10 : !MAIL_OK.test(mail); };
+$('mail').addEventListener('input', e => { mail = e.target.value.trim(); okCode(); });
+$('oTel').addEventListener('input', e => {
+  let d = e.target.value.replace(/\D/g, '');
+  if (d.length > 10 && (d[0] === '7' || d[0] === '8')) d = d.slice(1);
+  phone = d.slice(0, 10); e.target.value = fmtPhone(phone); okCode();
+});
+$('oTel').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('getCode').disabled) authStep('code'); });
+$('mail').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('getCode').disabled) authStep('code'); });
+$('getCode').addEventListener('click', () => authStep('code'));
+$('mailBack').addEventListener('click', () => authStep('start'));
+$('codeBack').addEventListener('click', () => authStep('mail'));
+const clearMail = () => { $('mail').value = ''; mail = ''; $('oTel').value = ''; phone = ''; $('getCode').disabled = true; };
+$('code').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+  $('cells').classList.remove('err'); if (tries > 0) $('cerr').textContent = ''; drawCells();
+  if (e.target.value.length === 4) setTimeout(checkCode, 250);
+});
+// Проверка кода: неверный — клетки краснеют и трясутся, 3 попытки, потом — запросить новый код
+function checkCode() {
+  const v = $('code').value, cells = $('cells');
+  if (tries <= 0) return;
+  if (v === BAD_CODE) {
+    tries--;
+    cells.classList.add('err'); cells.classList.remove('shake'); void cells.offsetWidth; cells.classList.add('shake');
+    $('cerr').textContent = tries > 0 ? `Неверный код. Осталось попыток: ${tries}` : 'Попытки закончились. Запросите новый код.';
+    setTimeout(() => { $('code').value = ''; drawCells(); }, 500);
+    if (tries <= 0) { clearInterval(timer); $('resend').innerHTML = '<button id="again">Отправить код снова</button>'; }
+    mark('codeerr');
+    return;
+  }
+  const known = KNOWN();
+  if (pick === 'org') known ? setRole('org', {toast: 'Вы вошли как организатор'}) : authStep('noorg');
+  else known ? (me = 'Алексей Морозов', setRole('player', {toast: 'С возвращением, Алексей!'})) : authStep('form');
+}
+$('resend').addEventListener('click', e => {
+  if (e.target.id !== 'again') return;
+  tries = 3; $('cerr').textContent = ''; $('cells').classList.remove('err'); startTimer(); toast('Код отправлен повторно'); $('code').focus();
+});
+$('asViewer').addEventListener('click', () => setRole('viewer', {home: false}));   // крестик: назад туда, откуда нажали «Войти»
+document.querySelector('.screens').addEventListener('click', e => { if (e.target.closest('[data-out]')) { clearMail(); setRole(''); } });
+
+// Анкета нового участника: фамилия, имя, пол и город обязательны, отчество — если есть
+let sex = '';
+const formOk = () => { $('formDone').disabled = !($('fLast').value.trim() && $('fFirst').value.trim() && sex); };
+['fLast', 'fFirst', 'fMid'].forEach(id => $(id).addEventListener('input', formOk));
+$('fSex').addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  sex = b.dataset.x; document.querySelectorAll('#fSex button').forEach(x => x.classList.toggle('on', x === b)); formOk();
+});
+$('formBack').addEventListener('click', () => authStep('start'));
+
+// Профиль участника: фото, ФИО, почта, город; уведомления; «Выйти». Уровня игры нет — убрали (ни на что не влиял).
+// Фото, город и уведомления хранятся в браузере (ps.prof). Рейтинга, стороны корта и статистики нет — так решили.
+const CITIES = ['Новосибирск', 'Москва', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Краснодар', 'Другой город'];
+const prof = Object.assign({photo: '', city: 'Новосибирск', push: true}, (() => { try { return JSON.parse(localStorage.getItem('ps.prof')) || {}; } catch (e) { return {}; } })());
+const saveProf = () => { try { localStorage.setItem('ps.prof', JSON.stringify(prof)); } catch (e) { toast('Фото слишком большое'); } };
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+// Профиль организатора такой же; имя — то, под которым он пишет в чатах своих турниров.
+function playerProfile() {
+  const nm = role === 'org' ? ORG_NAME.split(' ').slice(0, 2).reverse().join(' ') : me;
+  const ini = nm.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+  return `<div class="phead">
+      <button class="ava" data-p="photo" aria-label="Изменить фото">${prof.photo ? `<img src="${prof.photo}" alt="">` : esc(ini)}<span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+      <div class="n">${esc(nm)}</div><div class="ph">${role === 'org' ? '+7 ' + fmtPhone(phone || '9123456789') : esc(mail || 'a.morozov@mail.ru')}</div>
+    </div>
+    <div class="gt">Обо мне</div><div class="pgrp">
+      <button class="prow" data-p="city"><span class="k">Город</span><span class="v">${esc(prof.city)}</span>${CHEV}</button>
+    </div>
+    <div class="gt">Настройки</div><div class="pgrp">
+      <button class="prow" data-p="push"><span class="k">Уведомления</span><span class="tgl${prof.push ? ' on' : ''}"></span></button>
+    </div>
+    <button class="pbtn" data-out>Выйти</button><div style="height:20px"></div>`;
+}
+const redrawProfile = () => { if (role === 'player' || role === 'org') $('profileBox').innerHTML = playerProfile(); };
+let pickKind = '';
+function openPick(kind) {
+  pickKind = kind;
+  const list = CITIES, cur = prof[kind];
+  $('pickTitle').textContent = 'Город';
+  $('pickHint').textContent = '';
+  $('pickOpts').innerHTML = list.map(v => `<button data-v="${esc(v)}" class="${v === cur ? 'on' : ''}">${esc(v)}</button>`).join('');
+  $('pick').classList.add('on');
+}
+$('pickOpts').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  prof[pickKind] = b.dataset.v; saveProf(); $('pick').classList.remove('on'); redrawProfile();
+});
+$('pickClose').addEventListener('click', () => $('pick').classList.remove('on'));
+$('pick').addEventListener('click', e => { if (e.target.id === 'pick') $('pick').classList.remove('on'); });
+$('profileBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const k = b.dataset.p;
+  if (k === 'photo') $('photoIn').click();
+  else if (k === 'push') { prof.push = !prof.push; saveProf(); redrawProfile(); toast(prof.push ? 'Уведомления включены' : 'Уведомления выключены'); }
+  else openPick(k);
+});
+// Фото: уменьшаем до 256×256 (квадрат по центру), чтобы поместилось в память браузера
+$('photoIn').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 256;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+    prof.photo = c.toDataURL('image/jpeg', .85); saveProf(); redrawProfile(); URL.revokeObjectURL(img.src); toast('Фото обновлено');
+  };
+  img.src = URL.createObjectURL(f);
+});
+$('formDone').addEventListener('click', () => {
+  // Организатор: ищем турниры на padel.select по телефону. В стенде номер с 0 в конце — «турниров нет», любой другой — есть.
+  me = $('fFirst').value.trim() + ' ' + $('fLast').value.trim();
+  prof.city = $('fCity').value; saveProf();
+  setRole('player', {toast: `Добро пожаловать, ${$('fFirst').value.trim()}!`});
+});
+
+// Организатор без турниров: войти как участник тем же номером или сменить номер
+$('noOrgBack').addEventListener('click', () => authStep('start'));
+$('noOrgOther').addEventListener('click', () => { clearMail(); authStep('mail'); });
+$('noOrgPlayer').addEventListener('click', () => { setPick('player'); KNOWN() ? setRole('player', {toast: 'С возвращением, Алексей!'}) : authStep('form'); });
+
+
+// Документы по ссылкам внизу экрана входа (текст-заглушка)
+const DOCS = {
+  terms: ['Условия использования', [['1. Общие положения', 'Приложение PADEL.SELECT помогает следить за турнирами по паделу: расписание, матчи, счёт и рейтинг.'], ['2. Аккаунт', 'Вход — по почте и коду из письма. Одна почта — один аккаунт.'], ['3. Ответственность', 'Данные турниров вносят организаторы. Сервис отвечает за их корректное отображение.'], ['', 'Полный текст будет добавлен позже.']]],
+  pd: ['Обработка персональных данных', [['Какие данные', 'Почта, ФИО, пол, город, результаты матчей.'], ['Зачем', 'Чтобы связать вас с турнирами, куда вас внёс организатор, и показывать ваши матчи и рейтинг.'], ['Кто видит', 'ФИО и результаты видят участники и зрители турниров. Почту видите только вы и сервис.'], ['', 'Полный текст будет добавлен позже.']]]
+};
+function openDoc(k) {
+  const [t, parts] = DOCS[k];
+  $('docTitle').textContent = t;
+  $('docBody').innerHTML = parts.map(([h, p]) => `${h ? `<h5>${h}</h5>` : '<br>'}<p>${p}</p>`).join('');
+  $('sheet').classList.add('on'); mark('terms');
+}
+const closeDoc = () => { $('sheet').classList.remove('on'); mark('start'); };
+document.querySelector('.legal').addEventListener('click', e => {
+  const a = e.target.closest('[data-doc]'); if (!a) return; e.preventDefault(); openDoc(a.dataset.doc);
+});
+$('docOk').addEventListener('click', closeDoc);
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeDoc(); });
+
+// ———————— Стенд ————————
+// Список экранов: [ключ, название]; описание каждого — справа от телефона
+
+// ---- Уведомления (2026-12-10) ----
+// Колокольчик в шапке у вошедшего (у зрителя нет — уведомлять некого). Экран «Уведомления»: по дням, непрочитанные с точкой.
+// Нажатие ведёт к делу: матч и турнир — в «Мои турниры» к карточке, сообщение — в чат. Пуш на телефоне — кнопка на стенде.
+// Демо-день — 26 сентября; тексты сходятся с «Моими турнирами» и чатами.
+const NOTIF = {
+  player: [
+    {id: 'n1', day: 'Сегодня', h: '18:58', k: 'match', t: 'Через 30 минут ваш матч', s: 'FREEDOM PADEL LEAGUE · не раньше 19:30 · Корт 3', go: {mine: '94ddeebe'}},
+    {id: 'n4', day: 'Сегодня', h: '13:10', k: 'result', t: 'Вы закончили турнир: 9–12 место', s: 'Кубок Светлой Стороны и V.V Финанс · не вышли из группы', go: {mine: 'da36e9c5'}},
+    {id: 'n2', day: 'Сегодня', h: '12:40', k: 'time', t: 'Время матча изменилось', s: 'FREEDOM PADEL LEAGUE · теперь не раньше 19:30, было 19:00', go: {mine: '94ddeebe'}},
+    {id: 'n3', day: 'Сегодня', h: '8:05', k: 'chat', t: 'Организатор написал в чате', s: 'Кубок Светлой Стороны и V.V Финанс: «Групповой этап идёт по расписанию…»', go: {chat: 'da36e9c5'}},
+    {id: 'n5', day: 'Вчера', h: '16:20', k: 'sched', t: 'Расписание готово', s: 'Осенний кубок Станционной · первый матч 3 октября в 10:00', go: {mine: 'd1'}},
+    {id: 'n6', day: '23 сентября', h: '11:00', k: 'added', t: 'Вас внесли в турнир', s: 'Кубок Сибири · 10–11 октября', go: {mine: 'd2'}},
+  ],
+  org: [
+    {id: 'o1', day: 'Сегодня', h: '10:14', k: 'chat', t: 'Новое сообщение в чате', s: 'Кубок Светлой Стороны V.V Финанс · Бойко Анна: «Кто-нибудь видел синюю ракетку…»', go: {chat: '4daf356d'}},
+    {id: 'o2', day: 'Сегодня', h: '9:20', k: 'added', t: 'Новая пара записалась', s: 'Микст выходного дня · теперь 18 пар', go: {mine: 'd3'}},
+    {id: 'o3', day: 'Вчера', h: '19:00', k: 'sched', t: 'Запись закрыта', s: 'Осенний кубок Станционной · 32 пары', go: {mine: 'd1'}},
+  ],
+};
+const NI = {
+  match: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M9.5 3h5"/>',
+  time: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4M12 8v4l3 2"/>',
+  chat: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/>',
+  result: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3M16 6h2.5a2.5 2.5 0 0 1-2.6 3M12 12v4M9 20h6"/>',
+  sched: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  added: '<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 19c1-3 3.4-4.6 6.5-4.6M17 13v6M14 16h6"/>',
+};
+const BELL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+const nKey = () => 'ps.notif.' + role;
+const nRead = () => { try { return JSON.parse(localStorage.getItem(nKey())) || {}; } catch (e) { return {}; } };
+const nSave = r => { try { localStorage.setItem(nKey(), JSON.stringify(r)); } catch (e) {} };
+const nList = () => NOTIF[role] || [];
+const nUnread = () => { const r = nRead(); return nList().filter(n => !r[n.id]).length; };
+const bellBtn = () => { const u = nUnread(); return `<button class="hbell" data-notif aria-label="Уведомления">${BELL_ICO}${u ? `<span class="nb">${u}</span>` : ''}</button>`; };
+function drawNotif() {
+  const r = nRead(), L = nList(); let last = '';
+  el('nbody').innerHTML = (!prof.push ? '<div class="noff">Уведомления выключены в профиле — на телефон они не приходят</div>' : '')
+    + (L.length ? L.map(n => (n.day !== last ? `<div class="nday">${last = n.day}</div>` : '') +
+      `<button class="nrow${r[n.id] ? '' : ' new'}" data-n="${n.id}"><span class="ni k-${n.k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NI[n.k]}</svg></span>
+        <span class="nt"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><time>${n.h}</time></button>`).join('')
+      : '<div class="cempty"><b>Уведомлений пока нет</b>Здесь появятся ваши матчи, изменения расписания и сообщения организатора</div>');
+}
+function openNotif() { drawNotif(); el('nview').classList.add('on'); }
+function goNotif(n) {
+  const r = nRead(); r[n.id] = 1; nSave(r); drawHome();
+  el('nview').classList.remove('on'); el('push').classList.remove('on');
+  if (n.go.chat) return openChat(n.go.chat, tourTitle(n.go.chat) || 'Турнир', 'notif');
+  showMine(n.go.mine);
+}
+document.querySelector('.screens').addEventListener('click', e => { if (e.target.closest('[data-notif]')) openNotif(); });
+el('nback').addEventListener('click', () => el('nview').classList.remove('on'));
+el('nall').addEventListener('click', () => { const r = nRead(); nList().forEach(n => r[n.id] = 1); nSave(r); drawNotif(); drawHome(); toast('Все уведомления прочитаны'); });
+el('nbody').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) goNotif(nList().find(n => n.id === b.dataset.n)); });
+// Пуш — баннер сверху телефона, как от системы. На стенде: кнопка «Показать пуш»; первое непрочитанное (или первое).
+function showPush() {
+  if (role !== 'player' && role !== 'org') return toast('Пуши приходят только тем, кто вошёл');
+  const r = nRead(), n = nList().find(x => !r[x.id]) || nList()[0], p = el('push');
+  p.innerHTML = `<span class="pa">P</span><span class="pt"><b>PADEL.SELECT<i>сейчас</i></b><span>${esc(n.t)}</span><small>${esc(n.s)}</small></span>`;
+  p.dataset.n = n.id; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
+  clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('on'), 5000);
+}
+el('push').addEventListener('click', () => { const n = nList().find(x => x.id === el('push').dataset.n); if (n) goNotif(n); });
+el('pushBtn').addEventListener('click', () => { $('side').classList.remove('open'); showPush(); });
+// Список экранов — минимальный, как в примере заказчика (2026-12-11): код + название, без заголовков и отступов.
+// 1 — главная при запуске (без входа), 2 — вход со всеми шагами, 3 — главная после входа.
+// Номер через точку (2.1) — экран внутри экрана. Чего достигают переключатели стенда (роль, новый/зарегистрирован, пуш), в списке нет.
+const SNAV = [
+  ['h-start', '1', 'Главная'],
+  ['start', '2', 'Вход · кто вы'], ['mail', '2.1', 'Почта или номер'], ['terms', '2.2', 'Условия и данные'],
+  ['code', '2.3', 'Код'], ['codeerr', '2.4', 'Неверный код'],
+  ['h-all', '3', 'Главная после входа']
+];
+// Экраны приложения со стенда: открываются для роли из переключателя (во время входа — для выбранной там роли).
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const myChat = () => role === 'player' ? '94ddeebe' : '4daf356d';   // игрок — свой турнир; организатор — свой; зритель — любой с перепиской
+const mineTab = t => () => { mTab = t; drawMine(); show('tours'); };
+const SCENES = {
+  'h-start': () => { aTab = 'all'; show('home'); drawAllView(); },
+  'h-all': () => { aTab = 'all'; show('home'); drawAllView(); },
+  'h-city': () => { show('home'); openCities(); },
+  'h-cal': () => { show('home'); openCal(); },
+  'h-past': () => { show('home'); aDate = '2026-08-29'; aTab = 'date'; drawAllView(); },
+  'm-live': mineTab('live'), 'm-soon': mineTab('soon'), 'm-done': mineTab('done'),
+  't-view': () => { show('home'); openTour('t=4daf356d', 'Главная'); },
+  'c-list': () => { show('chat'); drawChatList(); },
+  'c-chat': () => { show('chat'); openChat(myChat(), tourTitle(myChat()), 'chat'); },
+  'c-menu': async () => { show('chat'); openChat(myChat(), tourTitle(myChat()), 'chat'); await wait(400);
+    const n = [...el('cbody').querySelectorAll('.msg[data-id]:not(.mine)')].pop(); if (n) { n.scrollIntoView({block: 'center'}); openMenu(n.dataset.id, n); } },
+  'c-gone': () => { show('chat'); openChat('295a92ea', tourTitle('295a92ea'), 'chat'); },
+  'n-list': () => { show('home'); if (role === 'viewer') return toast('У зрителя уведомлений нет — выберите игрока или организатора'); openNotif(); },
+  'n-push': async () => { show('home'); await wait(300); showPush(); },
+  'p-me': () => show('profile'),
+};
+const NOTES = {
+  start: ['Вход: кто вы', 'Открывается только по кнопке «Войти». Две карточки: «Участник» и «Организатор», под каждой — что откроется. Нажал — сразу шаг почты.', ['Крестик — назад, туда, откуда нажали «Войти»', 'Без картинок и лозунгов: человек уже внутри приложения']],
+  mail: ['Почта или номер', 'Участник вводит почту — код придёт в письме. Организатор вводит номер телефона, как на padel.select (там вход по номеру), — код придёт в SMS.', ['«Получить код» активна, когда почта похожа на настоящую или введены 10 цифр номера', 'Ссылки внизу открывают условия и обработку данных']],
+  terms: ['Условия и обработка данных', 'Окно снизу с текстом документа. Закрывается кнопкой «Понятно» или нажатием на затемнение.', ['Текст пока заглушка']],
+  code: ['Код', 'Участнику — «Код из письма», организатору — «Код из SMS». 4 цифры, проверяются сразу после последней — без кнопки. Что дальше — решают переключатели «Кто входит» и «Почта или номер»: новый участник — анкета, новый организатор — «С этим номером турниров нет», зарегистрированный — сразу главная.', ['Любые 4 цифры — вход', 'Код 0000 — неверный', 'Повторная отправка — через 60 секунд']],
+  codeerr: ['Неверный код', 'Клетки краснеют и трясутся, под ними — сколько попыток осталось. После трёх ошибок — только «Отправить код снова».', []],
+  form: ['Анкета участника', 'Почта новая — после кода участник знакомится с приложением. ФИО — так же, как при записи на турнир: по нему организатор находит игрока. Организатору анкета не нужна — его данные есть на padel.select.', ['Обязательно: фамилия, имя, пол, город', 'Отчество — если есть']],
+  noorg: ['С номером нет турниров', 'На padel.select с этим номером турниров нет. Объясняем и предлагаем войти как участник или ввести другой номер.', []],
+  'app-player': ['Вошёл как игрок', 'Вход завершён: в шапке метка «Участник», открыта главная — все турниры: город, кнопки «Дата · Все · Сегодня».', ['Выйти — в «Профиле»']],
+  'app-org': ['Вошёл как организатор', 'Вход по номеру телефона, как на padel.select, код из SMS. В шапке мелко «Организатор», справа колокольчик уведомлений, слева аватар.', ['Турниры создаёт и правит только на сайте', 'Выйти — в «Профиле»']],
+  'app-viewer': ['Смотрит без входа', 'Зритель видит главную, турниры, матчи и результаты без входа. Записаться на турнир нельзя.', ['«Мои турниры» и «Профиль» — заглушка «Войдите» с кнопкой «Войти»', 'Чат: только чаты турниров. Чат появляется в списке, как только в нём кто-нибудь написал; сообщения зрителя подписаны «Зритель»', 'Колокольчика нет — уведомлять некого', 'Кнопка «Войти» ведёт на экран входа']],
+  'h-start': ['Главная при запуске', 'Первый экран после скачивания — без входа, как у зрителя: все турниры, справа в шапке «Войти».', ['«Войти» ведёт на «Вход · кто вы»']],
+  'h-all': ['Главная после входа', 'Список турниров тот же, что при запуске. Шапка «Турниры / Во всех городах», под ней «Дата · Все · Сегодня» в стиле фильтров сайта. «Все» — идущие и будущие турниры.', ['Карточка: название, организатор, даты и время начала, клуб и город, категория ФПР, число участников', 'У игрока на своих турнирах — «Вы участвуете»; нажатие ведёт в «Мои турниры»', 'Справа в шапке: у зрителя «Войти», у вошедших — колокольчик, слева аватар']],
+  'h-city': ['Выбор города', 'Окно снизу со списком городов и числом турниров. При первом запуске у всех «Все города», дальше город выбирает только сам человек.', []],
+  'h-cal': ['Календарь «Дата»', 'Месяц, стрелками можно листать назад и вперёд. Сегодня обведено, выбранный день — лаймовый.', ['После выбора на кнопке вместо «Дата» — день, например «29 августа»', '«Все» сбрасывает дату']],
+  'h-past': ['Прошедший день', 'Выбран прошедший день — показаны турниры, которые шли в этот день. Закончившиеся помечены «Завершён».', []],
+  'm-live': ['Мои турниры · активные', 'Вкладки «Активные · Запланированные · Завершённые», пустые скрыты. Карточка как на главной, сверху маленький LIVE, рамка зелёная.', ['Игрок — турниры, куда его внёс организатор', 'Организатор — созданные им на сайте; строки «Организатор» нет (это он сам)', 'Зритель — заглушка «Войдите»']],
+  'm-soon': ['Мои турниры · запланированные', 'Сверху «Через N дней», дальше как на главной.', ['Зритель — заглушка «Войдите»']],
+  'm-done': ['Мои турниры · завершённые', 'Короткий список: название и даты.', ['Игрок — ещё и место (1–3 — медаль). Турнир, где он уже закончил, а турнир ещё идёт, — тоже здесь, первым, с пометкой «турнир ещё идёт»', 'Места вроде «9–12» в демо вписаны вручную — сайт хранит только 1–3']],
+  't-view': ['Страница турнира', 'Та же страница, что на сайте: расписание, сетка, участники, регламент. Полоса сверху — под цвет фона, справа значок чата.', ['Организатор в своём турнире видит ещё значок сайта — открывает турнир в веб-кабинете']],
+  'c-list': ['Список чатов', 'Только чаты турниров, личных сообщений нет. Сначала открытые, потом закрытые.', ['Игрок — чаты своих турниров сразу', 'Организатор — чаты созданных им турниров сразу', 'Зритель — чаты, где кто-нибудь написал, даже если сам не писал']],
+  'c-chat': ['Переписка', 'Имена с ФИО, у организатора — плашка «Организатор». Сообщения зрителя подписаны «Зритель».', []],
+  'c-menu': ['Меню сообщения', 'Долгое нажатие на сообщение: реакции и меню. Ответить, копировать; своё — изменить и удалить.', ['Организатор в своём чате закрепляет и удаляет любые сообщения. Запрета писать нет']],
+  'c-gone': ['Чат удалён после турнира', 'После окончания турнира чат закрывается (писать нельзя), через 7 дней удаляется и пропадает из списка.', []],
+  'n-list': ['Уведомления', 'Колокольчик в шапке, на нём число непрочитанных. Список по дням, нажатие ведёт к делу: в «Мои турниры» к карточке или в чат.', ['Игрок: матч через 30 минут, время изменилось, сообщение организатора, расписание готово, вас внесли в турнир', 'Организатор: новое сообщение в чате, новая пара, запись закрыта', 'У зрителя уведомлений нет']],
+  'n-push': ['Пуш на телефоне', 'Баннер сверху, как от системы. Нажатие ведёт туда же, куда и уведомление в списке.', ['Только у вошедших']],
+  'p-me': ['Профиль', 'Фото, ФИО, город, уведомления, «Выйти». Уровня игры нет.', ['Игрок — с почтой, организатор — с номером телефона', 'Зритель — заглушка «Войдите»']],
+};
+function mark(k) {
+  cur = k;
+  document.querySelectorAll('#snav a').forEach(a => a.classList.toggle('on', a.dataset.k === k));
+  const [h, d, li] = NOTES[k] || ['', '', []];
+  $('note').innerHTML = `<b>${h}</b>${d}${li.length ? '<ul>' + li.map(x => `<li>${x}</li>`).join('') + '</ul>' : ''}`;
+  drawSwitches();
+}
+// Открыть экран из списка
+function goTo(k) {
+  $('sheet').classList.remove('on');
+  if (k === 'app-player' || k === 'form') setPick('player');
+  if (k === 'app-org' || k === 'noorg') setPick('org');
+  if (k.startsWith('app-')) {
+    const r = k.slice(4);
+    if (r === 'player') me = 'Алексей Морозов';   // демо: один игрок во всём приложении
+    return setRole(r, {toast: r === 'viewer' ? 'Вы смотрите как зритель' : 'Вы вошли как ' + (r === 'org' ? 'организатор' : 'участник')});
+  }
+  if (SCENES[k]) {
+    ['dateSheet', 'citySheet', 'nview', 'push'].forEach(id => el(id).classList.remove('on')); closeMenu();
+    // роль — из переключателя «Кто входит»; «Главная» при запуске — всегда без входа, «Главная после входа» — у зрителя открываем игрока
+    const sel = role || pick || 'player';
+    const r = k === 'h-start' ? 'viewer' : k === 'h-all' && sel === 'viewer' ? 'player' : sel;
+    if (r === 'player') me = 'Алексей Морозов';
+    setRole(r, {home: false}); SCENES[k](); mark(k); return;
+  }
+  setRole('');
+  if (k === 'terms') { authStep('mail'); return openDoc('terms'); }
+  if (k === 'codeerr') { authStep('code'); $('code').value = BAD_CODE; drawCells(); return checkCode(); }
+  if (k !== 'start') authStep(k);
+}
+$('snav').innerHTML = SNAV.map(([k, c, l]) => `<a data-k="${k}"><i>${c}</i>${l}</a>`).join('');
+$('snav').addEventListener('click', e => { const a = e.target.closest('[data-k]'); if (a) { goTo(a.dataset.k); $('side').classList.remove('open'); } });
+
+// Переключатели стенда
+const seg = (id, items, on, hint) => { $(id).innerHTML = `<div>${items.map(([v, l]) => `<button data-v="${v}" class="${v === on ? 'on' : ''}">${l}</button>`).join('')}</div><small>${hint}</small>`; };
+function drawSwitches() {
+  const r = role || pick;
+  seg('swOs', [['ios', 'iPhone'], ['and', 'Android']], ST.os, ST.os === 'and' ? 'Камера-точка, кнопки-капсулы, нижнее меню с «пилюлей», стрелка «Назад»' : '«Островок», шеврон «Назад», таб-бар iOS');
+  seg('swRole', [['player', 'Игрок'], ['org', 'Организатор'], ['viewer', 'Зритель']], r,
+    r === 'viewer' ? 'Без входа: только смотреть турниры' : r === 'org' ? 'Вход по номеру телефона, как на padel.select' : 'Вход по почте');
+  seg('swReg', [['new', 'Новый'], ['yes', 'Зарегистрирован']], ST.reg,
+    ST.reg === 'yes' ? 'После кода — сразу вход: игрок Алексей Морозов, у организатора есть турниры' : 'После кода: игрок — анкета, организатор — «турниров нет»');
+}
+$('swOs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { ST.os = b.dataset.v; ls.set('ps.os', ST.os); applyOs(); drawSwitches(); } });
+$('swReg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { ST.reg = b.dataset.v; ls.set('ps.reg', ST.reg); drawSwitches(); } });
+$('swRole').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return; const r = b.dataset.v;
+  // Открыт экран из списка — показываем этот же экран для другой роли
+  const k = cur; if (SCENES[k]) { if (r === 'player') me = 'Алексей Морозов'; setRole(r, {home: false}); return goTo(k); }
+  if (r === 'viewer' || role) return goTo('app-' + r);     // уже в приложении — сразу в приложение этой роли
+  setPick(r); if (['form', 'noorg', 'app-player', 'app-org'].includes(cur)) authStep('start'); else drawSwitches();
+});
+$('seg').addEventListener('click', drawSwitches);
+$('reset').addEventListener('click', () => {
+  try { ['ps.role', 'ps.city', 'ps.os', 'ps.reg', 'ps.prof', 'ps.chats.player', 'ps.chats.org', 'ps.chats.viewer', 'ps.read.player', 'ps.read.org', 'ps.read.viewer', 'ps.mute.player', 'ps.mute.org', 'ps.mute.viewer'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  location.hash = ''; location.reload();
+});
+$('fab').addEventListener('click', () => $('side').classList.toggle('open'));
+
+// Платформа: статус-бар, рамка, стрелка «Назад»
+const SIG = '<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="5" y="5.5" width="3" height="6.5" rx=".7"/><rect x="10" y="3" width="3" height="9" rx=".7"/><rect x="15" y="0" width="3" height="12" rx=".7"/></svg>';
+const BAT = '<svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.2" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M24 4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>';
+const BAT_AND = '<svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor"><rect x="2.5" y="0" width="4" height="2" rx=".5"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5"/></svg>';
+function applyOs() {
+  const and = ST.os === 'and';
+  $('frame').classList.toggle('and', and);
+  $('sb').innerHTML = and ? `<span>12:30</span><span class="ic">${SIG}${BAT_AND}</span>` : `<span>9:41</span><span class="ic">${SIG}${BAT}</span>`;
+  document.querySelectorAll('.ahead button:not(#asViewer) svg path, .back svg path').forEach(p => p.setAttribute('d', and ? 'M20 12H5M11 5l-7 7 7 7' : 'M15 18l-6-6 6-6'));
+}
+
+applyOs();
+setPick('player');
+show(['home', 'tours', 'chat', 'profile'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
+// Без входа приложение сразу открывается на главной как у зрителя: турниры смотрят все, вход — только по кнопке «Войти» (решение 2026-12-10).
+setRole(role || 'viewer', {home: false});
+</script>
+</body>
+</html>
